@@ -1,0 +1,7 @@
+websockets>=14
+numpy
+soxr
+PyAudioWPatch; sys_platform == "win32"
+anthropic>=2.9
+pystray
+pillow
