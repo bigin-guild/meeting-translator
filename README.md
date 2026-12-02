@@ -56,6 +56,8 @@ The installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) and instal
 
 API keys are stored in Windows Credential Manager. Settings, logs and notes are stored in `%APPDATA%\MeetingTranslator`.
 
+See the [user guide](docs/user-guide.md) for how each feature works, cable routing, latency figures, CLI options and the engine comparison.
+
 ## Command line
 
 ```powershell
