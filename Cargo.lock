@@ -280,6 +280,7 @@ name = "mt-dsp"
 version = "0.0.0"
 dependencies = [
  "serde_json",
+ "soxr-sys",
 ]
 
 [[package]]
@@ -564,6 +565,15 @@ checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
  "windows-sys",
+]
+
+[[package]]
+name = "soxr-sys"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "62581a6bfe1be857119ec0a790c30834e550e66fc3fd3a9fbe57b24a412c0c0a"
+dependencies = [
+ "cc",
 ]
 
 [[package]]

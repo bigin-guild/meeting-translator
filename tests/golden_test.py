@@ -1113,7 +1113,271 @@ def test_soniox_client_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_client case id was accepted")
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client")
+def tier4_module(module: str):
+    import importlib
+    return importlib.import_module(f"golden.{module}_golden")
+
+
+def check_tier4_golden_matches_python(module: str):
+    g = tier4_module(module)
+    expected = json.loads(g.EXPECTED.read_text(encoding="utf-8"))
+    problems = g.diff(expected, g.build()) + g.file_problems(expected)
+    assert not problems, "\n".join(problems[:20])
+
+
+def check_tier4_drift_and_files_are_reported(module: str):
+    import shutil
+    import tempfile
+    from golden import tier4
+    g = tier4_module(module)
+    kind = g.KINDS[0]
+    got = g.build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted[kind] if c["out_len"] > 1)
+    samples = tier4.read(g.AUDIO / case["out"]).copy()
+    samples[len(samples) // 2] += 1
+    case["out"] = tier4.name(samples)
+    problems = g.diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone[kind].pop()
+    assert f"{kind} {lost['id']}: in the golden file, not in the corpus" in g.diff(got, gone)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for f in g.AUDIO.iterdir():
+            shutil.copy(f, folder / f.name)
+        victim = got[kind][0]
+        (folder / victim["out"]).unlink()
+        (folder / "stray.f32").write_bytes(b"\0\0\0\0")
+        other = next(c for c in got[kind] if c["out"] not in (victim["out"], victim["in"]) and c["out_len"])
+        data = bytearray((folder / other["out"]).read_bytes())
+        data[0] ^= 1
+        (folder / other["out"]).write_bytes(bytes(data))
+        problems = g.file_problems(got, folder)
+    assert any(victim["id"] in p and "missing" in p for p in problems), problems
+    assert any(other["id"] in p and "recorded samples" in p for p in problems), problems
+    assert f"stray.f32: no {kind} case names it" in problems, problems
+
+
+def check_tier4_regenerating_only_adds(module: str, keep, added: dict):
+    g = tier4_module(module)
+    kind = g.KINDS[0]
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    small = dict(corpus, **{kind: [c for c in corpus[kind] if keep(c)]})
+    current = g.regenerate(None, "b1", small)
+    small[kind].append(added)
+    grown = g.regenerate(current, "b1", small)
+    assert any(c["id"] == added["id"] for c in grown[kind])
+    changed = json.loads(json.dumps(current))
+    changed[kind][0]["out"] = "0000000000000000.f32"
+    try:
+        g.regenerate(changed, "b1", small)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError(f"a recorded {kind} output moved without a new baseline")
+    assert g.regenerate(changed, "b2", small)[kind][0]["out"] != "0000000000000000.f32"
+
+
+def check_tier4_refuses(module: str, base_case: dict, bad_cases: list, bad_signals: list):
+    g = tier4_module(module)
+    kind = g.KINDS[0]
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    for bad in bad_cases:
+        try:
+            g.build(dict(corpus, **{kind: [bad]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a case {bad} was accepted")
+    for bad_sig in bad_signals:
+        try:
+            g.build(dict(corpus, signals=corpus["signals"] + [bad_sig], **{kind: [base_case]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a signal {bad_sig} was accepted")
+    try:
+        g.build(dict(corpus, **{kind: [base_case, base_case]}))
+    except ValueError as e:
+        assert base_case["id"] in str(e), e
+    else:
+        raise AssertionError(f"a repeated {kind} case id was accepted")
+
+
+def check_tier4_stays_small_and_write_keeps_the_budget(module: str):
+    import tempfile
+    g = tier4_module(module)
+    total = g.size()
+    assert total > 0, f"the {module} golden is missing"
+    assert g.size_problem(total) is None, g.size_problem(total)
+    over = g.size_problem(g.BUDGET + 1)
+    assert over and str(g.BUDGET + 1) in over, over
+    with tempfile.TemporaryDirectory() as tmp:
+        audio, expected = Path(tmp) / "audio", Path(tmp) / f"{module}.json"
+        try:
+            g.write("b1", audio=audio, expected=expected, budget=1000)
+        except ValueError as e:
+            assert "1000-byte budget" in str(e), e
+        else:
+            raise AssertionError("a golden past its budget was written")
+        assert not expected.exists() and not audio.exists()
+        g.write("b1", audio=audio, expected=expected)
+        (audio / "stray.i16").write_bytes(b"\0\0")
+        g.write("b1", audio=audio, expected=expected)
+        written = json.loads(expected.read_text(encoding="utf-8"))
+        assert not g.file_problems(written, audio), g.file_problems(written, audio)
+
+
+RESAMPLE_BAD_SIGNALS = [
+    {"id": "bad-kind", "kind": "chirp", "rate": 16000, "samples": 10},
+    {"id": "bad-concat", "kind": "concat", "rate": 16000, "parts": ["nowhere"]},
+    {"id": "bad-sum", "kind": "sum", "rate": 16000, "parts": ["tone-16k", "short-16k"]},
+    {"id": "bad-interleave", "kind": "interleave", "rate": 16000, "parts": ["tone-16k", "tone-16k"]},
+    {"id": "bad-const", "kind": "const", "rate": 16000, "samples": 10, "value": 40000},
+    {"id": "bad-clicks", "kind": "clicks", "rate": 16000, "samples": 10, "every": 0, "value": 1},
+    {"id": "bad-rate", "kind": "silence", "rate": 0, "samples": 10},
+]
+
+
+def test_resample_golden_matches_python():
+    check_tier4_golden_matches_python("resample")
+
+
+def test_resample_drift_and_files_are_reported():
+    check_tier4_drift_and_files_are_reported("resample")
+
+
+def test_resample_regenerating_only_adds_cases():
+    check_tier4_regenerating_only_adds("resample", lambda c: c["signal"] == "tone-16k",
+                                       {"id": "added-later", "signal": "tone-16k", "out_rate": 8000, "chunks": [80]})
+
+
+def test_resample_bad_corpus_is_refused():
+    base = {"id": "base", "signal": "tone-16k", "out_rate": 24000, "chunks": [160]}
+    bad = [dict(base, signal="nowhere"), dict(base, out_rate=0), dict(base, out_rate="24000"),
+           dict(base, out_rate=True), dict(base, chunks=[]), dict(base, chunks=[0]), dict(base, chunks=[-1]),
+           dict(base, chunks="160")]
+    check_tier4_refuses("resample", base, bad, RESAMPLE_BAD_SIGNALS + [dict(RESAMPLE_BAD_SIGNALS[3], channels=2,
+                                                                          parts=["tone-16k", "short-16k"])])
+
+
+def test_resample_corpus_covers_rates_chunks_and_edges():
+    from golden import resample_golden, tier4
+    corpus = json.loads(resample_golden.CASES.read_text(encoding="utf-8"))
+    by_id, made = tier4.signals(corpus)
+    cases = resample_golden.build()["resample"]
+    pairs = {(c["in_rate"], c["out_rate"]) for c in cases}
+    for a in (16000, 24000, 48000):
+        for b in (16000, 24000, 48000):
+            if a != b:
+                assert (a, b) in pairs, f"no case from {a} to {b} Hz"
+    assert (44100, 48000) in pairs and any(a == b for a, b in pairs), pairs
+
+    def some(what, test):
+        assert any(test(c, by_id[c["signal"]], made[c["signal"]]) for c in cases), f"no case where {what}"
+    some("the input is silence", lambda c, s, x: s["kind"] == "silence")
+    some("the input is noise", lambda c, s, x: s["kind"] == "noise")
+    some("the input reaches -32768 and 32767", lambda c, s, x: x.min() == -32768 and x.max() == 32767)
+    some("the input has two channels", lambda c, s, x: c["channels"] == 2 and c["in_rate"] != c["out_rate"])
+    some("two channels at the same rate", lambda c, s, x: c["channels"] == 2 and c["in_rate"] == c["out_rate"])
+    some("a chunk splits a frame", lambda c, s, x: c["channels"] == 2 and any(n % 2 for n in c["chunks"]))
+    some("one-sample chunks", lambda c, s, x: c["chunks"] == [1])
+    some("an empty chunk", lambda c, s, x: 0 in c["chunks"])
+    some("the whole input in one chunk", lambda c, s, x: c["chunks"][0] >= len(x))
+    some("an input shorter than 10 samples", lambda c, s, x: len(x) < 10)
+    some("a call returns nothing until the filter fills", lambda c, s, x: c["lens"][0] == 0 and c["out_len"] > 0)
+
+
+def test_resample_stays_small_and_write_keeps_the_budget():
+    check_tier4_stays_small_and_write_keeps_the_budget("resample")
+
+
+def test_levels_golden_matches_python():
+    check_tier4_golden_matches_python("levels")
+
+
+def test_levels_drift_and_files_are_reported():
+    check_tier4_drift_and_files_are_reported("levels")
+
+
+def test_levels_regenerating_only_adds_cases():
+    check_tier4_regenerating_only_adds("levels", lambda c: c["signal"] == "capture-100",
+                                       {"id": "added-later", "signal": "capture-100", "stages": ["amplify"],
+                                        "blocks": [5], "gain": 2.0})
+
+
+def test_levels_bad_corpus_is_refused():
+    base = {"id": "base", "signal": "me-and-far-16k", "stages": ["voice_gate"], "blocks": [160]}
+    gate = {"id": "gate", "signal": "tone-16k", "stages": ["gate"], "blocks": [160], "closed": [0], "dt": [0.01]}
+    bad = [dict(base, signal="nowhere"), dict(base, stages=["auto_level", "voice_gate"]), dict(base, stages="gate"),
+           dict(base, blocks=[]), dict(base, blocks=[0]), dict(base, blocks=[-1]), dict(base, blocks=[1.5]),
+           dict(base, voice_gate={"below": 3.0}), dict(base, voice_gate={"cut_db": "24"}),
+           dict(base, stages=["auto_level"], auto_level={"block_s": float("nan")}),
+           dict(base, stages=["auto_level"], learn=[2]), dict(gate, closed=[]), dict(gate, closed=[True, 2]),
+           dict(gate, dt=[-0.01]), dict(gate, dt="0.01"), dict(gate, gate={"fade": 0.01}),
+           dict(base, stages=["amplify"]), dict(base, stages=["amplify"], gain="2"),
+           dict(base, signal="stereo-in-levels")]
+    stereo = {"id": "stereo-in-levels", "kind": "interleave", "rate": 16000, "channels": 2,
+              "parts": ["me-16k", "far-16k"]}
+    corpus = json.loads(tier4_module("levels").CASES.read_text(encoding="utf-8"))
+    g = tier4_module("levels")
+    try:
+        g.build(dict(corpus, signals=corpus["signals"] + [stereo], levels=[bad[-1]]))
+    except ValueError as e:
+        assert "one channel" in str(e), e
+    else:
+        raise AssertionError("a two-channel signal was taken by the levels")
+    check_tier4_refuses("levels", base, bad[:-1], RESAMPLE_BAD_SIGNALS[:1] + RESAMPLE_BAD_SIGNALS[4:])
+
+
+def app_test_function(name: str) -> str:
+    tree = ast.parse((HERE / "app_test.py").read_text(encoding="utf-8"))
+    fn = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name), None)
+    assert fn is not None, f"tests/app_test.py has no {name}"
+    return ast.unparse(fn)
+
+
+def test_levels_corpus_covers_the_python_tests_and_edges():
+    from golden import levels_golden
+    cases = {c["id"]: c for c in levels_golden.build()["levels"]}
+    for test, ids in {"test_passthrough": ["test-passthrough-gate"],
+                      "test_auto_level": ["test-auto-level-quiet", "test-auto-level-loud", "test-auto-level-room",
+                                          "test-auto-level-clicks"],
+                      "test_voice_gate": ["test-voice-gate-gated", "test-voice-gate-plain",
+                                          "test-voice-gate-room-alone", "test-voice-gate-knock",
+                                          "test-voice-gate-cough", "test-voice-gate-softer"],
+                      "test_capture_compensation": ["test-capture-compensation"]}.items():
+        app_test_function(test)
+        for cid in ids:
+            assert cid in cases, f"{test}'s case {cid} is not in the corpus"
+    assert cases["test-capture-compensation"]["gain"] == "5.0"
+    assert cases["test-passthrough-gate"]["gate"] == {"hold_s": 0.05}
+
+    def some(what, test):
+        assert any(test(c) for c in cases.values()), f"no case where {what}"
+    for stages in levels_golden.STAGES:
+        some(f"the stages are {stages}", lambda c, stages=stages: c["stages"] == stages)
+    some("a block is empty", lambda c: 0 in c["blocks"] and c["stages"] != ["gate"])
+    some("a block holds one sample", lambda c: 1 in c["blocks"])
+    some("the gate ramps over more than one block", lambda c: c.get("gate", {}).get("fade_s", 0.015) * c["rate"]
+         > c["blocks"][0])
+    some("the gate has no fade", lambda c: c["stages"] == ["gate"] and int(0.015 * c["rate"]) == 0)
+    some("the voice gate relaxes after 5 s shut", lambda c: "0" * 520 in c["state"].get("open", ""))
+    some("the voice gate never opens", lambda c: set(c["state"].get("open", "1")) == {"0"})
+    some("AutoLevel learns only on some blocks", lambda c: 0 in c.get("learn", [1]))
+    some("AutoLevel hits its limiter", lambda c: c["id"] == "auto-level-limits-extremes")
+    some("amplify leaves a gain within 1 % alone", lambda c: c["stages"] == ["amplify"]
+         and abs(float(c["gain"]) - 1.0) < 0.01)
+    some("amplify clips", lambda c: c["stages"] == ["amplify"] and c["signal"] == "square-16k")
+
+
+def test_levels_stays_small_and_write_keeps_the_budget():
+    check_tier4_stays_small_and_write_keeps_the_budget("levels")
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
+                  "resample", "levels")
 
 
 def write_golden(args: list[str]) -> Path:
