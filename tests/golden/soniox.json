@@ -1,0 +1,4332 @@
+{
+ "source": "mt/soniox.py",
+ "baseline": "python-baseline-2026-12-03",
+ "streams": [
+  {
+   "id": "from-test-reports-audio-times",
+   "translate": true,
+   "dst": "en",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Yes,",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 1000,
+       "end_ms": 1300
+      },
+      {
+       "text": " it is",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 1300,
+       "end_ms": 1800
+      },
+      {
+       "text": " ready.",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 1800,
+       "end_ms": 2200
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Yes,",
+       1001.0,
+       1001.3
+      ],
+      [
+       " it is",
+       1001.3,
+       1001.8
+      ],
+      [
+       " ready.",
+       1001.8,
+       1002.2
+      ]
+     ],
+     [
+      [
+       1001.0,
+       1001.3
+      ],
+      [
+       1001.3,
+       1001.8
+      ],
+      [
+       1001.8,
+       1002.2
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Yes,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" it is\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" ready.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-reports-times-per-utterance",
+   "translate": true,
+   "dst": "en",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Okay.",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 1000,
+       "end_ms": 1400
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      },
+      {
+       "text": " Next",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 2000,
+       "end_ms": 2300
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Okay.",
+       1001.0,
+       1001.4
+      ]
+     ],
+     [
+      [
+       1001.0,
+       1001.4
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Okay.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "tokens",
+     [
+      [
+       " Next",
+       1002.0,
+       1002.3
+      ]
+     ],
+     [
+      [
+       1002.0,
+       1002.3
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 600}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" Next\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-split-at-end",
+   "translate": true,
+   "dst": "en",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "a",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 0,
+       "end_ms": 1
+      },
+      {
+       "text": "<end>"
+      },
+      {
+       "text": "b",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 1,
+       "end_ms": 2
+      }
+     ]
+    },
+    {
+     "tokens": []
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "a",
+       1000.0,
+       1000.001
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.001
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"a\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "tokens",
+     [
+      [
+       "b",
+       1000.001,
+       1000.002
+      ]
+     ],
+     [
+      [
+       1000.001,
+       1000.002
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"b\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-same-partial",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Xin",
+       "is_final": false,
+       "translation_status": "none"
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Xin",
+       "is_final": false,
+       "translation_status": "none"
+      },
+      {
+       "text": " chào",
+       "is_final": false,
+       "translation_status": "none"
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Xin chào",
+       "is_final": true,
+       "translation_status": "none"
+      },
+      {
+       "text": " Hi",
+       "is_final": false,
+       "translation_status": "original"
+      },
+      {
+       "text": " Chào",
+       "is_final": false,
+       "translation_status": "translation"
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \"Xin\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same_partial\", \"text\": \"Xin\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \"Xin chào\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same_partial\", \"text\": \"Xin chào\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Xin chào\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \" Chào\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" Hi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same_partial\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     3
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-same-partial-no-translation",
+   "translate": false,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Xin",
+       "is_final": false,
+       "translation_status": "none"
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Xin",
+       "is_final": false,
+       "translation_status": "none"
+      },
+      {
+       "text": " chào",
+       "is_final": false,
+       "translation_status": "none"
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Xin chào",
+       "is_final": true,
+       "translation_status": "none"
+      },
+      {
+       "text": " Hi",
+       "is_final": false,
+       "translation_status": "original"
+      },
+      {
+       "text": " Chào",
+       "is_final": false,
+       "translation_status": "translation"
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \"Xin\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \"Xin chào\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Xin chào\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \" Hi Chào\"}"
+    ],
+    [
+     "msg",
+     3
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-pause",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Một.",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 0,
+       "end_ms": 400
+      },
+      {
+       "text": " Hai",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 600,
+       "end_ms": 900
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " ba.",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 1100,
+       "end_ms": 1400
+      },
+      {
+       "text": " Three.",
+       "is_final": true,
+       "translation_status": "translation"
+      },
+      {
+       "text": " Bốn",
+       "is_final": true,
+       "translation_status": "none",
+       "start_ms": 2100,
+       "end_ms": 2300
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Một.",
+       1000.0,
+       1000.4
+      ],
+      [
+       " Hai",
+       1000.6,
+       1000.9
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.4
+      ],
+      [
+       1000.6,
+       1000.9
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Một.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" Hai\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       " ba.",
+       1001.1,
+       1001.4
+      ],
+      [
+       " Bốn",
+       1002.1,
+       1002.3
+      ]
+     ],
+     [
+      [
+       1001.1,
+       1001.4
+      ],
+      [
+       1002.1,
+       1002.3
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" ba.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Three.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 700}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" Bốn\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-same-language",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Xin chào",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi"
+      },
+      {
+       "text": " mọi người.",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      },
+      {
+       "text": "<fin>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Xin chào\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" mọi người.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"fin\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-no-translation",
+   "translate": false,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Hello",
+       "is_final": true,
+       "language": "en"
+      },
+      {
+       "text": " world.",
+       "is_final": true,
+       "language": "en"
+      },
+      {
+       "text": " And",
+       "is_final": false,
+       "language": "en"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"en\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Hello\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" world.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \" And\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-t0-asked-at-first-sample",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Hi",
+       "is_final": true,
+       "translation_status": "original",
+       "start_ms": 0,
+       "end_ms": 500
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Hi",
+       1000.0,
+       1000.5
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.5
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"Hi\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-mishear",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [
+    {
+     "text": "Sáng nay tôi đã gửi email."
+    }
+   ],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "À, chị mê mấy",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 100,
+       "end_ms": 800
+      },
+      {
+       "text": " 보냈어요.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 900,
+       "end_ms": 1500
+      },
+      {
+       "text": "Đã gửi.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " 확인하셨어요?",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 1600,
+       "end_ms": 2200
+      },
+      {
+       "text": " Anh đã kiểm tra chưa?",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "À, chị mê mấy",
+       1000.1,
+       1000.8
+      ],
+      [
+       " 보냈어요.",
+       1000.9,
+       1001.5
+      ],
+      [
+       " 확인하셨어요?",
+       1001.6,
+       1002.2
+      ]
+     ],
+     [
+      [
+       1000.1,
+       1000.8
+      ],
+      [
+       1000.9,
+       1001.5
+      ],
+      [
+       1001.6,
+       1002.2
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     100,
+     800
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"À, chị mê mấy\"}"
+    ],
+    [
+     "speech",
+     "1",
+     900,
+     1500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 보냈어요.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "repair",
+     "",
+     "À, chị mê mấy",
+     " 보냈어요.",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"À, chị mê mấy\", \"rest\": \" 보냈어요.\", \"langs\": [\"ko\"], \"translation\": \"Sáng nay tôi đã gửi email.\", \"soniox\": \"Đã gửi.\", \"error\": null, \"speaker\": \"1\", \"start_ms\": 100, \"end_ms\": 1500, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Sáng nay tôi đã gửi email.\"}"
+    ],
+    [
+     "speech",
+     "1",
+     1600,
+     2200
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 확인하셨어요?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Anh đã kiểm tra chưa?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-mishear-ai-fails",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [
+    {
+     "error": "no key"
+    }
+   ],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "À, chị mê mấy",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 100,
+       "end_ms": 800
+      },
+      {
+       "text": " 보냈어요.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 900,
+       "end_ms": 1500
+      },
+      {
+       "text": "Đã gửi.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " 확인하셨어요?",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 1600,
+       "end_ms": 2200
+      },
+      {
+       "text": " Anh đã kiểm tra chưa?",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "À, chị mê mấy",
+       1000.1,
+       1000.8
+      ],
+      [
+       " 보냈어요.",
+       1000.9,
+       1001.5
+      ],
+      [
+       " 확인하셨어요?",
+       1001.6,
+       1002.2
+      ]
+     ],
+     [
+      [
+       1000.1,
+       1000.8
+      ],
+      [
+       1000.9,
+       1001.5
+      ],
+      [
+       1001.6,
+       1002.2
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     100,
+     800
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"À, chị mê mấy\"}"
+    ],
+    [
+     "speech",
+     "1",
+     900,
+     1500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 보냈어요.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "repair",
+     "",
+     "À, chị mê mấy",
+     " 보냈어요.",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"À, chị mê mấy\", \"rest\": \" 보냈어요.\", \"langs\": [\"ko\"], \"translation\": null, \"soniox\": \"Đã gửi.\", \"error\": \"no key\", \"speaker\": \"1\", \"start_ms\": 100, \"end_ms\": 1500, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Đã gửi.\"}"
+    ],
+    [
+     "speech",
+     "1",
+     1600,
+     2200
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 확인하셨어요?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Anh đã kiểm tra chưa?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-mishear-long-head",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Tôi nói là hãy chuyển qua nói",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " 보냈어요.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 900,
+       "end_ms": 1500
+      },
+      {
+       "text": "Đã gửi.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " 확인하셨어요?",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 1600,
+       "end_ms": 2200
+      },
+      {
+       "text": " Anh đã kiểm tra chưa?",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       " 보냈어요.",
+       1000.9,
+       1001.5
+      ],
+      [
+       " 확인하셨어요?",
+       1001.6,
+       1002.2
+      ]
+     ],
+     [
+      [
+       1000.9,
+       1001.5
+      ],
+      [
+       1001.6,
+       1002.2
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Tôi nói là hãy chuyển qua nói\"}"
+    ],
+    [
+     "speech",
+     "1",
+     900,
+     1500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 보냈어요.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Đã gửi.\"}"
+    ],
+    [
+     "speech",
+     "1",
+     1600,
+     2200
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 확인하셨어요?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Anh đã kiểm tra chưa?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-mishear-other-speaker",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "À, chị mê mấy",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "2"
+      },
+      {
+       "text": " 보냈어요.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 900,
+       "end_ms": 1500
+      },
+      {
+       "text": "Đã gửi.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " 확인하셨어요?",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 1600,
+       "end_ms": 2200
+      },
+      {
+       "text": " Anh đã kiểm tra chưa?",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       " 보냈어요.",
+       1000.9,
+       1001.5
+      ],
+      [
+       " 확인하셨어요?",
+       1001.6,
+       1002.2
+      ]
+     ],
+     [
+      [
+       1000.9,
+       1001.5
+      ],
+      [
+       1001.6,
+       1002.2
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"2\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"À, chị mê mấy\"}"
+    ],
+    [
+     "speech",
+     "1",
+     900,
+     1500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 보냈어요.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Đã gửi.\"}"
+    ],
+    [
+     "speech",
+     "1",
+     1600,
+     2200
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 확인하셨어요?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Anh đã kiểm tra chưa?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "mishear-timeout",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [
+    {
+     "timeout": true
+    }
+   ],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "À, chị mê mấy",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 100,
+       "end_ms": 800
+      },
+      {
+       "text": " 보냈어요.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 900,
+       "end_ms": 1500
+      },
+      {
+       "text": "Đã gửi.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "À, chị mê mấy",
+       1000.1,
+       1000.8
+      ],
+      [
+       " 보냈어요.",
+       1000.9,
+       1001.5
+      ]
+     ],
+     [
+      [
+       1000.1,
+       1000.8
+      ],
+      [
+       1000.9,
+       1001.5
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     100,
+     800
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"À, chị mê mấy\"}"
+    ],
+    [
+     "speech",
+     "1",
+     900,
+     1500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 보냈어요.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "repair",
+     "",
+     "À, chị mê mấy",
+     " 보냈어요.",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"À, chị mê mấy\", \"rest\": \" 보냈어요.\", \"langs\": [\"ko\"], \"translation\": null, \"soniox\": \"Đã gửi.\", \"error\": \"quá 2 s\", \"speaker\": \"1\", \"start_ms\": 100, \"end_ms\": 1500, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Đã gửi.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-mishear-prompt-before",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [
+    {
+     "text": "Cũng như anh Cường có thể cập nhật ECU."
+    },
+    {
+     "text": "\u001d Vâng, tôi sẽ kiểm tra. "
+    }
+   ],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "As well as for",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "3",
+       "start_ms": 0,
+       "end_ms": 900
+      },
+      {
+       "text": " Cường can update",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "3",
+       "start_ms": 950,
+       "end_ms": 1600
+      },
+      {
+       "text": " the ECU.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "3",
+       "start_ms": 1650,
+       "end_ms": 2100,
+       "confidence": 0.93
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Cũng như",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "3"
+      },
+      {
+       "text": " Cường có thể cập nhật ECU.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "3"
+      },
+      {
+       "text": " Dạ",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "3",
+       "start_ms": 2200,
+       "end_ms": 2400
+      },
+      {
+       "text": " I will",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "3",
+       "start_ms": 2450,
+       "end_ms": 2700
+      },
+      {
+       "text": " check it.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "3",
+       "start_ms": 2700,
+       "end_ms": 3000
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " Tôi sẽ kiểm tra.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "3"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "As well as for",
+       1000.0,
+       1000.9
+      ],
+      [
+       " Cường can update",
+       1000.95,
+       1001.6
+      ],
+      [
+       " the ECU.",
+       1001.65,
+       1002.1
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.9
+      ],
+      [
+       1000.95,
+       1001.6
+      ],
+      [
+       1001.65,
+       1002.1
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "3",
+     0,
+     900
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"3\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"en\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"As well as for\"}"
+    ],
+    [
+     "speech",
+     "3",
+     950,
+     1600
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" Cường can update\"}"
+    ],
+    [
+     "speech",
+     "3",
+     1650,
+     2100
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"en\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" the ECU.\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       " Dạ",
+       1002.2,
+       1002.4
+      ],
+      [
+       " I will",
+       1002.45,
+       1002.7
+      ],
+      [
+       " check it.",
+       1002.7,
+       1003.0
+      ]
+     ],
+     [
+      [
+       1002.2,
+       1002.4
+      ],
+      [
+       1002.45,
+       1002.7
+      ],
+      [
+       1002.7,
+       1003.0
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"3\"}"
+    ],
+    [
+     "repair",
+     "As well as for",
+     " Cường can update",
+     " the ECU.",
+     [
+      "en"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"As well as for\", \"head\": \" Cường can update\", \"rest\": \" the ECU.\", \"langs\": [\"en\"], \"translation\": \"Cũng như anh Cường có thể cập nhật ECU.\", \"soniox\": \"Cũng như Cường có thể cập nhật ECU.\", \"error\": null, \"speaker\": \"3\", \"start_ms\": 950, \"end_ms\": 2100, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Cũng như anh Cường có thể cập nhật ECU.\"}"
+    ],
+    [
+     "speech",
+     "3",
+     2200,
+     2400
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" Dạ\"}"
+    ],
+    [
+     "speech",
+     "3",
+     2450,
+     2700
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"en\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" I will\"}"
+    ],
+    [
+     "speech",
+     "3",
+     2700,
+     3000
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" check it.\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "repair",
+     "",
+     " Dạ",
+     " I will check it.",
+     [
+      "en"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \" Dạ\", \"rest\": \" I will check it.\", \"langs\": [\"en\"], \"translation\": \"Vâng, tôi sẽ kiểm tra.\", \"soniox\": \" Tôi sẽ kiểm tra.\", \"error\": null, \"speaker\": \"3\", \"start_ms\": 2200, \"end_ms\": 3000, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Vâng, tôi sẽ kiểm tra.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     3
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "mishear-held-across-boundaries",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": [
+    {
+     "text": "Hôm qua tôi đến muộn"
+    },
+    {
+     "text": "  "
+    },
+    {
+     "text": "Tôi đồng ý"
+    },
+    {
+     "error": "Mạng lỗi"
+    }
+   ],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Ơ, chi nô",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 0,
+       "end_ms": 500
+      },
+      {
+       "text": " 늦었어요",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 600,
+       "end_ms": 1100
+      },
+      {
+       "text": "Tôi đến muộn",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Vâng",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 3000,
+       "end_ms": 3300
+      },
+      {
+       "text": " 회의",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 3400,
+       "end_ms": 3800
+      },
+      {
+       "text": "Cuộc họp",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " được rồi",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 3900,
+       "end_ms": 4300
+      },
+      {
+       "text": " 좋아요",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 4400,
+       "end_ms": null
+      },
+      {
+       "text": "Tốt",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<fin>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "Ờ",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 5000,
+       "end_ms": 5200
+      },
+      {
+       "text": " 마지막",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ko",
+       "speaker": "1",
+       "start_ms": 5300,
+       "end_ms": 5700
+      },
+      {
+       "text": " Cuối cùng",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Ơ, chi nô",
+       1000.0,
+       1000.5
+      ],
+      [
+       " 늦었어요",
+       1000.6,
+       1001.1
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.5
+      ],
+      [
+       1000.6,
+       1001.1
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     0,
+     500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Ơ, chi nô\"}"
+    ],
+    [
+     "speech",
+     "1",
+     600,
+     1100
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 늦었어요\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "repair",
+     "",
+     "Ơ, chi nô",
+     " 늦었어요",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"Ơ, chi nô\", \"rest\": \" 늦었어요\", \"langs\": [\"ko\"], \"translation\": \"Hôm qua tôi đến muộn\", \"soniox\": \"Tôi đến muộn\", \"error\": null, \"speaker\": \"1\", \"start_ms\": 0, \"end_ms\": 1100, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Hôm qua tôi đến muộn\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Vâng",
+       1003.0,
+       1003.3
+      ],
+      [
+       " 회의",
+       1003.4,
+       1003.8
+      ],
+      [
+       " được rồi",
+       1003.9,
+       1004.3
+      ]
+     ],
+     [
+      [
+       1003.0,
+       1003.3
+      ],
+      [
+       1003.4,
+       1003.8
+      ],
+      [
+       1003.9,
+       1004.3
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     3000,
+     3300
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 1900}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Vâng\"}"
+    ],
+    [
+     "speech",
+     "1",
+     3400,
+     3800
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 회의\"}"
+    ],
+    [
+     "speech",
+     "1",
+     3900,
+     4300
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "repair",
+     "",
+     "Vâng",
+     " 회의",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"Vâng\", \"rest\": \" 회의\", \"langs\": [\"ko\"], \"translation\": null, \"soniox\": \"Cuộc họp\", \"error\": null, \"speaker\": \"1\", \"start_ms\": 3000, \"end_ms\": 3800, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Cuộc họp\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" được rồi\"}"
+    ],
+    [
+     "speech",
+     "1",
+     4400,
+     null
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 좋아요\"}"
+    ],
+    [
+     "repair",
+     "",
+     " được rồi",
+     " 좋아요",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \" được rồi\", \"rest\": \" 좋아요\", \"langs\": [\"ko\"], \"translation\": \"Tôi đồng ý\", \"soniox\": \"Tốt\", \"error\": null, \"speaker\": \"1\", \"start_ms\": 3900, \"end_ms\": null, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Tôi đồng ý\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"fin\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Ờ",
+       1005.0,
+       1005.2
+      ],
+      [
+       " 마지막",
+       1005.3,
+       1005.7
+      ]
+     ],
+     [
+      [
+       1005.0,
+       1005.2
+      ],
+      [
+       1005.3,
+       1005.7
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     5000,
+     5200
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Ờ\"}"
+    ],
+    [
+     "speech",
+     "1",
+     5300,
+     5700
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ko\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 마지막\"}"
+    ],
+    [
+     "repair",
+     "",
+     "Ờ",
+     " 마지막",
+     [
+      "ko"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"Ờ\", \"rest\": \" 마지막\", \"langs\": [\"ko\"], \"translation\": null, \"soniox\": \" Cuối cùng\", \"error\": \"Mạng lỗi\", \"speaker\": \"1\", \"start_ms\": 5000, \"end_ms\": 5700, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Cuối cùng\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "quick-turns-vi-en",
+   "translate": true,
+   "dst": "en",
+   "t0": 2500.5,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Chào",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 0,
+       "end_ms": 300
+      },
+      {
+       "text": " buổi sáng",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 300,
+       "end_ms": 800
+      },
+      {
+       "text": " cả nhà",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 800,
+       "end_ms": 1200
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " cả nhà.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 800,
+       "end_ms": 1300
+      },
+      {
+       "text": "Good morning",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en",
+       "speaker": "1"
+      },
+      {
+       "text": " Dạ,",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "2",
+       "start_ms": 1650,
+       "end_ms": 1900
+      },
+      {
+       "text": " everyone.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en",
+       "speaker": "1"
+      },
+      {
+       "text": " em chào",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "2",
+       "start_ms": 1900,
+       "end_ms": 2300
+      },
+      {
+       "text": " Yes,",
+       "is_final": false,
+       "translation_status": "translation",
+       "language": "en",
+       "speaker": "2"
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " em chào anh Phúc.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "2",
+       "start_ms": 1900,
+       "end_ms": 2600
+      },
+      {
+       "text": " Yes, hello Phuc.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en",
+       "speaker": "2"
+      },
+      {
+       "text": " Ổn",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 3200,
+       "end_ms": 3400
+      },
+      {
+       "text": " rồi.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 3400,
+       "end_ms": 3700
+      },
+      {
+       "text": " Okay.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Chào",
+       2500.5,
+       2500.8
+      ],
+      [
+       " buổi sáng",
+       2500.8,
+       2501.3
+      ]
+     ],
+     [
+      [
+       2500.5,
+       2500.8
+      ],
+      [
+       2500.8,
+       2501.3
+      ],
+      [
+       2501.3,
+       2501.7
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     0,
+     300
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"Chào\"}"
+    ],
+    [
+     "speech",
+     "1",
+     300,
+     800
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" buổi sáng\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" cả nhà\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       " cả nhà.",
+       2501.3,
+       2501.8
+      ],
+      [
+       " Dạ,",
+       2502.15,
+       2502.4
+      ]
+     ],
+     [
+      [
+       2501.3,
+       2501.8
+      ],
+      [
+       2502.15,
+       2502.4
+      ],
+      [
+       2502.4,
+       2502.8
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     800,
+     1300
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" cả nhà.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Good morning\"}"
+    ],
+    [
+     "speech",
+     "2",
+     1650,
+     1900
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"2\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" Dạ,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" everyone.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \" Yes,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" em chào\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "tokens",
+     [
+      [
+       " em chào anh Phúc.",
+       2502.4,
+       2503.1
+      ],
+      [
+       " Ổn",
+       2503.7,
+       2503.9
+      ],
+      [
+       " rồi.",
+       2503.9,
+       2504.2
+      ]
+     ],
+     [
+      [
+       2502.4,
+       2503.1
+      ],
+      [
+       2503.7,
+       2503.9
+      ],
+      [
+       2503.9,
+       2504.2
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "2",
+     1900,
+     2600
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" em chào anh Phúc.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"2\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Yes, hello Phuc.\"}"
+    ],
+    [
+     "speech",
+     "1",
+     3200,
+     3400
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 600}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" Ổn\"}"
+    ],
+    [
+     "speech",
+     "1",
+     3400,
+     3700
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" rồi.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Okay.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     3
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "language-switch-mid-sentence",
+   "translate": true,
+   "dst": "vi",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Tôi nghĩ",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 0,
+       "end_ms": 500
+      },
+      {
+       "text": " là",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 500,
+       "end_ms": 700
+      },
+      {
+       "text": " we should ship",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "1",
+       "start_ms": 750,
+       "end_ms": 1400
+      },
+      {
+       "text": " it on Friday",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "1",
+       "start_ms": 1400,
+       "end_ms": 2000
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " it on Friday.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "1",
+       "start_ms": 1400,
+       "end_ms": 2100
+      },
+      {
+       "text": " chúng ta nên phát hành",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " nó vào thứ Sáu.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " Đúng không",
+       "is_final": false,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 2200,
+       "end_ms": 2600
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " Đúng không?",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 2200,
+       "end_ms": 2700
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Tôi nghĩ",
+       1000.0,
+       1000.5
+      ],
+      [
+       " là",
+       1000.5,
+       1000.7
+      ],
+      [
+       " we should ship",
+       1000.75,
+       1001.4
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.5
+      ],
+      [
+       1000.5,
+       1000.7
+      ],
+      [
+       1000.75,
+       1001.4
+      ],
+      [
+       1001.4,
+       1002.0
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     0,
+     500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"Tôi nghĩ\"}"
+    ],
+    [
+     "speech",
+     "1",
+     500,
+     700
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" là\"}"
+    ],
+    [
+     "speech",
+     "1",
+     750,
+     1400
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"en\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" we should ship\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" it on Friday\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       " it on Friday.",
+       1001.4,
+       1002.1
+      ]
+     ],
+     [
+      [
+       1001.4,
+       1002.1
+      ],
+      [
+       1002.2,
+       1002.6
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     1400,
+     2100
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" it on Friday.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" chúng ta nên phát hành\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" nó vào thứ Sáu.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \" Đúng không\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same_partial\", \"text\": \" Đúng không\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "tokens",
+     [
+      [
+       " Đúng không?",
+       1002.2,
+       1002.7
+      ]
+     ],
+     [
+      [
+       1002.2,
+       1002.7
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     2200,
+     2700
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \" Đúng không?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same_partial\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     3
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "run-on-no-end",
+   "translate": true,
+   "dst": "en",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Thì",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 0,
+       "end_ms": 200
+      },
+      {
+       "text": " bên mình",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 200,
+       "end_ms": 600
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " bên mình",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 200,
+       "end_ms": 600
+      },
+      {
+       "text": " đang chuẩn bị",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 600,
+       "end_ms": 1100
+      },
+      {
+       "text": " báo cáo",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 1100,
+       "end_ms": 1500
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " báo cáo quý ba",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 1100,
+       "end_ms": 1900
+      },
+      {
+       "text": "So our side",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en"
+      },
+      {
+       "text": " is preparing",
+       "is_final": false,
+       "translation_status": "translation",
+       "language": "en"
+      },
+      {
+       "text": " và kế hoạch",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 1900,
+       "end_ms": 2400
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " is preparing the Q3 report",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en"
+      },
+      {
+       "text": " và kế hoạch",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 1900,
+       "end_ms": 2400
+      },
+      {
+       "text": " cho năm sau mà vẫn chưa xong",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 2400,
+       "end_ms": 3800
+      },
+      {
+       "text": " and the plan for next year",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en"
+      },
+      {
+       "text": " which is not done yet",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Thì",
+       1000.0,
+       1000.2
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.2
+      ],
+      [
+       1000.2,
+       1000.6
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"Thì\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" bên mình\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       " bên mình",
+       1000.2,
+       1000.6
+      ],
+      [
+       " đang chuẩn bị",
+       1000.6,
+       1001.1
+      ]
+     ],
+     [
+      [
+       1000.2,
+       1000.6
+      ],
+      [
+       1000.6,
+       1001.1
+      ],
+      [
+       1001.1,
+       1001.5
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" bên mình\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" đang chuẩn bị\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" báo cáo\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "tokens",
+     [
+      [
+       " báo cáo quý ba",
+       1001.1,
+       1001.9
+      ]
+     ],
+     [
+      [
+       1001.1,
+       1001.9
+      ],
+      [
+       1001.9,
+       1002.4
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" báo cáo quý ba\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"So our side\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_partial\", \"text\": \" is preparing\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" và kế hoạch\"}"
+    ],
+    [
+     "msg",
+     3
+    ],
+    [
+     "tokens",
+     [
+      [
+       " và kế hoạch",
+       1001.9,
+       1002.4
+      ],
+      [
+       " cho năm sau mà vẫn chưa xong",
+       1002.4,
+       1003.8
+      ]
+     ],
+     [
+      [
+       1001.9,
+       1002.4
+      ],
+      [
+       1002.4,
+       1003.8
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" is preparing the Q3 report\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" và kế hoạch\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" cho năm sau mà vẫn chưa xong\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" and the plan for next year\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" which is not done yet\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     4
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "fillers-and-stammer",
+   "translate": true,
+   "dst": "en",
+   "t0": 1000.0,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Ừm,",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 0,
+       "end_ms": 400
+      },
+      {
+       "text": " việc,",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 450,
+       "end_ms": 700
+      },
+      {
+       "text": " việc,",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 700,
+       "end_ms": 950
+      },
+      {
+       "text": " việc quản lý",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 950,
+       "end_ms": 1500
+      },
+      {
+       "text": " à",
+       "is_final": false,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 1500,
+       "end_ms": 1700
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": " à,",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 1500,
+       "end_ms": 1700
+      },
+      {
+       "text": " ờ, kiểu như là ổn.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "vi",
+       "start_ms": 2400,
+       "end_ms": 3500
+      },
+      {
+       "text": "Um, the, the management",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en"
+      },
+      {
+       "text": " is, uh, fine.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "en"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "Ừm,",
+       1000.0,
+       1000.4
+      ],
+      [
+       " việc,",
+       1000.45,
+       1000.7
+      ],
+      [
+       " việc,",
+       1000.7,
+       1000.95
+      ],
+      [
+       " việc quản lý",
+       1000.95,
+       1001.5
+      ]
+     ],
+     [
+      [
+       1000.0,
+       1000.4
+      ],
+      [
+       1000.45,
+       1000.7
+      ],
+      [
+       1000.7,
+       1000.95
+      ],
+      [
+       1000.95,
+       1001.5
+      ],
+      [
+       1001.5,
+       1001.7
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"Ừm,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" việc,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" việc,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" việc quản lý\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \" à\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       " à,",
+       1001.5,
+       1001.7
+      ],
+      [
+       " ờ, kiểu như là ổn.",
+       1002.4,
+       1003.5
+      ]
+     ],
+     [
+      [
+       1001.5,
+       1001.7
+      ],
+      [
+       1002.4,
+       1003.5
+      ]
+     ]
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" à,\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 700}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" ờ, kiểu như là ổn.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Um, the, the management\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" is, uh, fine.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     2
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "py-space-and-float-times",
+   "translate": true,
+   "dst": "vi",
+   "t0": 12.25,
+   "repair": [
+    {
+     "text": "\u001fChúng tôi đã sẵn sàng.\u001c"
+    }
+   ],
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "một hai ba bốn năm\u001csáu",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 0.5,
+       "end_ms": 900.25
+      },
+      {
+       "text": " 準備",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ja",
+       "speaker": "1",
+       "start_ms": 1000.5,
+       "end_ms": 1300
+      },
+      {
+       "text": " Chuẩn bị.\u001f",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ]
+    },
+    {
+     "tokens": [
+      {
+       "text": "\u001dChúng\u001ctôi",
+       "is_final": true,
+       "translation_status": "none",
+       "language": "vi",
+       "speaker": "1",
+       "start_ms": 2000,
+       "end_ms": 2600.5
+      },
+      {
+       "text": " できました",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ja",
+       "speaker": "1",
+       "start_ms": 3300.75,
+       "end_ms": 3900
+      },
+      {
+       "text": "\u001f",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ja",
+       "speaker": "1",
+       "start_ms": 4000,
+       "end_ms": 4400
+      },
+      {
+       "text": " Xong rồi.\u001c",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": " sau",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ja",
+       "speaker": "1",
+       "start_ms": 4550,
+       "end_ms": null
+      },
+      {
+       "text": " đó",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "ja",
+       "speaker": "1",
+       "start_ms": 4700
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "tokens",
+     [
+      [
+       "một hai ba bốn năm\u001csáu",
+       12.2505,
+       13.15025
+      ],
+      [
+       " 準備",
+       13.2505,
+       13.55
+      ]
+     ],
+     [
+      [
+       12.2505,
+       13.15025
+      ],
+      [
+       13.2505,
+       13.55
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     0.5,
+     900.25
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"một hai ba bốn năm\\u001csáu\"}"
+    ],
+    [
+     "speech",
+     "1",
+     1000.5,
+     1300
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ja\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" 準備\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Chuẩn bị.\\u001f\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "msg",
+     1
+    ],
+    [
+     "tokens",
+     [
+      [
+       "\u001dChúng\u001ctôi",
+       14.25,
+       14.8505
+      ],
+      [
+       " できました",
+       15.55075,
+       16.15
+      ],
+      [
+       "\u001f",
+       16.25,
+       16.65
+      ]
+     ],
+     [
+      [
+       14.25,
+       14.8505
+      ],
+      [
+       15.55075,
+       16.15
+      ],
+      [
+       16.25,
+       16.65
+      ]
+     ]
+    ],
+    [
+     "speech",
+     "1",
+     2000,
+     2600.5
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"vi\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 700}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"same\", \"text\": \"\\u001dChúng\\u001ctôi\"}"
+    ],
+    [
+     "speech",
+     "1",
+     3300.75,
+     3900
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"ja\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 700.25}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" できました\"}"
+    ],
+    [
+     "speech",
+     "1",
+     4000,
+     4400
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"\\u001f\"}"
+    ],
+    [
+     "repair",
+     "",
+     "\u001dChúng\u001ctôi",
+     " できました\u001f",
+     [
+      "ja"
+     ],
+     "vi"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"mishear\", \"text\": {\"before\": \"\", \"head\": \"\\u001dChúng\\u001ctôi\", \"rest\": \" できました\\u001f\", \"langs\": [\"ja\"], \"translation\": \"Chúng tôi đã sẵn sàng.\", \"soniox\": \" Xong rồi.\\u001c\", \"error\": null, \"speaker\": \"1\", \"start_ms\": 2000, \"end_ms\": 4400, \"ms\": 0}}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \"Chúng tôi đã sẵn sàng.\"}"
+    ],
+    [
+     "speech",
+     "1",
+     4550,
+     null
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"pause\", \"text\": 650}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" sau\"}"
+    ],
+    [
+     "speech",
+     "1",
+     4700,
+     4700
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" đó\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  },
+  {
+   "id": "no-t0-diarized",
+   "translate": true,
+   "dst": "vi",
+   "t0": null,
+   "repair": null,
+   "messages": [
+    {
+     "tokens": [
+      {
+       "text": "Can you",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "2",
+       "start_ms": 100,
+       "end_ms": 500
+      },
+      {
+       "text": " hear me?",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "2",
+       "start_ms": 500,
+       "end_ms": 900
+      },
+      {
+       "text": " Bạn nghe tôi không?",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "2"
+      },
+      {
+       "text": " Yes.",
+       "is_final": true,
+       "translation_status": "original",
+       "language": "en",
+       "speaker": "1",
+       "start_ms": 1300,
+       "end_ms": 1500
+      },
+      {
+       "text": " Có.",
+       "is_final": true,
+       "translation_status": "translation",
+       "language": "vi",
+       "speaker": "1"
+      },
+      {
+       "text": "<end>",
+       "is_final": true
+      }
+     ],
+     "finished": true
+    }
+   ],
+   "ops": [
+    [
+     "msg",
+     0
+    ],
+    [
+     "speech",
+     "2",
+     100,
+     500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"2\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"language\", \"text\": \"en\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"Can you\"}"
+    ],
+    [
+     "speech",
+     "2",
+     500,
+     900
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" hear me?\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"2\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Bạn nghe tôi không?\"}"
+    ],
+    [
+     "speech",
+     "1",
+     1300,
+     1500
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"src\", \"text\": \" Yes.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"dst\", \"text\": \" Có.\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ],
+    [
+     "event",
+     "{\"t\": 0.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    ]
+   ]
+  }
+ ],
+ "tail_spans": [
+  {
+   "id": "empty",
+   "words": 12,
+   "toks": [],
+   "out": null
+  },
+  {
+   "id": "one-token",
+   "words": 12,
+   "toks": [
+    [
+     "Yes.",
+     1000.0,
+     1000.4
+    ]
+   ],
+   "out": [
+    1000.0,
+    1000.4
+   ]
+  },
+  {
+   "id": "from-test-reports-audio-times",
+   "words": 12,
+   "toks": [
+    [
+     "Yes,",
+     1001.0,
+     1001.3
+    ],
+    [
+     " it is",
+     1001.3,
+     1001.8
+    ],
+    [
+     " ready.",
+     1001.8,
+     1002.2
+    ]
+   ],
+   "out": [
+    1001.0,
+    1002.2
+   ]
+  },
+  {
+   "id": "past-the-words",
+   "words": 3,
+   "toks": [
+    [
+     "Một",
+     0.0,
+     0.2
+    ],
+    [
+     " hai",
+     0.2,
+     0.4
+    ],
+    [
+     " ba",
+     0.4,
+     0.6
+    ],
+    [
+     " bốn",
+     0.6,
+     0.8
+    ],
+    [
+     "n",
+     0.8,
+     0.9
+    ],
+    [
+     " năm.",
+     0.9,
+     1.2
+    ]
+   ],
+   "out": [
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "id": "py-space-starts-a-word",
+   "words": 2,
+   "toks": [
+    [
+     "a",
+     0.0,
+     0.1
+    ],
+    [
+     "\u001cb",
+     0.1,
+     0.2
+    ],
+    [
+     "\u001fc",
+     0.2,
+     0.3
+    ],
+    [
+     "\u001dd",
+     0.3,
+     0.4
+    ]
+   ],
+   "out": [
+    0.2,
+    0.4
+   ]
+  },
+  {
+   "id": "no-word-starts",
+   "words": 12,
+   "toks": [
+    [
+     "会議",
+     0.0,
+     0.5
+    ],
+    [
+     "を",
+     0.5,
+     0.6
+    ],
+    [
+     "始めます",
+     0.6,
+     1.0
+    ]
+   ],
+   "out": [
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "hints": [
+  {
+   "id": "auto-vi",
+   "src": "auto",
+   "dst": "vi",
+   "out": [
+    "vi",
+    "en"
+   ]
+  },
+  {
+   "id": "auto-ja",
+   "src": "auto",
+   "dst": "ja",
+   "out": [
+    "ja",
+    "en",
+    "vi"
+   ]
+  },
+  {
+   "id": "en-vi",
+   "src": "en",
+   "dst": "vi",
+   "out": [
+    "en",
+    "vi"
+   ]
+  },
+  {
+   "id": "auto-en",
+   "src": "auto",
+   "dst": "en",
+   "out": [
+    "en",
+    "vi"
+   ]
+  },
+  {
+   "id": "same-src-dst",
+   "src": "vi",
+   "dst": "vi",
+   "out": [
+    "vi"
+   ]
+  }
+ ]
+}

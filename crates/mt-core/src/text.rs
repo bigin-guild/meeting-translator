@@ -20,11 +20,13 @@ static END: LazyLock<Regex> =
 static TAIL_END: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r#"[.!?…]+["')\]]*[{SPACE}]*\z"#)).unwrap());
 
-pub(crate) fn is_space(c: char) -> bool {
+/// Python's `str.isspace` for one character.
+pub fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1C'..='\x1F').contains(&c)
 }
 
-pub(crate) fn strip(s: &str) -> &str {
+/// Python's `str.strip()`.
+pub fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 

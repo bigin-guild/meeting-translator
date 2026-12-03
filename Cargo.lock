@@ -46,6 +46,10 @@ dependencies = [
 [[package]]
 name = "mt-engine"
 version = "0.0.0"
+dependencies = [
+ "mt-core",
+ "serde_json",
+]
 
 [[package]]
 name = "mt-platform"
