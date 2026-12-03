@@ -7,10 +7,14 @@ Real-time meeting translation for Windows. It captures audio at the OS level, so
 
 Powered by Soniox (STT, translation, TTS). The command line also supports OpenAI `gpt-realtime-translate`.
 
+## Download
+
+**[Download the Windows installer](https://github.com/x088labs/meeting-translator/releases/latest)** (`MeetingTranslator-Setup-<version>.exe`). It installs for the current user without admin rights; Python is not needed. The installer is not code-signed, so if Windows SmartScreen warns, click **More info → Run anyway**. Then enter your Soniox API key in the app.
+
 ## Requirements
 
 - Windows 10 build 20348 / Windows 11 (per-process audio capture)
-- Python 3.12 recommended (PyAudioWPatch wheels may be missing on other versions)
+- From source only: Python 3.12 recommended (PyAudioWPatch wheels may be missing on other versions)
 - A [Soniox](https://soniox.com) API key (optional: OpenAI, Anthropic, Gemini, DeepSeek or OpenRouter for AI features)
 - [VB-Audio Virtual Cable](https://vb-audio.com/Cable/) for the Speak direction; optionally VB-CABLE A+B or Hi-Fi Cable for listening through a cable
 
