@@ -892,7 +892,140 @@ def test_transcript_corpus_covers_hard_cases_and_the_python_tests():
     assert not copied, f"real-meeting lines in the corpus: {copied}"
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript")
+SONIOX_TESTS = ("test_soniox_reports_audio_times", "test_soniox_reports_times_per_utterance", "test_soniox_same_partial",
+                "test_soniox_pause", "test_same_language", "test_no_translation", "test_mishear", "test_mishear_prompt",
+                "test_t0_asked_at_first_sample", "test_language_hints")
+SONIOX_HARD_CASES = {"vi-diacritics", "language-switch", "quick-turns", "already-target", "run-on", "fillers-stutter",
+                     "mishear-head", "mishear-ai-answer", "mishear-ai-fails", "mishear-timeout", "mishear-empty-answer",
+                     "mishear-long-head", "mishear-other-speaker", "mishear-boundaries", "mishear-translated-before",
+                     "py-space", "float-times", "null-times", "no-t0", "no-finished", "no-translation", "partials",
+                     "pause", "fin"}
+
+
+def test_soniox_golden_matches_python():
+    from golden.soniox_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_soniox_drifted_golden_names_the_case_and_step():
+    from golden.soniox_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    stream = next(c for c in drifted["streams"] if len(c["ops"]) > 5)
+    stream["ops"][4] = ["msg", 99]
+    problems = diff(drifted, got)
+    assert problems and stream["id"] in problems[0] and "step 4" in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["hints"].pop()
+    assert f"hints {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+    drifted = json.loads(json.dumps(got))
+    drifted["tail_spans"].append(drifted["tail_spans"][0])
+    try:
+        diff(drifted, got)
+    except ValueError as e:
+        assert got["tail_spans"][0]["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated id in the soniox golden file was accepted")
+
+
+def test_soniox_regenerating_only_adds_cases():
+    from golden import soniox_golden
+    corpus = json.loads(soniox_golden.CASES.read_text(encoding="utf-8"))
+    current = soniox_golden.regenerate(None, "b1", corpus)
+    corpus["hints"].append({"id": "added-later", "tags": [], "src": "ko", "dst": "vi"})
+    grown = soniox_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["hints"])
+    changed = json.loads(json.dumps(current))
+    changed["streams"][0]["ops"][1] = ["msg", 7]
+    try:
+        soniox_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded soniox output moved without a new baseline")
+    assert soniox_golden.regenerate(changed, "b2", corpus)["streams"][0]["ops"][1] != ["msg", 7]
+
+
+def test_soniox_bad_corpus_is_refused():
+    from golden import soniox_golden
+    corpus = json.loads(soniox_golden.CASES.read_text(encoding="utf-8"))
+    stream = next(c for c in corpus["streams"] if c["id"] == "from-test-mishear")
+    bad = {
+        "no messages": dict(stream, id="bad", messages=[]),
+        "an unknown repair answer": dict(stream, id="bad", repair=[{"maybe": "x"}]),
+        "a repair asked more often than it has answers": dict(stream, id="bad", repair=[]),
+        "a repair asked twice more than it has answers": dict(
+            next(c for c in corpus["streams"] if c["id"] == "mishear-held-across-boundaries"), id="bad",
+            repair=[{"text": "a"}, {"text": "b"}]),
+        "a repair answer never asked for": dict(stream, id="bad", repair=[{"text": "a"}, {"text": "b"}]),
+        "a zero t0": dict(stream, id="bad", t0=0.0),
+        "an int t0": dict(stream, id="bad", t0=1000),
+    }
+    for what, case in bad.items():
+        try:
+            soniox_golden.build(dict(corpus, streams=[case]))
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a stream with {what} was accepted")
+    try:
+        soniox_golden.build(dict(corpus, hints=corpus["hints"] + corpus["hints"][:1]))
+    except ValueError as e:
+        assert corpus["hints"][0]["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated soniox case id was accepted")
+
+
+def soniox_test_texts(source: str, name: str) -> set:
+    """The token texts test `name` in `source` sends: `"text"` values of dict literals and the first argument of its
+    `tok(...)` / `w(...)` helpers, without the `<end>` and `<fin>` markers."""
+    fn = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == name)
+    texts = set()
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Dict):
+            for k, v in zip(node.keys, node.values):
+                if isinstance(k, ast.Constant) and k.value == "text" and isinstance(v, ast.Constant):
+                    texts.add(v.value)
+        if (isinstance(node, ast.Call) and getattr(node.func, "id", "") in ("tok", "w") and node.args
+                and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+            texts.add(node.args[0].value)
+    return texts - {"<end>", "<fin>"}
+
+
+def test_soniox_corpus_covers_hard_cases_and_the_python_tests():
+    from golden.soniox_golden import CASES, build
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for kind in ("streams", "tail_spans", "hints") for c in corpus[kind] for t in c["tags"]}
+    assert SONIOX_HARD_CASES <= tags, f"missing: {sorted(SONIOX_HARD_CASES - tags)}"
+    source = (HERE / "app_test.py").read_text(encoding="utf-8")
+    for test in SONIOX_TESTS:
+        tag = "from-test-" + test.removeprefix("test_").replace("_", "-")
+        assert tag in tags, f"no case tagged {tag}"
+        sent = soniox_test_texts(source, test)
+        if test in ("test_mishear_prompt", "test_language_hints"):
+            assert not sent, f"{test} sends tokens now: {sorted(sent)}"
+            continue
+        assert sent, f"read no token text from {test}"
+        cased = {t["text"] for c in corpus["streams"] if tag in c["tags"] for m in c["messages"] for t in m["tokens"]}
+        assert sent <= cased, f"{test}: token texts not in its cases: {sorted(sent - cased)}"
+    tree = ast.parse(source)
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "test_language_hints")
+    asked = {tuple(a.value for a in n.args) for n in ast.walk(fn)
+             if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "language_hints"}
+    hinted = {(c["src"], c["dst"]) for c in corpus["hints"] if "from-test-language-hints" in c["tags"]}
+    assert asked and asked <= hinted, f"language_hints pairs not in the corpus: {sorted(asked - hinted)}"
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "test_mishear_prompt")
+    prompts = {tuple(a.value.strip() for a in n.args[:3]) for n in ast.walk(fn)
+               if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "prompt"
+               and all(isinstance(a, ast.Constant) for a in n.args[:3])}
+    repaired = {tuple(x.strip() for x in op[1:4]) for s in build(corpus)["streams"] for op in s["ops"]
+                if op[0] == "repair"}
+    assert prompts and prompts <= repaired, f"mishear prompts no stream asks for: {sorted(prompts - repaired)}"
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox")
 
 
 def write_golden(args: list[str]) -> Path:
