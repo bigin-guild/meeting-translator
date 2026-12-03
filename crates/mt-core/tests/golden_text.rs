@@ -6,7 +6,7 @@ use serde_json::Value;
 fn golden() -> Value {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/golden/text.json");
     let raw = std::fs::read_to_string(path)
-        .expect("tests/golden/text.json is missing: run python tests/golden_test.py --write");
+        .expect("tests/golden/text.json is missing: run python tests/golden_test.py --write text <baseline label>");
     serde_json::from_str(&raw).expect("tests/golden/text.json is not valid JSON")
 }
 

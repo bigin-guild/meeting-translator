@@ -1,0 +1,1860 @@
+{
+ "source": "mt/fillers.py",
+ "baseline": "python-baseline-2026-12-03",
+ "clean": [
+  {
+   "id": "en-um-head",
+   "in": "Um, but, but, you see, that's where the paint ran out.",
+   "out": "But, you see, that's where the paint ran out."
+  },
+  {
+   "id": "en-uh-tail",
+   "in": "We should rename the folder, uh.",
+   "out": "We should rename the folder."
+  },
+  {
+   "id": "en-uh-mid",
+   "in": "The report is, uh, almost done, erm, I think.",
+   "out": "The report is, almost done, I think."
+  },
+  {
+   "id": "en-many",
+   "in": "Uhm, so, the hmm demo starts at nine mm and er ends at ten, mhm.",
+   "out": "So, the demo starts at nine and ends at ten."
+  },
+  {
+   "id": "en-quote",
+   "in": "\"Um, good morning,\" the robot said.",
+   "out": "\"Good morning,\" the robot said."
+  },
+  {
+   "id": "en-bracket",
+   "in": "(Um, maybe) later.",
+   "out": "(Maybe) later."
+  },
+  {
+   "id": "en-sentence-end",
+   "in": "We start at ten, uh. Then lunch. Uh, then the walk.",
+   "out": "We start at ten. Then lunch. Then the walk."
+  },
+  {
+   "id": "en-question",
+   "in": "Is the oven ready, um?",
+   "out": "Is the oven ready?"
+  },
+  {
+   "id": "en-hyphen-fillers",
+   "in": "Mm-hmm, sure. Uh-huh. Uh-uh, not that one.",
+   "out": "Sure.. Not that one."
+  },
+  {
+   "id": "en-only-1",
+   "in": "Mm-hmm.",
+   "out": ""
+  },
+  {
+   "id": "en-only-2",
+   "in": "Uh.",
+   "out": ""
+  },
+  {
+   "id": "en-only-3",
+   "in": "Umm... uhh? Hm!",
+   "out": ""
+  },
+  {
+   "id": "vi-o-mid",
+   "in": "Rồi, ờ, và mọi người có bản vẽ đúng rồi.",
+   "out": "Rồi, và mọi người có bản vẽ đúng rồi."
+  },
+  {
+   "id": "vi-um-head",
+   "in": "Ừm, ừm, một câu hỏi về lịch nghỉ",
+   "out": "Một câu hỏi về lịch nghỉ"
+  },
+  {
+   "id": "vi-um-around",
+   "in": "Và, ừm, và các phiếu sửa chữa liên quan, ừm.",
+   "out": "Và các phiếu sửa chữa liên quan."
+  },
+  {
+   "id": "vi-om-sentences",
+   "in": "Ờm. Hừm, để tôi xem lại bảng màu. Ơ, đúng rồi.",
+   "out": "Để tôi xem lại bảng màu. Đúng rồi."
+  },
+  {
+   "id": "vi-only-1",
+   "in": "Ừm.",
+   "out": ""
+  },
+  {
+   "id": "vi-only-2",
+   "in": "Ờ, ừm, ơ...",
+   "out": ""
+  },
+  {
+   "id": "stutter-phrase-en",
+   "in": "So we're, we're going to we're going to paint all four rooms this week.",
+   "out": "So we're going to paint all four rooms this week."
+  },
+  {
+   "id": "stutter-phrase-vi",
+   "in": "Vậy mình, mình sẽ mình sẽ kiểm tra cả hai bản nháp hôm nay.",
+   "out": "Vậy mình sẽ kiểm tra cả hai bản nháp hôm nay."
+  },
+  {
+   "id": "stutter-phrase-4",
+   "in": "I think that the I think that the garden needs more water.",
+   "out": "I think that the garden needs more water."
+  },
+  {
+   "id": "stutter-phrase-3",
+   "in": "Chúng ta có thể chúng ta có thể dời buổi tập không?",
+   "out": "Chúng ta có thể dời buổi tập không?"
+  },
+  {
+   "id": "stutter-mixed",
+   "in": "Can we can we move move the the bus?",
+   "out": "Can we move move the the bus?"
+  },
+  {
+   "id": "stutter-word-en",
+   "in": "Send the slides to me when, when, when the hall is free.",
+   "out": "Send the slides to me when the hall is free."
+  },
+  {
+   "id": "stutter-word-vi",
+   "in": "Báo cho tôi khi, khi, khi máy in sửa xong.",
+   "out": "Báo cho tôi khi máy in sửa xong."
+  },
+  {
+   "id": "stutter-word-and",
+   "in": "And, and folks, we're, we're, we're showing this to the neighbours.",
+   "out": "And folks, we're showing this to the neighbours."
+  },
+  {
+   "id": "stutter-curly",
+   "in": "I’m, I'm late, sorry.",
+   "out": "I'm late, sorry."
+  },
+  {
+   "id": "stutter-sentence-end",
+   "in": "Done. Done. Next, next one.",
+   "out": "Done. Done. Next one."
+  },
+  {
+   "id": "stutter-caps",
+   "in": "Được, được rồi. ĐƯỢC, được.",
+   "out": "Được rồi. Được."
+  },
+  {
+   "id": "kieu-nhu-mid",
+   "in": "hợp với, kiểu như, ngân sách của nhóm,",
+   "out": "hợp với ngân sách của nhóm,"
+  },
+  {
+   "id": "kieu-nhu-mid-2",
+   "in": "Mình cần, kiểu như , ba cái ghế nữa.",
+   "out": "Mình cần ba cái ghế nữa."
+  },
+  {
+   "id": "kieu-nhu-end",
+   "in": "nhưng chắc sẽ cần, kiểu như,",
+   "out": "nhưng chắc sẽ cần,"
+  },
+  {
+   "id": "kieu-nhu-end-space",
+   "in": "Có lẽ, kiểu như,   ",
+   "out": "Có lẽ,"
+  },
+  {
+   "id": "kieu-nhu-twice-at-end",
+   "in": "Chắc là, kiểu như, kiểu như,",
+   "out": "Chắc là, kiểu như,"
+  },
+  {
+   "id": "kieu-nhu-mid-then-space",
+   "in": "Một, kiểu như, hai, kiểu như, \t",
+   "out": "Một hai,"
+  },
+  {
+   "id": "kieu-nhu-head",
+   "in": "Kiểu như, mấy cái cốc nhỏ thôi,",
+   "out": "Mấy cái cốc nhỏ thôi,"
+  },
+  {
+   "id": "kieu-nhu-head-after-sentence",
+   "in": "Được rồi. Kiểu như, thứ ba nhé.",
+   "out": "Được rồi. Thứ ba nhé."
+  },
+  {
+   "id": "kieu-nhu-head-lower",
+   "in": "Xong! kiểu như,ổn cả. Hết? kiểu như, đúng.",
+   "out": "Xong! Ổn cả. Hết? Đúng."
+  },
+  {
+   "id": "kieu-nhu-keep",
+   "in": "Các ngôn ngữ kiểu như Rust, Go.",
+   "out": "Các ngôn ngữ kiểu như Rust, Go."
+  },
+  {
+   "id": "kieu-nhu-keep-no-comma",
+   "in": "Kiểu như vậy là được.",
+   "out": "Kiểu như vậy là được."
+  },
+  {
+   "id": "case-upper-vi",
+   "in": "KIỂU NHƯ, TẤT CẢ ĐỀU ỔN. ỪM, ĐƯỢC.",
+   "out": "TẤT CẢ ĐỀU ỔN. ĐƯỢC."
+  },
+  {
+   "id": "case-title-vi",
+   "in": "Bàn này, Kiểu Như, hơi thấp. Ờ, Ổn mà.",
+   "out": "Bàn này hơi thấp. Ổn mà."
+  },
+  {
+   "id": "case-filler-upper",
+   "in": "ỜM, ơ, UM, chiều nay ạ.",
+   "out": "Chiều nay ạ."
+  },
+  {
+   "id": "case-lower-start",
+   "in": "ừm, ở đây cũng được.",
+   "out": "ở đây cũng được."
+  },
+  {
+   "id": "case-kelvin-k",
+   "in": "Kiểu như, xong rồi.",
+   "out": "Xong rồi."
+  },
+  {
+   "id": "py-ignorecase-dotless-i",
+   "in": "Kıểu như, xong rồi.",
+   "out": "Xong rồi."
+  },
+  {
+   "id": "py-ignorecase-dotted-i",
+   "in": "Mình cần, KİỂU NHƯ, hai cái.",
+   "out": "Mình cần hai cái."
+  },
+  {
+   "id": "vi-nfd-stutter",
+   "in": "Tôi, tôi sẽ đến, ừm, sau.",
+   "out": "Tôi, tôi sẽ đến, ừm, sau."
+  },
+  {
+   "id": "vi-nfd-fillers",
+   "in": "Ừm, ừm, chào cả nhóm.",
+   "out": "Ừm, ừm, chào cả nhóm."
+  },
+  {
+   "id": "vi-nfd-mixed",
+   "in": "Ờ, mình, mình gửi file sau nhé. mình, mình nhé.",
+   "out": "Ờ, mình, mình gửi file sau nhé. mình nhé."
+  },
+  {
+   "id": "vi-nfd-backchannel",
+   "in": "Ừ.",
+   "out": "Ừ."
+  },
+  {
+   "id": "py-isdigit-fraction",
+   "in": "Thêm ½, ½ cốc nước.",
+   "out": "Thêm ½ cốc nước."
+  },
+  {
+   "id": "py-isdigit-superscript",
+   "in": "Bước ², ² nữa. Phòng ①, ① trước.",
+   "out": "Bước ², ² nữa. Phòng ①, ① trước."
+  },
+  {
+   "id": "py-isdigit-roman",
+   "in": "Chương Ⅻ, Ⅻ nhé. Tầng ٣, ٣ thôi.",
+   "out": "Chương Ⅻ nhé. Tầng ٣, ٣ thôi."
+  },
+  {
+   "id": "numbers-kept",
+   "in": "Room 1, 1 more.",
+   "out": "Room 1, 1 more."
+  },
+  {
+   "id": "version-kept",
+   "in": "Version 3.5 is ready.",
+   "out": "Version 3.5 is ready."
+  },
+  {
+   "id": "py-space-unit-sep",
+   "in": "Xin chào\u001fum\u001fcác bạn.",
+   "out": "Xin chào các bạn."
+  },
+  {
+   "id": "py-space-em",
+   "in": "uh okay um　fine.",
+   "out": "okay fine."
+  },
+  {
+   "id": "py-space-around",
+   "in": "\u001c Um, start. \u001d",
+   "out": "Start."
+  },
+  {
+   "id": "underscore-word",
+   "in": "Open file_a, file_a now.",
+   "out": "Open file_a now."
+  },
+  {
+   "id": "meant-double-vi",
+   "in": "Đi từ từ thôi.",
+   "out": "Đi từ từ thôi."
+  },
+  {
+   "id": "meant-double-en",
+   "in": "It is very very good.",
+   "out": "It is very very good."
+  },
+  {
+   "id": "plain-en",
+   "in": "The parcel arrives on Tuesday.",
+   "out": "The parcel arrives on Tuesday."
+  },
+  {
+   "id": "plain-vi",
+   "in": "Chiều nay trời mưa to, nhớ mang ô.",
+   "out": "Chiều nay trời mưa to, nhớ mang ô."
+  },
+  {
+   "id": "answer-yeah",
+   "in": "Yeah.",
+   "out": "Yeah."
+  },
+  {
+   "id": "answer-okay",
+   "in": "Okay.",
+   "out": "Okay."
+  },
+  {
+   "id": "answer-vay-a",
+   "in": "Vậy à?",
+   "out": "Vậy à?"
+  },
+  {
+   "id": "answer-u",
+   "in": "Ừ.",
+   "out": "Ừ."
+  },
+  {
+   "id": "answer-vang",
+   "in": "Vâng.",
+   "out": "Vâng."
+  },
+  {
+   "id": "answer-a",
+   "in": "À.",
+   "out": "À."
+  },
+  {
+   "id": "answer-o",
+   "in": "Ờ.",
+   "out": ""
+  },
+  {
+   "id": "answer-u-u",
+   "in": "Ừ ừ.",
+   "out": "Ừ ừ."
+  },
+  {
+   "id": "answer-vang-vang",
+   "in": "vâng vâng",
+   "out": "vâng vâng"
+  },
+  {
+   "id": "answer-spaced",
+   "in": "  ờ!!  ờ…  ",
+   "out": ""
+  },
+  {
+   "id": "answer-underscore",
+   "in": "_à_",
+   "out": "_à_"
+  },
+  {
+   "id": "answer-upper",
+   "in": "VÂNG!",
+   "out": "VÂNG!"
+  },
+  {
+   "id": "not-answer-u-duoc",
+   "in": "Ừ, được.",
+   "out": "Ừ, được."
+  },
+  {
+   "id": "not-answer-duoc-roi",
+   "in": "Được rồi.",
+   "out": "Được rồi."
+  },
+  {
+   "id": "not-answer-vang-dung",
+   "in": "Vâng, đúng vậy.",
+   "out": "Vâng, đúng vậy."
+  },
+  {
+   "id": "cut-off-dash",
+   "in": "Để mình—",
+   "out": "Để mình—"
+  },
+  {
+   "id": "cut-off-fillers",
+   "in": "Uh, let me—",
+   "out": "Let me—"
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "out": ""
+  },
+  {
+   "id": "blank",
+   "in": " ",
+   "out": ""
+  },
+  {
+   "id": "blank-tab",
+   "in": "\t\n",
+   "out": ""
+  },
+  {
+   "id": "punct-only",
+   "in": "... , ?",
+   "out": ""
+  },
+  {
+   "id": "commas-collapse",
+   "in": "Một, um, , hai ,, ba.",
+   "out": "Một, hai, ba."
+  },
+  {
+   "id": "semicolon-trail",
+   "in": "Xong phần này; uh. Tiếp.",
+   "out": "Xong phần này. Tiếp."
+  },
+  {
+   "id": "leading-punct",
+   "in": ", ; um, bắt đầu nhé",
+   "out": "bắt đầu nhé"
+  },
+  {
+   "id": "py-unicode15-recased",
+   "in": "Um. ɤ, ok. Kiểu như, ƛ nhé.",
+   "out": "ɤ, ok. ƛ nhé."
+  },
+  {
+   "id": "py-unicode15-new-letter-backchannel",
+   "in": "ừ 𐵐",
+   "out": "ừ 𐵐"
+  },
+  {
+   "id": "py-unicode15-new-letter-word",
+   "in": "Um 𐵐a, 𐵐a, ok",
+   "out": "𐵐A, ok"
+  },
+  {
+   "id": "py-unicode15-new-lower-after-filler",
+   "in": "Um. 𐵰b",
+   "out": "𐵰B"
+  },
+  {
+   "id": "py-unicode15-new-upper-stutter",
+   "in": "Xem Ɤ, ɤ, rồi.",
+   "out": "Xem Ɤ, ɤ, rồi."
+  },
+  {
+   "id": "py-unicode15-sigma-stutter",
+   "in": "ΟΔΟΣࢗ, οδοςࢗ, ΟΔΟΣ𑜞Α, οδοσ𑜞α, ok",
+   "out": "Οδοςࢗ, ΟΔΟΣ𑜞Α, οδοσ𑜞α, ok"
+  },
+  {
+   "id": "py-unicode15-new-digit",
+   "in": "Số 𑯰, 𑯰 nhé.",
+   "out": "Số 𑯰, 𑯰 nhé."
+  }
+ ],
+ "live": [
+  {
+   "id": "en-um-head",
+   "in": "Um, but, but, you see, that's where the paint ran out.",
+   "out": "But, but, you see, that's where the paint ran out."
+  },
+  {
+   "id": "en-uh-tail",
+   "in": "We should rename the folder, uh.",
+   "out": "We should rename the folder."
+  },
+  {
+   "id": "en-uh-mid",
+   "in": "The report is, uh, almost done, erm, I think.",
+   "out": "The report is, almost done, I think."
+  },
+  {
+   "id": "en-many",
+   "in": "Uhm, so, the hmm demo starts at nine mm and er ends at ten, mhm.",
+   "out": "So, the demo starts at nine and ends at ten."
+  },
+  {
+   "id": "en-quote",
+   "in": "\"Um, good morning,\" the robot said.",
+   "out": "\"Good morning,\" the robot said."
+  },
+  {
+   "id": "en-bracket",
+   "in": "(Um, maybe) later.",
+   "out": "(Maybe) later."
+  },
+  {
+   "id": "en-sentence-end",
+   "in": "We start at ten, uh. Then lunch. Uh, then the walk.",
+   "out": "We start at ten. Then lunch. Then the walk."
+  },
+  {
+   "id": "en-question",
+   "in": "Is the oven ready, um?",
+   "out": "Is the oven ready?"
+  },
+  {
+   "id": "en-hyphen-fillers",
+   "in": "Mm-hmm, sure. Uh-huh. Uh-uh, not that one.",
+   "out": "Sure.. Not that one."
+  },
+  {
+   "id": "en-only-1",
+   "in": "Mm-hmm.",
+   "out": ""
+  },
+  {
+   "id": "en-only-2",
+   "in": "Uh.",
+   "out": ""
+  },
+  {
+   "id": "en-only-3",
+   "in": "Umm... uhh? Hm!",
+   "out": ""
+  },
+  {
+   "id": "vi-o-mid",
+   "in": "Rồi, ờ, và mọi người có bản vẽ đúng rồi.",
+   "out": "Rồi, và mọi người có bản vẽ đúng rồi."
+  },
+  {
+   "id": "vi-um-head",
+   "in": "Ừm, ừm, một câu hỏi về lịch nghỉ",
+   "out": "Một câu hỏi về lịch nghỉ"
+  },
+  {
+   "id": "vi-um-around",
+   "in": "Và, ừm, và các phiếu sửa chữa liên quan, ừm.",
+   "out": "Và, và các phiếu sửa chữa liên quan."
+  },
+  {
+   "id": "vi-om-sentences",
+   "in": "Ờm. Hừm, để tôi xem lại bảng màu. Ơ, đúng rồi.",
+   "out": "Để tôi xem lại bảng màu. Đúng rồi."
+  },
+  {
+   "id": "vi-only-1",
+   "in": "Ừm.",
+   "out": ""
+  },
+  {
+   "id": "vi-only-2",
+   "in": "Ờ, ừm, ơ...",
+   "out": ""
+  },
+  {
+   "id": "stutter-phrase-en",
+   "in": "So we're, we're going to we're going to paint all four rooms this week.",
+   "out": "So we're, we're going to we're going to paint all four rooms this week."
+  },
+  {
+   "id": "stutter-phrase-vi",
+   "in": "Vậy mình, mình sẽ mình sẽ kiểm tra cả hai bản nháp hôm nay.",
+   "out": "Vậy mình, mình sẽ mình sẽ kiểm tra cả hai bản nháp hôm nay."
+  },
+  {
+   "id": "stutter-phrase-4",
+   "in": "I think that the I think that the garden needs more water.",
+   "out": "I think that the I think that the garden needs more water."
+  },
+  {
+   "id": "stutter-phrase-3",
+   "in": "Chúng ta có thể chúng ta có thể dời buổi tập không?",
+   "out": "Chúng ta có thể chúng ta có thể dời buổi tập không?"
+  },
+  {
+   "id": "stutter-mixed",
+   "in": "Can we can we move move the the bus?",
+   "out": "Can we can we move move the the bus?"
+  },
+  {
+   "id": "stutter-word-en",
+   "in": "Send the slides to me when, when, when the hall is free.",
+   "out": "Send the slides to me when, when, when the hall is free."
+  },
+  {
+   "id": "stutter-word-vi",
+   "in": "Báo cho tôi khi, khi, khi máy in sửa xong.",
+   "out": "Báo cho tôi khi, khi, khi máy in sửa xong."
+  },
+  {
+   "id": "stutter-word-and",
+   "in": "And, and folks, we're, we're, we're showing this to the neighbours.",
+   "out": "And, and folks, we're, we're, we're showing this to the neighbours."
+  },
+  {
+   "id": "stutter-curly",
+   "in": "I’m, I'm late, sorry.",
+   "out": "I’m, I'm late, sorry."
+  },
+  {
+   "id": "stutter-sentence-end",
+   "in": "Done. Done. Next, next one.",
+   "out": "Done. Done. Next, next one."
+  },
+  {
+   "id": "stutter-caps",
+   "in": "Được, được rồi. ĐƯỢC, được.",
+   "out": "Được, được rồi. ĐƯỢC, được."
+  },
+  {
+   "id": "kieu-nhu-mid",
+   "in": "hợp với, kiểu như, ngân sách của nhóm,",
+   "out": "hợp với ngân sách của nhóm,"
+  },
+  {
+   "id": "kieu-nhu-mid-2",
+   "in": "Mình cần, kiểu như , ba cái ghế nữa.",
+   "out": "Mình cần ba cái ghế nữa."
+  },
+  {
+   "id": "kieu-nhu-end",
+   "in": "nhưng chắc sẽ cần, kiểu như,",
+   "out": "nhưng chắc sẽ cần,"
+  },
+  {
+   "id": "kieu-nhu-end-space",
+   "in": "Có lẽ, kiểu như,   ",
+   "out": "Có lẽ,"
+  },
+  {
+   "id": "kieu-nhu-twice-at-end",
+   "in": "Chắc là, kiểu như, kiểu như,",
+   "out": "Chắc là, kiểu như,"
+  },
+  {
+   "id": "kieu-nhu-mid-then-space",
+   "in": "Một, kiểu như, hai, kiểu như, \t",
+   "out": "Một hai,"
+  },
+  {
+   "id": "kieu-nhu-head",
+   "in": "Kiểu như, mấy cái cốc nhỏ thôi,",
+   "out": "Mấy cái cốc nhỏ thôi,"
+  },
+  {
+   "id": "kieu-nhu-head-after-sentence",
+   "in": "Được rồi. Kiểu như, thứ ba nhé.",
+   "out": "Được rồi. Thứ ba nhé."
+  },
+  {
+   "id": "kieu-nhu-head-lower",
+   "in": "Xong! kiểu như,ổn cả. Hết? kiểu như, đúng.",
+   "out": "Xong! Ổn cả. Hết? Đúng."
+  },
+  {
+   "id": "kieu-nhu-keep",
+   "in": "Các ngôn ngữ kiểu như Rust, Go.",
+   "out": "Các ngôn ngữ kiểu như Rust, Go."
+  },
+  {
+   "id": "kieu-nhu-keep-no-comma",
+   "in": "Kiểu như vậy là được.",
+   "out": "Kiểu như vậy là được."
+  },
+  {
+   "id": "case-upper-vi",
+   "in": "KIỂU NHƯ, TẤT CẢ ĐỀU ỔN. ỪM, ĐƯỢC.",
+   "out": "TẤT CẢ ĐỀU ỔN. ĐƯỢC."
+  },
+  {
+   "id": "case-title-vi",
+   "in": "Bàn này, Kiểu Như, hơi thấp. Ờ, Ổn mà.",
+   "out": "Bàn này hơi thấp. Ổn mà."
+  },
+  {
+   "id": "case-filler-upper",
+   "in": "ỜM, ơ, UM, chiều nay ạ.",
+   "out": "Chiều nay ạ."
+  },
+  {
+   "id": "case-lower-start",
+   "in": "ừm, ở đây cũng được.",
+   "out": "ở đây cũng được."
+  },
+  {
+   "id": "case-kelvin-k",
+   "in": "Kiểu như, xong rồi.",
+   "out": "Xong rồi."
+  },
+  {
+   "id": "py-ignorecase-dotless-i",
+   "in": "Kıểu như, xong rồi.",
+   "out": "Xong rồi."
+  },
+  {
+   "id": "py-ignorecase-dotted-i",
+   "in": "Mình cần, KİỂU NHƯ, hai cái.",
+   "out": "Mình cần hai cái."
+  },
+  {
+   "id": "vi-nfd-stutter",
+   "in": "Tôi, tôi sẽ đến, ừm, sau.",
+   "out": "Tôi, tôi sẽ đến, ừm, sau."
+  },
+  {
+   "id": "vi-nfd-fillers",
+   "in": "Ừm, ừm, chào cả nhóm.",
+   "out": "Ừm, ừm, chào cả nhóm."
+  },
+  {
+   "id": "vi-nfd-mixed",
+   "in": "Ờ, mình, mình gửi file sau nhé. mình, mình nhé.",
+   "out": "Ờ, mình, mình gửi file sau nhé. mình, mình nhé."
+  },
+  {
+   "id": "vi-nfd-backchannel",
+   "in": "Ừ.",
+   "out": "Ừ."
+  },
+  {
+   "id": "py-isdigit-fraction",
+   "in": "Thêm ½, ½ cốc nước.",
+   "out": "Thêm ½, ½ cốc nước."
+  },
+  {
+   "id": "py-isdigit-superscript",
+   "in": "Bước ², ² nữa. Phòng ①, ① trước.",
+   "out": "Bước ², ² nữa. Phòng ①, ① trước."
+  },
+  {
+   "id": "py-isdigit-roman",
+   "in": "Chương Ⅻ, Ⅻ nhé. Tầng ٣, ٣ thôi.",
+   "out": "Chương Ⅻ, Ⅻ nhé. Tầng ٣, ٣ thôi."
+  },
+  {
+   "id": "numbers-kept",
+   "in": "Room 1, 1 more.",
+   "out": "Room 1, 1 more."
+  },
+  {
+   "id": "version-kept",
+   "in": "Version 3.5 is ready.",
+   "out": "Version 3.5 is ready."
+  },
+  {
+   "id": "py-space-unit-sep",
+   "in": "Xin chào\u001fum\u001fcác bạn.",
+   "out": "Xin chào các bạn."
+  },
+  {
+   "id": "py-space-em",
+   "in": "uh okay um　fine.",
+   "out": "okay fine."
+  },
+  {
+   "id": "py-space-around",
+   "in": "\u001c Um, start. \u001d",
+   "out": "Start."
+  },
+  {
+   "id": "underscore-word",
+   "in": "Open file_a, file_a now.",
+   "out": "Open file_a, file_a now."
+  },
+  {
+   "id": "meant-double-vi",
+   "in": "Đi từ từ thôi.",
+   "out": "Đi từ từ thôi."
+  },
+  {
+   "id": "meant-double-en",
+   "in": "It is very very good.",
+   "out": "It is very very good."
+  },
+  {
+   "id": "plain-en",
+   "in": "The parcel arrives on Tuesday.",
+   "out": "The parcel arrives on Tuesday."
+  },
+  {
+   "id": "plain-vi",
+   "in": "Chiều nay trời mưa to, nhớ mang ô.",
+   "out": "Chiều nay trời mưa to, nhớ mang ô."
+  },
+  {
+   "id": "answer-yeah",
+   "in": "Yeah.",
+   "out": "Yeah."
+  },
+  {
+   "id": "answer-okay",
+   "in": "Okay.",
+   "out": "Okay."
+  },
+  {
+   "id": "answer-vay-a",
+   "in": "Vậy à?",
+   "out": "Vậy à?"
+  },
+  {
+   "id": "answer-u",
+   "in": "Ừ.",
+   "out": "Ừ."
+  },
+  {
+   "id": "answer-vang",
+   "in": "Vâng.",
+   "out": "Vâng."
+  },
+  {
+   "id": "answer-a",
+   "in": "À.",
+   "out": "À."
+  },
+  {
+   "id": "answer-o",
+   "in": "Ờ.",
+   "out": ""
+  },
+  {
+   "id": "answer-u-u",
+   "in": "Ừ ừ.",
+   "out": "Ừ ừ."
+  },
+  {
+   "id": "answer-vang-vang",
+   "in": "vâng vâng",
+   "out": "vâng vâng"
+  },
+  {
+   "id": "answer-spaced",
+   "in": "  ờ!!  ờ…  ",
+   "out": ""
+  },
+  {
+   "id": "answer-underscore",
+   "in": "_à_",
+   "out": "_à_"
+  },
+  {
+   "id": "answer-upper",
+   "in": "VÂNG!",
+   "out": "VÂNG!"
+  },
+  {
+   "id": "not-answer-u-duoc",
+   "in": "Ừ, được.",
+   "out": "Ừ, được."
+  },
+  {
+   "id": "not-answer-duoc-roi",
+   "in": "Được rồi.",
+   "out": "Được rồi."
+  },
+  {
+   "id": "not-answer-vang-dung",
+   "in": "Vâng, đúng vậy.",
+   "out": "Vâng, đúng vậy."
+  },
+  {
+   "id": "cut-off-dash",
+   "in": "Để mình—",
+   "out": "Để mình—"
+  },
+  {
+   "id": "cut-off-fillers",
+   "in": "Uh, let me—",
+   "out": "Let me—"
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "out": ""
+  },
+  {
+   "id": "blank",
+   "in": " ",
+   "out": " "
+  },
+  {
+   "id": "blank-tab",
+   "in": "\t\n",
+   "out": "\t\n"
+  },
+  {
+   "id": "punct-only",
+   "in": "... , ?",
+   "out": ""
+  },
+  {
+   "id": "commas-collapse",
+   "in": "Một, um, , hai ,, ba.",
+   "out": "Một, hai, ba."
+  },
+  {
+   "id": "semicolon-trail",
+   "in": "Xong phần này; uh. Tiếp.",
+   "out": "Xong phần này. Tiếp."
+  },
+  {
+   "id": "leading-punct",
+   "in": ", ; um, bắt đầu nhé",
+   "out": "bắt đầu nhé"
+  },
+  {
+   "id": "py-unicode15-recased",
+   "in": "Um. ɤ, ok. Kiểu như, ƛ nhé.",
+   "out": "ɤ, ok. ƛ nhé."
+  },
+  {
+   "id": "py-unicode15-new-letter-backchannel",
+   "in": "ừ 𐵐",
+   "out": "ừ 𐵐"
+  },
+  {
+   "id": "py-unicode15-new-letter-word",
+   "in": "Um 𐵐a, 𐵐a, ok",
+   "out": "𐵐A, 𐵐a, ok"
+  },
+  {
+   "id": "py-unicode15-new-lower-after-filler",
+   "in": "Um. 𐵰b",
+   "out": "𐵰B"
+  },
+  {
+   "id": "py-unicode15-new-upper-stutter",
+   "in": "Xem Ɤ, ɤ, rồi.",
+   "out": "Xem Ɤ, ɤ, rồi."
+  },
+  {
+   "id": "py-unicode15-sigma-stutter",
+   "in": "ΟΔΟΣࢗ, οδοςࢗ, ΟΔΟΣ𑜞Α, οδοσ𑜞α, ok",
+   "out": "ΟΔΟΣࢗ, οδοςࢗ, ΟΔΟΣ𑜞Α, οδοσ𑜞α, ok"
+  },
+  {
+   "id": "py-unicode15-new-digit",
+   "in": "Số 𑯰, 𑯰 nhé.",
+   "out": "Số 𑯰, 𑯰 nhé."
+  }
+ ],
+ "backchannel": [
+  {
+   "id": "en-um-head",
+   "in": "Um, but, but, you see, that's where the paint ran out.",
+   "out": false
+  },
+  {
+   "id": "en-uh-tail",
+   "in": "We should rename the folder, uh.",
+   "out": false
+  },
+  {
+   "id": "en-uh-mid",
+   "in": "The report is, uh, almost done, erm, I think.",
+   "out": false
+  },
+  {
+   "id": "en-many",
+   "in": "Uhm, so, the hmm demo starts at nine mm and er ends at ten, mhm.",
+   "out": false
+  },
+  {
+   "id": "en-quote",
+   "in": "\"Um, good morning,\" the robot said.",
+   "out": false
+  },
+  {
+   "id": "en-bracket",
+   "in": "(Um, maybe) later.",
+   "out": false
+  },
+  {
+   "id": "en-sentence-end",
+   "in": "We start at ten, uh. Then lunch. Uh, then the walk.",
+   "out": false
+  },
+  {
+   "id": "en-question",
+   "in": "Is the oven ready, um?",
+   "out": false
+  },
+  {
+   "id": "en-hyphen-fillers",
+   "in": "Mm-hmm, sure. Uh-huh. Uh-uh, not that one.",
+   "out": false
+  },
+  {
+   "id": "en-only-1",
+   "in": "Mm-hmm.",
+   "out": false
+  },
+  {
+   "id": "en-only-2",
+   "in": "Uh.",
+   "out": false
+  },
+  {
+   "id": "en-only-3",
+   "in": "Umm... uhh? Hm!",
+   "out": false
+  },
+  {
+   "id": "vi-o-mid",
+   "in": "Rồi, ờ, và mọi người có bản vẽ đúng rồi.",
+   "out": false
+  },
+  {
+   "id": "vi-um-head",
+   "in": "Ừm, ừm, một câu hỏi về lịch nghỉ",
+   "out": false
+  },
+  {
+   "id": "vi-um-around",
+   "in": "Và, ừm, và các phiếu sửa chữa liên quan, ừm.",
+   "out": false
+  },
+  {
+   "id": "vi-om-sentences",
+   "in": "Ờm. Hừm, để tôi xem lại bảng màu. Ơ, đúng rồi.",
+   "out": false
+  },
+  {
+   "id": "vi-only-1",
+   "in": "Ừm.",
+   "out": false
+  },
+  {
+   "id": "vi-only-2",
+   "in": "Ờ, ừm, ơ...",
+   "out": false
+  },
+  {
+   "id": "stutter-phrase-en",
+   "in": "So we're, we're going to we're going to paint all four rooms this week.",
+   "out": false
+  },
+  {
+   "id": "stutter-phrase-vi",
+   "in": "Vậy mình, mình sẽ mình sẽ kiểm tra cả hai bản nháp hôm nay.",
+   "out": false
+  },
+  {
+   "id": "stutter-phrase-4",
+   "in": "I think that the I think that the garden needs more water.",
+   "out": false
+  },
+  {
+   "id": "stutter-phrase-3",
+   "in": "Chúng ta có thể chúng ta có thể dời buổi tập không?",
+   "out": false
+  },
+  {
+   "id": "stutter-mixed",
+   "in": "Can we can we move move the the bus?",
+   "out": false
+  },
+  {
+   "id": "stutter-word-en",
+   "in": "Send the slides to me when, when, when the hall is free.",
+   "out": false
+  },
+  {
+   "id": "stutter-word-vi",
+   "in": "Báo cho tôi khi, khi, khi máy in sửa xong.",
+   "out": false
+  },
+  {
+   "id": "stutter-word-and",
+   "in": "And, and folks, we're, we're, we're showing this to the neighbours.",
+   "out": false
+  },
+  {
+   "id": "stutter-curly",
+   "in": "I’m, I'm late, sorry.",
+   "out": false
+  },
+  {
+   "id": "stutter-sentence-end",
+   "in": "Done. Done. Next, next one.",
+   "out": false
+  },
+  {
+   "id": "stutter-caps",
+   "in": "Được, được rồi. ĐƯỢC, được.",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-mid",
+   "in": "hợp với, kiểu như, ngân sách của nhóm,",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-mid-2",
+   "in": "Mình cần, kiểu như , ba cái ghế nữa.",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-end",
+   "in": "nhưng chắc sẽ cần, kiểu như,",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-end-space",
+   "in": "Có lẽ, kiểu như,   ",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-twice-at-end",
+   "in": "Chắc là, kiểu như, kiểu như,",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-mid-then-space",
+   "in": "Một, kiểu như, hai, kiểu như, \t",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-head",
+   "in": "Kiểu như, mấy cái cốc nhỏ thôi,",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-head-after-sentence",
+   "in": "Được rồi. Kiểu như, thứ ba nhé.",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-head-lower",
+   "in": "Xong! kiểu như,ổn cả. Hết? kiểu như, đúng.",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-keep",
+   "in": "Các ngôn ngữ kiểu như Rust, Go.",
+   "out": false
+  },
+  {
+   "id": "kieu-nhu-keep-no-comma",
+   "in": "Kiểu như vậy là được.",
+   "out": false
+  },
+  {
+   "id": "case-upper-vi",
+   "in": "KIỂU NHƯ, TẤT CẢ ĐỀU ỔN. ỪM, ĐƯỢC.",
+   "out": false
+  },
+  {
+   "id": "case-title-vi",
+   "in": "Bàn này, Kiểu Như, hơi thấp. Ờ, Ổn mà.",
+   "out": false
+  },
+  {
+   "id": "case-filler-upper",
+   "in": "ỜM, ơ, UM, chiều nay ạ.",
+   "out": false
+  },
+  {
+   "id": "case-lower-start",
+   "in": "ừm, ở đây cũng được.",
+   "out": false
+  },
+  {
+   "id": "case-kelvin-k",
+   "in": "Kiểu như, xong rồi.",
+   "out": false
+  },
+  {
+   "id": "py-ignorecase-dotless-i",
+   "in": "Kıểu như, xong rồi.",
+   "out": false
+  },
+  {
+   "id": "py-ignorecase-dotted-i",
+   "in": "Mình cần, KİỂU NHƯ, hai cái.",
+   "out": false
+  },
+  {
+   "id": "vi-nfd-stutter",
+   "in": "Tôi, tôi sẽ đến, ừm, sau.",
+   "out": false
+  },
+  {
+   "id": "vi-nfd-fillers",
+   "in": "Ừm, ừm, chào cả nhóm.",
+   "out": false
+  },
+  {
+   "id": "vi-nfd-mixed",
+   "in": "Ờ, mình, mình gửi file sau nhé. mình, mình nhé.",
+   "out": false
+  },
+  {
+   "id": "vi-nfd-backchannel",
+   "in": "Ừ.",
+   "out": false
+  },
+  {
+   "id": "py-isdigit-fraction",
+   "in": "Thêm ½, ½ cốc nước.",
+   "out": false
+  },
+  {
+   "id": "py-isdigit-superscript",
+   "in": "Bước ², ² nữa. Phòng ①, ① trước.",
+   "out": false
+  },
+  {
+   "id": "py-isdigit-roman",
+   "in": "Chương Ⅻ, Ⅻ nhé. Tầng ٣, ٣ thôi.",
+   "out": false
+  },
+  {
+   "id": "numbers-kept",
+   "in": "Room 1, 1 more.",
+   "out": false
+  },
+  {
+   "id": "version-kept",
+   "in": "Version 3.5 is ready.",
+   "out": false
+  },
+  {
+   "id": "py-space-unit-sep",
+   "in": "Xin chào\u001fum\u001fcác bạn.",
+   "out": false
+  },
+  {
+   "id": "py-space-em",
+   "in": "uh okay um　fine.",
+   "out": false
+  },
+  {
+   "id": "py-space-around",
+   "in": "\u001c Um, start. \u001d",
+   "out": false
+  },
+  {
+   "id": "underscore-word",
+   "in": "Open file_a, file_a now.",
+   "out": false
+  },
+  {
+   "id": "meant-double-vi",
+   "in": "Đi từ từ thôi.",
+   "out": false
+  },
+  {
+   "id": "meant-double-en",
+   "in": "It is very very good.",
+   "out": false
+  },
+  {
+   "id": "plain-en",
+   "in": "The parcel arrives on Tuesday.",
+   "out": false
+  },
+  {
+   "id": "plain-vi",
+   "in": "Chiều nay trời mưa to, nhớ mang ô.",
+   "out": false
+  },
+  {
+   "id": "answer-yeah",
+   "in": "Yeah.",
+   "out": false
+  },
+  {
+   "id": "answer-okay",
+   "in": "Okay.",
+   "out": false
+  },
+  {
+   "id": "answer-vay-a",
+   "in": "Vậy à?",
+   "out": false
+  },
+  {
+   "id": "answer-u",
+   "in": "Ừ.",
+   "out": true
+  },
+  {
+   "id": "answer-vang",
+   "in": "Vâng.",
+   "out": true
+  },
+  {
+   "id": "answer-a",
+   "in": "À.",
+   "out": true
+  },
+  {
+   "id": "answer-o",
+   "in": "Ờ.",
+   "out": true
+  },
+  {
+   "id": "answer-u-u",
+   "in": "Ừ ừ.",
+   "out": true
+  },
+  {
+   "id": "answer-vang-vang",
+   "in": "vâng vâng",
+   "out": true
+  },
+  {
+   "id": "answer-spaced",
+   "in": "  ờ!!  ờ…  ",
+   "out": true
+  },
+  {
+   "id": "answer-underscore",
+   "in": "_à_",
+   "out": true
+  },
+  {
+   "id": "answer-upper",
+   "in": "VÂNG!",
+   "out": true
+  },
+  {
+   "id": "not-answer-u-duoc",
+   "in": "Ừ, được.",
+   "out": false
+  },
+  {
+   "id": "not-answer-duoc-roi",
+   "in": "Được rồi.",
+   "out": false
+  },
+  {
+   "id": "not-answer-vang-dung",
+   "in": "Vâng, đúng vậy.",
+   "out": false
+  },
+  {
+   "id": "cut-off-dash",
+   "in": "Để mình—",
+   "out": false
+  },
+  {
+   "id": "cut-off-fillers",
+   "in": "Uh, let me—",
+   "out": false
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "out": false
+  },
+  {
+   "id": "blank",
+   "in": " ",
+   "out": false
+  },
+  {
+   "id": "blank-tab",
+   "in": "\t\n",
+   "out": false
+  },
+  {
+   "id": "punct-only",
+   "in": "... , ?",
+   "out": false
+  },
+  {
+   "id": "commas-collapse",
+   "in": "Một, um, , hai ,, ba.",
+   "out": false
+  },
+  {
+   "id": "semicolon-trail",
+   "in": "Xong phần này; uh. Tiếp.",
+   "out": false
+  },
+  {
+   "id": "leading-punct",
+   "in": ", ; um, bắt đầu nhé",
+   "out": false
+  },
+  {
+   "id": "py-unicode15-recased",
+   "in": "Um. ɤ, ok. Kiểu như, ƛ nhé.",
+   "out": false
+  },
+  {
+   "id": "py-unicode15-new-letter-backchannel",
+   "in": "ừ 𐵐",
+   "out": true
+  },
+  {
+   "id": "py-unicode15-new-letter-word",
+   "in": "Um 𐵐a, 𐵐a, ok",
+   "out": false
+  },
+  {
+   "id": "py-unicode15-new-lower-after-filler",
+   "in": "Um. 𐵰b",
+   "out": false
+  },
+  {
+   "id": "py-unicode15-new-upper-stutter",
+   "in": "Xem Ɤ, ɤ, rồi.",
+   "out": false
+  },
+  {
+   "id": "py-unicode15-sigma-stutter",
+   "in": "ΟΔΟΣࢗ, οδοςࢗ, ΟΔΟΣ𑜞Α, οδοσ𑜞α, ok",
+   "out": false
+  },
+  {
+   "id": "py-unicode15-new-digit",
+   "in": "Số 𑯰, 𑯰 nhé.",
+   "out": false
+  }
+ ],
+ "repeats": [
+  {
+   "id": "cut-off-voices",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "Để mình—",
+     "now": 10.0,
+     "out": false
+    },
+    {
+     "in": "Để mình—",
+     "now": 10.4,
+     "out": true
+    },
+    {
+     "in": "Để mình—",
+     "now": 11.3,
+     "out": true
+    },
+    {
+     "in": "Được.",
+     "now": 11.4,
+     "out": false
+    },
+    {
+     "in": "Được.",
+     "now": 12.0,
+     "out": false
+    },
+    {
+     "in": "Mình muốn hỏi về phần—",
+     "now": 13.0,
+     "out": false
+    },
+    {
+     "in": "Mình muốn hỏi về phần—",
+     "now": 14.2,
+     "out": true
+    },
+    {
+     "in": "Để mình—",
+     "now": 30.0,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "too-long",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "Một câu rất dài bị ngắt ở giữa nên không tính là đoạn cụt—",
+     "now": 1.0,
+     "out": false
+    },
+    {
+     "in": "Một câu rất dài bị ngắt ở giữa nên không tính là đoạn cụt—",
+     "now": 1.5,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "window-edge",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "Wait—",
+     "now": 10.0,
+     "out": false
+    },
+    {
+     "in": "Wait—",
+     "now": 16.0,
+     "out": true
+    },
+    {
+     "in": "Wait—",
+     "now": 16.5,
+     "out": false
+    },
+    {
+     "in": "Wait—",
+     "now": 22.5,
+     "out": true
+    },
+    {
+     "in": "Wait—",
+     "now": 22.6,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "float-edge",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "Hold on—",
+     "now": 0.3,
+     "out": false
+    },
+    {
+     "in": "Hold on—",
+     "now": 6.3,
+     "out": true
+    },
+    {
+     "in": "Hold on—",
+     "now": 6.4,
+     "out": false
+    },
+    {
+     "in": "Hold on—",
+     "now": 12.700000000000001,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "endings",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "Let me –",
+     "now": 1.0,
+     "out": false
+    },
+    {
+     "in": "let me-",
+     "now": 1.1,
+     "out": true
+    },
+    {
+     "in": "Let me…",
+     "now": 1.2,
+     "out": true
+    },
+    {
+     "in": "Let, me...",
+     "now": 1.3,
+     "out": true
+    },
+    {
+     "in": "Let me.",
+     "now": 1.4,
+     "out": false
+    },
+    {
+     "in": "  Let me—  ",
+     "now": 1.5,
+     "out": true
+    },
+    {
+     "in": "Let me — ",
+     "now": 1.6,
+     "out": true
+    },
+    {
+     "in": "_Let_ me—",
+     "now": 1.7,
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "word-limit",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "one two three four five six—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "one two three four five six—",
+     "now": 1.0,
+     "out": true
+    },
+    {
+     "in": "one two three four five six seven—",
+     "now": 2.0,
+     "out": false
+    },
+    {
+     "in": "one two three four five six seven—",
+     "now": 3.0,
+     "out": false
+    },
+    {
+     "in": "one\u001ftwo three four five six seven—",
+     "now": 4.0,
+     "out": false
+    },
+    {
+     "in": "one\u001ftwo three four five six seven—",
+     "now": 5.0,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "only-dash",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "…",
+     "now": 1.0,
+     "out": true
+    },
+    {
+     "in": "...",
+     "now": 2.0,
+     "out": true
+    },
+    {
+     "in": "",
+     "now": 3.0,
+     "out": false
+    },
+    {
+     "in": "   ",
+     "now": 3.5,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "custom-window",
+   "window": 1.5,
+   "max_words": 2,
+   "ops": [
+    {
+     "in": "Tôi nghĩ—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "Tôi nghĩ—",
+     "now": 1.5,
+     "out": true
+    },
+    {
+     "in": "Tôi nghĩ—",
+     "now": 3.1,
+     "out": false
+    },
+    {
+     "in": "Tôi nghĩ là—",
+     "now": 3.2,
+     "out": false
+    },
+    {
+     "in": "Tôi—",
+     "now": 3.3,
+     "out": false
+    },
+    {
+     "in": "Tôi—",
+     "now": 4.0,
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "zero-window",
+   "window": 0.0,
+   "max_words": 6,
+   "ops": [
+    {
+     "in": "Khoan—",
+     "now": 5.0,
+     "out": false
+    },
+    {
+     "in": "Khoan—",
+     "now": 5.0,
+     "out": true
+    },
+    {
+     "in": "Khoan—",
+     "now": 5.000001,
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "sigma-next-to-new-mark",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "ΑΣࢗΒ—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "ασࢗβ—",
+     "now": 1.0,
+     "out": false
+    },
+    {
+     "in": "ΑΣࢗ—",
+     "now": 2.0,
+     "out": false
+    },
+    {
+     "in": "αςࢗ—",
+     "now": 3.0,
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "sigma-ignorable-since-15",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "ΑΣ𑜞Β—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "ασ𑜞β—",
+     "now": 1.0,
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "sigma-new-cased",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "ΑΣꟋ—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "αςꟋ—",
+     "now": 1.0,
+     "out": true
+    },
+    {
+     "in": "ꟋΣ—",
+     "now": 2.0,
+     "out": false
+    },
+    {
+     "in": "Ɤσ—",
+     "now": 3.0,
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "sigma-after-recased",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "ʕΣ—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "ʕς—",
+     "now": 1.0,
+     "out": true
+    },
+    {
+     "in": "ɤΣ—",
+     "now": 2.0,
+     "out": false
+    },
+    {
+     "in": "ɤς—",
+     "now": 3.0,
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "case-and-nfd",
+   "window": null,
+   "max_words": null,
+   "ops": [
+    {
+     "in": "ĐỂ MÌNH—",
+     "now": 0.0,
+     "out": false
+    },
+    {
+     "in": "để mình—",
+     "now": 0.5,
+     "out": true
+    },
+    {
+     "in": "Để mình—",
+     "now": 1.0,
+     "out": false
+    },
+    {
+     "in": "Để mình—",
+     "now": 1.5,
+     "out": true
+    }
+   ]
+  }
+ ]
+}

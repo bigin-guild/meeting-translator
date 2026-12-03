@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 /// Python's `\s` inside a character class.
-const SPACE: &str = r"\s\x1C-\x1F";
+pub(crate) const SPACE: &str = r"\s\x1C-\x1F";
 /// Kana, CJK ideographs and Hangul syllables: each character is one word.
 const CJK: &str = r"\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{AC00}-\x{D7AF}";
 
@@ -20,11 +20,11 @@ static END: LazyLock<Regex> =
 static TAIL_END: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r#"[.!?…]+["')\]]*[{SPACE}]*\z"#)).unwrap());
 
-fn is_space(c: char) -> bool {
+pub(crate) fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1C'..='\x1F').contains(&c)
 }
 
-fn strip(s: &str) -> &str {
+pub(crate) fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 
