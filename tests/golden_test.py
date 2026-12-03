@@ -155,6 +155,85 @@ def test_text_corpus_covers_hard_cases():
             assert len(item["text"]) > 220, f"{item['id']} does not pass the 220-char limit"
 
 
+TEST_MAP = HERE.parent / "docs" / "parity" / "python-tests.md"
+TEST_MAP_CLASSES = {"rust", "ui", "drop-tk", "drop-tool"}
+
+
+def python_tests() -> set[str]:
+    """Top-level test_* functions, as runner.py runs them, and mock_test's cases named by their "ok" line."""
+    import ast
+    import re
+    names = set()
+    for file in ("app_test.py", "pace_test.py"):
+        tree = ast.parse((HERE / file).read_text(encoding="utf-8"))
+        names |= {f"tests/{file} › {n.name}" for n in tree.body
+                  if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")}
+    mock = (HERE / "mock_test.py").read_text(encoding="utf-8")
+    names |= {f"tests/mock_test.py › test_cli_engines › {case}"
+              for case in re.findall(r'print\("ok  ([a-z ]+?)(?: ->)?"', mock)}
+    return names
+
+
+def map_rows(table: str) -> list[list[str]]:
+    rows = []
+    for line in table.splitlines():
+        if line.startswith("| `tests/"):
+            rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return rows
+
+
+def map_problems(table: str, tests: set[str]) -> list[str]:
+    """Missing and stale rows, repeated rows, and rows whose class, crate or change is not filled in."""
+    import re
+    problems, seen = [], set()
+    for row in map_rows(table):
+        name = row[0].strip("`")
+        if name in seen:
+            problems.append(f"repeated row: {name}")
+        seen.add(name)
+        if len(row) != 7:
+            problems.append(f"{name}: {len(row)} columns, expected 7")
+            continue
+        _, _, _, cls, crate, _, change = row
+        if cls not in TEST_MAP_CLASSES:
+            problems.append(f"{name}: unknown class {cls!r}")
+        elif cls in ("rust", "ui") and (crate in ("", "—") or not re.match(r"(C(0[1-9]|[1-3]\d|40)|UI)\b", change)):
+            problems.append(f"{name}: a {cls} row needs a target crate and a receiving change")
+    problems += [f"missing row: {n}" for n in sorted(tests - seen)]
+    problems += [f"stale row: {n}" for n in sorted(seen - tests)]
+    return problems
+
+
+def test_python_test_map_matches_the_tests():
+    problems = map_problems(TEST_MAP.read_text(encoding="utf-8"), python_tests())
+    assert not problems, "\n".join(problems)
+
+
+def test_python_test_map_names_missing_and_stale_rows():
+    row = "| `tests/app_test.py › test_{}` | behaviour | F-50 | rust | mt-core | 1 | C06 |"
+    table = "\n".join(row.format(n) for n in ("kept", "gone"))
+    problems = map_problems(table, {"tests/app_test.py › test_kept", "tests/app_test.py › test_new"})
+    assert problems == ["missing row: tests/app_test.py › test_new",
+                        "stale row: tests/app_test.py › test_gone"], problems
+
+
+def test_python_test_map_rows_are_complete():
+    tests = {f"tests/app_test.py › test_{n}" for n in ("a", "b", "c", "d")}
+    table = "\n".join([
+        "| `tests/app_test.py › test_a` | behaviour | F-50 | port | mt-core | 1 | C06 |",
+        "| `tests/app_test.py › test_b` | behaviour | F-50 | rust | — | 1 | C06 |",
+        "| `tests/app_test.py › test_c` | behaviour | F-33 | ui | ui (Tauri) | screenshot | later |",
+        "| `tests/app_test.py › test_d` | behaviour | — | drop-tk | — | — | — |",
+    ])
+    assert map_problems(table, tests) == [
+        "tests/app_test.py › test_a: unknown class 'port'",
+        "tests/app_test.py › test_b: a rust row needs a target crate and a receiving change",
+        "tests/app_test.py › test_c: a ui row needs a target crate and a receiving change",
+    ], map_problems(table, tests)
+    real = map_problems(TEST_MAP.read_text(encoding="utf-8"), python_tests())
+    assert not [p for p in real if not p.startswith(("missing row", "stale row"))], real
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] == ["--write"]:
