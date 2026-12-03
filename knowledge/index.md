@@ -35,7 +35,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/soniox-limits-and-latency.md](gotchas/soniox-limits-and-latency.md) — 300-min streams, cold TTS cost, split speakers, AI term insertion
 
 ## Runbooks
--
+- [runbooks/deploy.md](runbooks/deploy.md) — build the installer, publish a GitHub Release, smoke test, roll back
 
 ## Features
 -

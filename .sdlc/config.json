@@ -37,5 +37,15 @@
     ]
   },
   "prd": "docs/sdlc/prd.md",
-  "design": "builtin"
+  "design": "builtin",
+  "deploy": {
+    "target": "other",
+    "environments": [
+      {
+        "name": "production",
+        "routine": false
+      }
+    ],
+    "runbook": "knowledge/runbooks/deploy.md"
+  }
 }
