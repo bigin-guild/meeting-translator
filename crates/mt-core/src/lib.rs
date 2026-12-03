@@ -2,4 +2,5 @@
 
 pub mod events;
 pub mod fillers;
+pub mod pace;
 pub mod text;

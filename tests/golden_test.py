@@ -337,7 +337,105 @@ def test_events_corpus_covers_hard_cases():
             assert up == ("round-up" in item["tags"]), f"{item['id']}: {item['elapsed']!r} rounds the other way"
 
 
-GOLDEN_MODULES = ("text", "fillers", "events")
+def test_pace_golden_matches_python():
+    from golden.pace_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_pace_drifted_golden_names_the_case():
+    from golden.pace_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["decide"] if c["bits"] is not None)
+    case["bits"] = case["bits"][:-1] + ("0" if case["bits"][-1] != "0" else "1")
+    problems = diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["decide"].pop()
+    assert f"decide {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_pace_regenerating_only_adds_cases():
+    from golden import pace_golden
+    corpus = json.loads(pace_golden.CASES.read_text(encoding="utf-8"))
+    current = pace_golden.regenerate(None, "b1", corpus)
+    corpus["decide"].append({"id": "added-later", "tags": [], "in": [2.0, 2.5, 0, 1.0, 1.3, 0.0]})
+    grown = pace_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["decide"])
+    changed = json.loads(json.dumps(current))
+    changed["decide"][0]["out"] = "stale"
+    try:
+        pace_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded pace output moved without a new baseline")
+    assert pace_golden.regenerate(changed, "b2", corpus)["decide"][0]["out"] != "stale"
+    for bad in ([3.0, 1.0, 0.5, 1.0, 1.3, 0.0], [3.0, 1.0, 0, 1.0, 1.3], [3.0, None, 0, 1.0, 1.3, 0.0],
+                [2**53 + 1, 1.0, 0, 1.0, 1.3, 0.0]):
+        try:
+            pace_golden.build(dict(corpus, decide=[{"id": "bad", "tags": [], "in": bad}]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a case with arguments {bad} was accepted")
+
+
+def decide_calls_in_pace_test() -> list[tuple]:
+    """The (args, kwargs) of every pace.decide call in pace_test.py's test_decide, `**kw` spelled out."""
+    tree = ast.parse((HERE / "pace_test.py").read_text(encoding="utf-8"))
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "test_decide")
+    shared = {}
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call) and getattr(node.value.func, "id", "") == "dict":
+            shared[node.targets[0].id] = {k.arg: ast.literal_eval(k.value) for k in node.value.keywords}
+    calls = []
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "decide":
+            try:
+                kwargs = {}
+                for k in node.keywords:
+                    kwargs |= shared[k.value.id] if k.arg is None else {k.arg: ast.literal_eval(k.value)}
+                calls.append((tuple(ast.literal_eval(a) for a in node.args), kwargs))
+            except (KeyError, AttributeError, ValueError) as e:
+                raise AssertionError(f"cannot read test_decide's call `{ast.unparse(node)}` (literal arguments and "
+                                     f"`**name` of a `name = dict(...)` only): {e!r}") from None
+    return calls
+
+
+def test_pace_corpus_covers_edges_and_test_decide():
+    from golden.pace_golden import build
+    cases = build()["decide"]
+    parsed = [([float(x) for x in c["in"][:2]] + [c["in"][2]] + [float(x) for x in c["in"][3:]], c) for c in cases]
+    calls = decide_calls_in_pace_test()
+    assert len(calls) == 6, calls
+    for args, kw in calls:
+        want = [float(x) for x in args[:2]] + [args[2]] + [float(kw[k]) for k in ("target_lag", "max_speed", "max_lag")]
+        assert any(p == want for p, _ in parsed), f"test_decide's case {args} {kw} is not in the corpus"
+
+    def some(what, test):
+        assert any(test(p, c) for p, c in parsed), f"no case where {what}"
+    reaches = (lambda s, b, n, t, v, m: not (m > 0 and b > m and n > 0) and b - t > 0 and v > 1.0 and s > 0)
+    some("max_lag is 0", lambda p, c: p[5] == 0)
+    some("max_lag is 0 with a backlog and newer sentences", lambda p, c: p[5] == 0 and p[1] > p[3] and p[2] > 0)
+    some("newer is 0 past max_lag", lambda p, c: p[2] == 0 and p[5] > 0 and p[1] > p[5])
+    some("a sentence is dropped", lambda p, c: c["out"] is None)
+    some("excess equals sentence_s", lambda p, c: reaches(*p) and p[1] - p[3] == p[0])
+    some("excess exceeds sentence_s", lambda p, c: reaches(*p) and p[1] - p[3] > p[0])
+    some("max_speed is 1.0 with an excess", lambda p, c: p[4] == 1.0 and p[1] > p[3] and p[0] > 0)
+    some("sentence_s is 0 with an excess", lambda p, c: p[0] == 0 and p[1] > p[3] and p[4] > 1.0)
+    for i, name in enumerate(("sentence_s", "backlog_s", None, "target_lag", None, "max_lag")):
+        if name:
+            some(f"{name} is negative", lambda p, c, i=i: p[i] < 0)
+    some("the speed lies strictly between 1.0 and max_speed",
+         lambda p, c: c["out"] is not None and 1.0 < float(c["out"]) < p[4])
+    some("an input is NaN", lambda p, c: any(x != x for x in p))
+    some("an input is infinite", lambda p, c: any(abs(x) == float("inf") for x in p))
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace")
 
 
 def write_golden(args: list[str]) -> Path:
