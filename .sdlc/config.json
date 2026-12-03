@@ -1,0 +1,58 @@
+{
+  "min_plugin_version": "3.17.0",
+  "project": {
+    "kind": "brownfield",
+    "stack": "python (3.12, Windows desktop: Tkinter, PyInstaller, Inno Setup)"
+  },
+  "docs_dir": "docs/sdlc",
+  "commands": {
+    "install": "python -m pip install -r requirements.txt -r requirements-dev.txt",
+    "test": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py",
+    "lint": "python -m pyflakes app.py main.py mt tests tools",
+    "typecheck": null,
+    "build": "./build.bat"
+  },
+  "areas": {
+    "ui": [
+      "app.py",
+      "mt/*win.py",
+      "mt/overlay.py",
+      "mt/toast.py",
+      "mt/tray.py",
+      "mt/captions.py",
+      "assets/**"
+    ],
+    "sensitive": [
+      "mt/keystore.py",
+      "mt/llm.py",
+      "**/.env*",
+      "**/*{secret,credential,token,crypto}*"
+    ],
+    "ci": [
+      "build.bat",
+      "installer.iss",
+      "MeetingTranslator.spec",
+      "requirements*.txt",
+      "tools/make_icon.py"
+    ]
+  },
+  "prd": "docs/sdlc/prd.md",
+  "design": "builtin",
+  "deploy": {
+    "target": "other",
+    "environments": [
+      {
+        "name": "production",
+        "routine": false
+      }
+    ],
+    "runbook": "knowledge/runbooks/deploy.md"
+  },
+  "done": [
+    "README or docs/user-guide.md updated where user-visible behaviour changed",
+    "Screenshots of every window a UI change touches",
+    "build.bat still builds when dependencies, imports or assets change",
+    "User guide notes any new meeting data sent to a third party"
+  ],
+  "review_rounds": 2
+}

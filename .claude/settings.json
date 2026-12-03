@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pip install -r requirements.txt -r requirements-dev.txt:*)",
+      "Bash(python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py:*)",
+      "Bash(python -m pyflakes app.py main.py mt tests tools:*)",
+      "Bash(./build.bat:*)"
+    ]
+  }
+}
