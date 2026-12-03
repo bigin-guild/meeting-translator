@@ -1,0 +1,9 @@
+# Recurring defects
+
+Defects found in review that are likely to come back. Reviewers check each entry and rate a hit as it says.
+
+| Defect | How to spot it | Rating | First seen |
+|---|---|---|---|
+| Custom Tailwind token utility not registered with tailwind-merge | A new `text-*`, `rounded-*` (or other) role in `ui/src/styles/globals.css` `@theme` with no matching entry in `extendTailwindMerge` in `ui/src/lib/utils.ts`, or a `!` used to force it | medium (bug) | 2026-12-03-l-ui-v2-design |
+| Real names or personal branding in mock data, scaffold text or screenshots (public repo) | A person's name, the owner's name or method branding in `ui/src/mock`, `ui/src/playground` or captures; templates from skills carry such strings | high (must-never-break) | 2026-12-03-l-ui-v2-design |
+| Scaffold leftovers shipped with a generated tool | Unused components and their dependencies, stub previews for another library, template README, a hand-copied snapshot of a source file | high when a dependency, else low | 2026-12-03-l-ui-v2-design |
