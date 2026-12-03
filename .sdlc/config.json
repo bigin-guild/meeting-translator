@@ -1,0 +1,7 @@
+{
+  "min_plugin_version": "3.17.0",
+  "project": {
+    "kind": "brownfield"
+  },
+  "docs_dir": "docs/sdlc"
+}
