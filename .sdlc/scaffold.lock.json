@@ -15,7 +15,10 @@
       "detect",
       "stack",
       "commands",
-      "baseline"
+      "baseline",
+      "audit",
+      "ai-config",
+      "ci"
     ],
     "complete": false
   },
