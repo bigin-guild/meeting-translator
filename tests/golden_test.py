@@ -770,7 +770,129 @@ def test_caption_inputs_reads_loops_and_checks_single_payloads():
     assert uncovered_texts({"ok so", " "}, ["well, ok so."]) == []
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions")
+TRANSCRIPT_TESTS = {"test_transcript": "from-test-transcript",
+                    "test_transcript_keeps_order_behind_held_entry": "from-test-transcript-keeps-order-behind-held-entry",
+                    "test_transcript_fillers": "from-test-transcript-fillers",
+                    "test_transcript_speakers_and_echo": "from-test-transcript-speakers-and-echo",
+                    "test_transcript_listeners": "from-test-transcript-listeners",
+                    "test_transcript_pause_paragraphs": "from-test-transcript-pause-paragraphs",
+                    "test_transcript_live_line": "from-test-transcript-live-line",
+                    "test_speaker_names_by_gender": "from-test-speaker-names-by-gender"}
+# their lines come from a real meeting, or their events from a variable: the corpus has their shape, not their text
+TRANSCRIPT_SHAPE_TESTS = {"test_transcript_pairs_by_segment": "from-test-transcript-pairs-by-segment",
+                          "test_echo_gate_and_transcript_audio_times": "from-test-echo-gate-and-transcript-audio-times"}
+TRANSCRIPT_HARD_CASES = {"two-directions", "held-then-released", "tick-release", "echo-dropped", "pause-paragraph",
+                         "max-block-same", "max-block-translated", "max-block-multibyte", "note", "aside",
+                         "replay-line", "no-folder", "restart", "ids-run-wide", "restart-same-second", "py-space",
+                         "newline-in-text", "span", "broken-listener", "nested-folder", "mishear", "live"}
+
+
+def test_transcript_golden_matches_python():
+    from golden.transcript_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_transcript_drifted_golden_names_the_script_and_step():
+    from golden.transcript_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    script = next(s for s in drifted["scripts"] if len(s["ops"]) > 5)
+    script["ops"][5]["lines"] += 1
+    problems = diff(drifted, got)
+    assert problems and script["id"] in problems[0] and "step 5" in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["scripts"].pop()
+    assert f"scripts {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_transcript_regenerating_only_adds_scripts():
+    from golden import transcript_golden
+    corpus = json.loads(transcript_golden.CASES.read_text(encoding="utf-8"))
+    current = transcript_golden.regenerate(None, "b1", corpus)
+    corpus["scripts"].append({"id": "added-later", "tags": [], "folder": None, "echo": None,
+                              "ops": [["src", "New.", "listen"]]})
+    grown = transcript_golden.regenerate(current, "b1", corpus)
+    assert any(s["id"] == "added-later" for s in grown["scripts"])
+    changed = json.loads(json.dumps(current))
+    changed["scripts"][0]["end"]["text"] = "stale"
+    try:
+        transcript_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded transcript output moved without a new baseline")
+    assert transcript_golden.regenerate(changed, "b2", corpus)["scripts"][0]["end"]["text"] != "stale"
+
+
+def test_transcript_bad_corpus_is_refused():
+    from golden import transcript_golden
+    corpus = json.loads(transcript_golden.CASES.read_text(encoding="utf-8"))
+    for bad_ops in ([], [["bogus", "x"]], [["src", 3]], [["pause", "700"]], [["pause", True]], [["endpoint", "x"]],
+                    [["span", [1, 2]]], [["span", [1.5]]], [["mishear", {"translation": "x"}]], [["close", ""]],
+                    [["tick", None, "listen"]], [["note", None]], [["wait", 0]], [["set_langs", ["en"]]],
+                    [["set_gender", ["1", 2]]], [["src", "x", "both"]], [["src"]],
+                    # a carriage return reaches the file as is: Python's text mode makes it platform-dependent
+                    [["note", "a\rb"]], [["aside", "a\r\nb"]]):
+        try:
+            transcript_golden.build(dict(corpus, scripts=[{"id": "bad", "tags": [], "folder": None, "echo": None,
+                                                           "ops": bad_ops}]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a script with ops {bad_ops} was accepted")
+    for field, value in (("folder", 3), ("echo", "Okay."), ("title", "a\rb")):
+        script = {"id": "bad", "tags": [], "folder": None, "echo": None, "ops": [["src", "x"]]} | {field: value}
+        try:
+            transcript_golden.build(dict(corpus, scripts=[script]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"{field} {value!r} was accepted")
+    repeated = dict(corpus, scripts=corpus["scripts"] + corpus["scripts"][:1])
+    try:
+        transcript_golden.build(repeated)
+    except ValueError as e:
+        assert corpus["scripts"][0]["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated script id was accepted")
+
+
+def transcript_inputs(source: str, name: str) -> set:
+    """The (direction, kind, payload) events test `name` in `source` feeds a transcript with constants."""
+    fn = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == name)
+    return {tuple(a.value for a in node.args) for node in ast.walk(fn)
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "feed" and len(node.args) == 3
+            and all(isinstance(a, ast.Constant) for a in node.args)}
+
+
+def test_transcript_corpus_covers_hard_cases_and_the_python_tests():
+    from golden.transcript_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for s in corpus["scripts"] for t in s["tags"]}
+    assert TRANSCRIPT_HARD_CASES <= tags, f"missing: {sorted(TRANSCRIPT_HARD_CASES - tags)}"
+    source = (HERE / "app_test.py").read_text(encoding="utf-8")
+    for test, tag in TRANSCRIPT_TESTS.items():
+        scripts = [s for s in corpus["scripts"] if tag in s["tags"]]
+        assert scripts, f"no script tagged {tag}"
+        fed = {(op[2] if len(op) == 3 else "listen", op[0], op[1]) for s in scripts for op in s["ops"]
+               if not isinstance(op[1], (list, dict))}
+        events = transcript_inputs(source, test)
+        assert events, f"read nothing from {test}"
+        assert events <= fed, f"{test}: events not in the corpus: {sorted(events - fed, key=str)}"
+    for test, tag in TRANSCRIPT_SHAPE_TESTS.items():
+        assert any(tag in s["tags"] for s in corpus["scripts"]), f"no script tagged {tag}"
+    fn = next(n for n in ast.parse(source).body
+              if isinstance(n, ast.FunctionDef) and n.name == "test_transcript_pairs_by_segment")
+    real = {n.value.strip() for n in ast.walk(fn) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+            and len(n.value.split()) >= 3}
+    texts = [op[1] for s in corpus["scripts"] for op in s["ops"] if isinstance(op[1], str)]
+    copied = sorted(r for r in real if any(r in t for t in texts))
+    assert not copied, f"real-meeting lines in the corpus: {copied}"
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript")
 
 
 def write_golden(args: list[str]) -> Path:
