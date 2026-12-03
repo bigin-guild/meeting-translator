@@ -7,8 +7,8 @@
   "docs_dir": "docs/sdlc",
   "commands": {
     "install": "python -m pip install -r requirements.txt -r requirements-dev.txt",
-    "test": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py",
-    "lint": "python -m pyflakes app.py main.py mt tests tools",
+    "test": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && cargo test --workspace",
+    "lint": "python -m pyflakes app.py main.py mt tests tools && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "typecheck": null,
     "build": "./build.bat"
   },

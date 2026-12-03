@@ -34,6 +34,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/pyinstaller-packaging.md](gotchas/pyinstaller-packaging.md) — what breaks the packaged exe; build.bat and spec drift
 - [gotchas/tk-windows-overlays-focus-hotkeys.md](gotchas/tk-windows-overlays-focus-hotkeys.md) — focus stealing, hotkey conflicts, and ID collisions in Tk windows
 - [gotchas/soniox-limits-and-latency.md](gotchas/soniox-limits-and-latency.md) — 300-min streams, cold TTS cost, split speakers, AI term insertion
+- [gotchas/gh-defaults-to-upstream.md](gotchas/gh-defaults-to-upstream.md) — plain `gh pr create` targets upstream; always pass `--repo`
 - [gotchas/tailwind-merge-custom-tokens.md](gotchas/tailwind-merge-custom-tokens.md) — custom text/radius roles silently dropped by cn() unless registered
 
 ## Design

@@ -6,6 +6,7 @@ smoke_out/
 logs/
 build/
 dist/
+target/
 .sdlc/.work/
 .sdlc/state/*.json
 .sdlc/state/*.events.jsonl
