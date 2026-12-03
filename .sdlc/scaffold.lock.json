@@ -162,9 +162,12 @@
       "constitution",
       "design-system",
       "knowledge",
-      "deploy"
+      "deploy",
+      "done",
+      "review-rounds",
+      "finalize"
     ],
-    "complete": false
+    "complete": true
   },
   "declined": [
     ".sdlc/baseline.md"
