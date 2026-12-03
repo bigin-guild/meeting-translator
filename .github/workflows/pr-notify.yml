@@ -1,0 +1,27 @@
+# Báo cho Danh mỗi khi có PR mới, kể cả PR do chính tài khoản Danh (hoặc Claude) mở.
+# GitHub không báo cho anh về hoạt động của chính anh, nên bot github-actions
+# comment nhắc @danhatbigin: thông báo đi qua email và app GitHub Mobile
+# theo cài đặt "Participating, @mentions and custom" của tài khoản.
+name: PR notify
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: `@danhatbigin PR mới cần anh xem: **${pr.title}** (mở bởi ${pr.user.login}, nhánh \`${pr.head.ref}\` → \`${pr.base.ref}\`).`
+            });
