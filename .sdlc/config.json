@@ -47,5 +47,12 @@
       }
     ],
     "runbook": "knowledge/runbooks/deploy.md"
-  }
+  },
+  "done": [
+    "README or docs/user-guide.md updated where user-visible behaviour changed",
+    "Screenshots of every window a UI change touches",
+    "build.bat still builds when dependencies, imports or assets change",
+    "User guide notes any new meeting data sent to a third party"
+  ],
+  "review_rounds": 2
 }

@@ -161,7 +161,8 @@
       "prd",
       "constitution",
       "design-system",
-      "knowledge"
+      "knowledge",
+      "deploy"
     ],
     "complete": false
   },
