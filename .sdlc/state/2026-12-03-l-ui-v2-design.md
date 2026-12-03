@@ -63,6 +63,7 @@ inline, in this session; the build pauses at AC-006 for the token approval befor
 - 2026-12-03 AC-008 re-approved by the product lead on the screenshots re-captured after review fixes (2026-12-03)
 - 2026-12-03 Stage 2: pass — Round-2 fixes done; verify fails only on baseline items
 - 2026-12-03 Stage 3: pass — Review passed in 2 rounds; R2 bug fixed; verify fails only on baseline items
+- 2026-12-03 Shipped: commit 4aa2da6, PR https://github.com/bigin-io/meeting-translator/pull/2
 
 ## Deviations
 - 2026-12-03 brainstorming builder check What: the independent builder-check subagent was not run. Why: the product lead reviewed and approved the plan directly. Effect: none on scope.
