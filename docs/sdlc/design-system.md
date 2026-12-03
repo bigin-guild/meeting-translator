@@ -13,13 +13,21 @@ The order of work:
 
 Until the Tauri UI replaces a window, the Tkinter window stays as it is (see "Current UI" below). Don't put new design effort into Tkinter beyond fixes.
 
-## Source of truth (target)
-- Library: shadcn/ui (Radix primitives, Tailwind CSS), sourced from Shadcn Studio Pro where it has a fitting block or theme.
-- Tokens: decided in the design change: a shadcn `globals.css` / `@theme` set with a `dark` block, recorded in `knowledge/design/tokens/TOKENS-NOTES.md`.
-- Components: the project's `components/ui` folder once the Tauri app exists.
-- Icons: decided in the design change (shadcn's default is lucide-react); never emoji as icons.
-- Fonts and themes: decided in the design change; light and dark are both expected, since the captions overlay is dark today.
-- References: Mobbin screens and flows saved to a collection named in the design change.
+## Source of truth (approved 2026-12-03, design change `2026-12-03-l-ui-v2-design`)
+- Library: shadcn/ui (style radix-nova: Radix primitives, Tailwind CSS v4) in `ui/` (Vite + React + TypeScript), the future Tauri frontend.
+- Tokens: `ui/src/styles/globals.css`, three layers (primitives, semantic, component) with a `.dark` block; the approved
+  version, approver, hashes and the decisions behind it are in `knowledge/design/tokens/TOKENS-NOTES.md`. Violet
+  primary; no borders (surface steps and `shadow-e1`..`e4`); fields are plain fills; type by role (`text-title`,
+  `text-heading`, `text-body`, `text-label`, `text-meta`, `text-caption`, `text-caption-sm`), Geist only.
+- Components: `ui/src/components/ui` (edited for the borderless system and the type scale; restyle there, not per screen).
+- Icons: HugeIcons Pro through `ui/src/components/icon.tsx`, stroke at rest and solid when on; add a name to
+  `ui/icons.json` and run `npm run icons` (the licensed source is a git-ignored local copy, `ui/icons/hugeicons`).
+  Never emoji as icons.
+- Themes: main, settings, first run, transcript and Notes in light and dark; captions overlay and compact bar dark only.
+- References: `knowledge/design/research.md` (Mobbin collection and Shadcn Studio Pro blocks per key screen).
+- Approved screens: the screenshots in `.sdlc/state/2026-12-03-l-ui-v2-design/ui/`, rendered from `ui/src/screens`
+  with fake data from `ui/src/mock`. Build changes cite them.
+- A new token or component variant goes through the Token Playground (`ui/src/playground`) and a new approval.
 
 ## Current UI (Tkinter, until replaced)
 - Tkinter + ttk, theme `clam`, styled in the `ttk.Style` setup in `app.py`.

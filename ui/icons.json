@@ -1,0 +1,11 @@
+{
+  "$comment": "HugeIcons Pro icons used by the UI (file name without the stroke-/solid- prefix). Add a name, then run `npm run icons` with HUGEICONS_SOURCE pointing at the licensed SVG source.",
+  "icons": [
+    "alert-02", "alert-diamond", "arrow-down-01", "arrow-right-01", "arrow-up-01", "audio-wave-01", "cancel-01",
+    "checkmark-circle-02", "closed-caption", "computer", "copy-01", "drag-drop", "expand", "headphones",
+    "information-circle", "key-01", "keyboard", "language-skill", "left-to-right-list-bullet", "loading-03", "mic-01",
+    "mic-off-01", "picture-in-picture-on", "more-horizontal", "move", "note-01", "note-edit", "pause", "pin", "play",
+    "plug-socket", "record", "refresh", "replay", "search-01", "settings-01", "speaker", "stop", "subtitle", "task-done-01", "tick-02",
+    "time-01", "translate", "user-group", "view", "view-off", "voice", "volume-high"
+  ]
+}

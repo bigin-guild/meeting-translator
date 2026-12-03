@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Three layers: primitives (--violet-*, --gray-*) -> semantic (shadcn pairs, caption tiers) -> component (radius and
+   elevation by role). Screens use only the semantic and component layers.
+   No borders: hierarchy comes from surface steps (background < card < popover) and elevation (--shadow-e1..e4).
+   --border and --input stay defined for shadcn; --input is a fill, and components keep a transparent border so
+   Windows high-contrast mode can still draw edges. */
+
+/* Type scale by role: text-title, text-heading, text-body, text-label, text-meta, text-caption. One family (Geist, with
+   its Vietnamese subset) and weights 400, 500, 600 only. Sizes are rem so window zoom (100-200%) scales every role.
+   Meta 12px is the smallest size anywhere: Vietnamese stacked diacritics need it. One emphasized weight per role:
+   body -> font-semibold, meta -> font-medium. Numbers that change in place (timer, level, shortcut) use tabular-nums.
+   Caption is the overlay default; people resize it from 18 to 40px. Caption-sm (0.7x) is the source line under it. */
+@theme {
+    --text-title: 1.25rem;
+    --text-title--line-height: 1.75rem;
+    --text-title--font-weight: 600;
+    --text-title--letter-spacing: -0.01em;
+    --text-heading: 1rem;
+    --text-heading--line-height: 1.5rem;
+    --text-heading--font-weight: 600;
+    --text-heading--letter-spacing: -0.006em;
+    --text-body: 0.875rem;
+    --text-body--line-height: 1.25rem;
+    --text-body--font-weight: 400;
+    --text-label: 0.8125rem;
+    --text-label--line-height: 1.125rem;
+    --text-label--font-weight: 500;
+    --text-meta: 0.75rem;
+    --text-meta--line-height: 1rem;
+    --text-meta--font-weight: 400;
+    --text-caption: 1.5rem;
+    --text-caption--line-height: 1.35;
+    --text-caption--font-weight: 500;
+    --text-caption-sm: 1.0625rem;
+    --text-caption-sm--line-height: 1.35;
+    --text-caption-sm--font-weight: 400;
+
+    /* Listening indicator: level bars breathe while audio flows. Use as motion-safe:animate-level. */
+    --animate-level: level 1.1s ease-in-out infinite;
+    @keyframes level {
+        0%, 100% { transform: scaleY(0.55); }
+        50% { transform: scaleY(1); }
+    }
+}
+
+@theme inline {
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-caption: 'Geist Variable', 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-subtle: var(--primary-subtle);
+    --color-primary-disabled: var(--primary-disabled);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-active: var(--primary-active);
+    --color-destructive-subtle: var(--destructive-subtle);
+    --color-success-subtle: var(--success-subtle);
+    --color-warning-subtle: var(--warning-subtle);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-info-subtle: var(--info-subtle);
+    --color-control-off: var(--control-off);
+    --color-destructive-subtle-foreground: var(--destructive-subtle-foreground);
+    --color-success-subtle-foreground: var(--success-subtle-foreground);
+    --color-warning-subtle-foreground: var(--warning-subtle-foreground);
+    --color-info-subtle-foreground: var(--info-subtle-foreground);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-caption-bg: var(--caption-bg);
+    --color-caption-fg: var(--caption-fg);
+    --color-caption-partial: var(--caption-partial);
+    --color-caption-old: var(--caption-old);
+    --color-caption-source: var(--caption-source);
+    --color-caption-edge: var(--caption-edge);
+    --color-speaker-1: var(--speaker-1);
+    --color-speaker-2: var(--speaker-2);
+    --color-speaker-3: var(--speaker-3);
+    --color-speaker-4: var(--speaker-4);
+    --color-speaker-5: var(--speaker-5);
+    --color-speaker-6: var(--speaker-6);
+    --shadow-e1: var(--elevation-1);
+    --shadow-e2: var(--elevation-2);
+    --shadow-e3: var(--elevation-3);
+    --shadow-e4: var(--elevation-4);
+    --shadow-overlay: var(--elevation-overlay);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --radius-card: var(--radius-role-card);
+    --radius-tile: var(--radius-role-tile);
+    --radius-popover: var(--radius-role-popover);
+    --radius-item: var(--radius-role-item);
+}
+
+:root {
+    /* primitives: violet hue 293 in ten steps ~0.08 L apart, so role shades read as distinct */
+    --violet-50: oklch(0.97 0.02 293);
+    --violet-100: oklch(0.93 0.04 293);
+    --violet-200: oklch(0.86 0.08 293);
+    --violet-300: oklch(0.78 0.13 293);
+    --violet-400: oklch(0.70 0.18 293);
+    --violet-500: oklch(0.61 0.22 293);
+    --violet-600: oklch(0.53 0.24 293);
+    --violet-700: oklch(0.45 0.22 293);
+    --violet-800: oklch(0.37 0.18 293);
+    --violet-900: oklch(0.29 0.13 293);
+    --gray-0: oklch(1 0 0);
+    --gray-50: oklch(0.975 0.004 286);
+    --gray-100: oklch(0.945 0.007 286);
+    --gray-200: oklch(0.905 0.01 286);
+    --gray-300: oklch(0.83 0.012 286);
+    --gray-500: oklch(0.46 0.018 286);
+    --gray-700: oklch(0.30 0.016 286);
+    --gray-900: oklch(0.15 0.012 286);
+
+    /* semantic, light: canvas 0.93, content white, fills gray-100 on white */
+    --background: oklch(0.93 0.008 286);
+    --foreground: var(--gray-900);
+    --card: var(--gray-0);
+    --card-foreground: var(--gray-900);
+    --popover: var(--gray-0);
+    --popover-foreground: var(--gray-900);
+    --primary: var(--violet-600);
+    --primary-foreground: oklch(0.99 0 0);
+    --primary-subtle: var(--violet-100);
+    --primary-disabled: var(--violet-300);
+    --primary-hover: var(--violet-700);
+    --primary-active: var(--violet-800);
+    --secondary: var(--gray-100);
+    --secondary-foreground: var(--gray-900);
+    --muted: var(--gray-100);
+    --muted-foreground: var(--gray-500);
+    --accent: var(--violet-50);
+    --accent-foreground: var(--violet-700);
+
+    /* status: solid (badge, button, icon) + subtle (alert and row tint) with its own text colour */
+    --destructive: oklch(0.52 0.21 27);
+    --destructive-foreground: oklch(0.99 0 0);
+    --destructive-subtle: oklch(0.95 0.03 27);
+    --destructive-subtle-foreground: var(--destructive);
+    --success: oklch(0.50 0.13 155);
+    --success-foreground: oklch(0.99 0 0);
+    --success-subtle: oklch(0.95 0.04 155);
+    --success-subtle-foreground: var(--success);
+    --warning: oklch(0.80 0.16 80);
+    --warning-foreground: oklch(0.25 0.06 70);
+    --warning-subtle: oklch(0.96 0.05 85);
+    --warning-subtle-foreground: var(--warning-foreground);
+    --info: oklch(0.52 0.15 245);
+    --info-foreground: oklch(0.99 0 0);
+    --info-subtle: oklch(0.95 0.03 245);
+    --info-subtle-foreground: var(--info);
+
+    --border: var(--gray-200);
+    --input: var(--gray-100);
+    /* unselected control parts (switch track, slider track, checkbox edge): >= 3:1 on card */
+    --control-off: oklch(0.64 0.016 286);
+    --ring: var(--violet-500);
+    --chart-1: var(--violet-500);
+    --chart-2: oklch(0.70 0.13 190);
+    --chart-3: oklch(0.70 0.15 150);
+    --chart-4: oklch(0.75 0.15 80);
+    --chart-5: oklch(0.62 0.20 20);
+    --sidebar: var(--gray-50);
+    --sidebar-foreground: var(--gray-900);
+    --sidebar-primary: var(--violet-600);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: var(--violet-50);
+    --sidebar-accent-foreground: var(--violet-700);
+    --sidebar-border: var(--gray-200);
+    --sidebar-ring: var(--violet-500);
+
+    /* elevation: e1 resting content, e2 raised control, e3 menus and popovers, e4 dialogs */
+    --elevation-1: 0 1px 2px oklch(0.2 0.03 286 / 0.10), 0 2px 6px oklch(0.2 0.03 286 / 0.08);
+    --elevation-2: 0 2px 4px oklch(0.2 0.03 286 / 0.10), 0 6px 16px oklch(0.2 0.03 286 / 0.12);
+    --elevation-3: 0 4px 8px oklch(0.2 0.03 286 / 0.12), 0 14px 32px oklch(0.2 0.03 286 / 0.18);
+    --elevation-4: 0 8px 16px oklch(0.2 0.03 286 / 0.14), 0 28px 64px oklch(0.2 0.03 286 / 0.26);
+    --elevation-overlay: 0 8px 32px oklch(0 0 0 / 0.45);
+
+    /* overlay: always dark, same in both themes */
+    --caption-bg: oklch(0.17 0.006 270 / 0.88);
+    --caption-fg: oklch(1 0 0);
+    --caption-partial: oklch(0.82 0.02 255);
+    --caption-old: oklch(0.72 0.02 255);
+    --caption-source: oklch(0.70 0.02 255);
+    --caption-edge: var(--violet-400);
+    --speaker-1: #6cb8ff;
+    --speaker-2: #ffb35c;
+    --speaker-3: #7ddc8b;
+    --speaker-4: #ff8fc6;
+    --speaker-5: #4fe0d0;
+    --speaker-6: #ffe066;
+
+    /* component: radius by role (inner = outer - padding) */
+    --radius: 0.75rem;
+    --radius-role-card: 1rem;
+    --radius-role-tile: 0.75rem;
+    --radius-role-popover: 0.75rem;
+    --radius-role-item: 0.5rem;
+}
+
+.dark {
+    --background: oklch(0.13 0.01 286);
+    --foreground: oklch(0.985 0.003 286);
+    --card: oklch(0.21 0.013 286);
+    --card-foreground: oklch(0.985 0.003 286);
+    --popover: oklch(0.27 0.015 286);
+    --popover-foreground: oklch(0.985 0.003 286);
+    --primary: var(--violet-400);
+    --primary-foreground: oklch(0.15 0.04 293);
+    --primary-subtle: oklch(0.28 0.07 293);
+    --primary-disabled: oklch(0.42 0.09 293);
+    --primary-hover: var(--violet-300);
+    --primary-active: var(--violet-200);
+    --secondary: oklch(0.29 0.015 286);
+    --secondary-foreground: oklch(0.985 0.003 286);
+    --muted: oklch(0.29 0.015 286);
+    --muted-foreground: oklch(0.76 0.014 286);
+    --accent: oklch(0.29 0.07 293);
+    --accent-foreground: var(--violet-200);
+    --destructive: oklch(0.68 0.18 24);
+    --destructive-foreground: oklch(0.15 0.03 25);
+    --destructive-subtle: oklch(0.27 0.07 25);
+    /* var() aliases of semantic tokens resolve where declared, so each is redeclared here for a .dark on a subtree. */
+    --destructive-subtle-foreground: var(--destructive);
+    --success: oklch(0.72 0.14 155);
+    --success-foreground: oklch(0.15 0.03 155);
+    --success-subtle: oklch(0.27 0.06 155);
+    --success-subtle-foreground: var(--success);
+    --warning: oklch(0.82 0.14 80);
+    --warning-foreground: oklch(0.20 0.04 70);
+    --warning-subtle: oklch(0.29 0.06 80);
+    --warning-subtle-foreground: var(--warning);
+    --info: oklch(0.72 0.12 245);
+    --info-foreground: oklch(0.15 0.03 245);
+    --info-subtle: oklch(0.27 0.06 245);
+    --info-subtle-foreground: var(--info);
+    --border: oklch(0.30 0.015 286);
+    --input: oklch(0.27 0.015 286);
+    --control-off: oklch(0.58 0.016 286);
+    --ring: var(--violet-400);
+    --chart-1: var(--violet-400);
+    --chart-2: oklch(0.76 0.12 190);
+    --chart-3: oklch(0.76 0.14 150);
+    --chart-4: oklch(0.80 0.14 80);
+    --chart-5: oklch(0.70 0.18 20);
+    --sidebar: oklch(0.165 0.012 286);
+    --sidebar-foreground: oklch(0.985 0.003 286);
+    --sidebar-primary: var(--violet-400);
+    --sidebar-primary-foreground: oklch(0.15 0.04 293);
+    --sidebar-accent: oklch(0.27 0.06 293);
+    --sidebar-accent-foreground: oklch(0.985 0.003 286);
+    --sidebar-border: oklch(0.30 0.015 286);
+    --sidebar-ring: var(--violet-400);
+    /* on dark, depth reads from the lighter surface and a faint top highlight more than from the shadow */
+    --elevation-1: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 1px 3px oklch(0 0 0 / 0.45);
+    --elevation-2: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 4px 14px oklch(0 0 0 / 0.50);
+    --elevation-3: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 12px 32px oklch(0 0 0 / 0.60);
+    --elevation-4: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 24px 64px oklch(0 0 0 / 0.70);
+}
+
+/* Increased contrast (Windows contrast themes report as forced-colors; others as prefers-contrast). */
+@media (prefers-contrast: more) {
+    :root {
+        --muted-foreground: var(--gray-700);
+        --control-off: var(--gray-500);
+    }
+    .dark {
+        --muted-foreground: oklch(0.86 0.01 286);
+        --control-off: oklch(0.72 0.016 286);
+    }
+    [data-slot="card"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
+    [data-slot="dialog-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"] {
+        outline: 1px solid var(--foreground);
+        outline-offset: -1px;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --caption-bg: oklch(0.17 0.006 270);
+    }
+}
+
+@layer base {
+  * {
+    @apply border-transparent outline-ring/50;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
