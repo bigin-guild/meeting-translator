@@ -127,6 +127,13 @@
       "enabledPlugins.sdlc@sdlc",
       "enabledPlugins.sdlc-extras@sdlc",
       "enabledPlugins.sdlc-stepper@sdlc"
+    ],
+    ".gitignore": [
+      ".sdlc/.work/",
+      ".sdlc/state/*.json",
+      ".sdlc/state/*.events.jsonl",
+      ".sdlc/state/*.commands/",
+      ".claude/*.local.md"
     ]
   },
   "migrations": {

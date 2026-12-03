@@ -6,3 +6,8 @@ smoke_out/
 logs/
 build/
 dist/
+.sdlc/.work/
+.sdlc/state/*.json
+.sdlc/state/*.events.jsonl
+.sdlc/state/*.commands/
+.claude/*.local.md
