@@ -1,0 +1,2602 @@
+{
+ "scripts": [
+  {
+   "id": "from-test-transcript",
+   "tags": [
+    "from-test-transcript",
+    "two-directions",
+    "fin-mid-sentence",
+    "restart",
+    "ids-run-wide"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "src",
+     "Good morning, everyone.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Chào buổi sáng mọi người.",
+     "listen"
+    ],
+    [
+     "src",
+     "Tôi đồng ý",
+     "speak"
+    ],
+    [
+     "dst",
+     "I agree",
+     "speak"
+    ],
+    [
+     "close",
+     null
+    ],
+    [
+     "wait",
+     3.0
+    ],
+    [
+     "restart",
+     null
+    ],
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "you're directly listen",
+     "listen"
+    ],
+    [
+     "dst",
+     "Nếu bạn nhấp vào ổ,",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "ing.",
+     "listen"
+    ],
+    [
+     "dst",
+     " bạn đang nghe trực tiếp.",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "pairs-by-segment",
+   "tags": [
+    "from-test-transcript-pairs-by-segment",
+    "comma-cut",
+    "joined-segments"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     " If",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " team",
+     "listen"
+    ],
+    [
+     "src",
+     " could",
+     "listen"
+    ],
+    [
+     "src",
+     " check",
+     "listen"
+    ],
+    [
+     "src",
+     " and",
+     "listen"
+    ],
+    [
+     "src",
+     " see",
+     "listen"
+    ],
+    [
+     "dst",
+     " Nếu nhóm có thể kiểm tra và xem",
+     "listen"
+    ],
+    [
+     "src",
+     " whether,",
+     "listen"
+    ],
+    [
+     "src",
+     " you",
+     "listen"
+    ],
+    [
+     "src",
+     " know,",
+     "listen"
+    ],
+    [
+     "src",
+     " and",
+     "listen"
+    ],
+    [
+     "src",
+     " maybe",
+     "listen"
+    ],
+    [
+     "src",
+     " all",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " empty",
+     "listen"
+    ],
+    [
+     "src",
+     " desks",
+     "listen"
+    ],
+    [
+     "dst",
+     " liệu, các bạn biết đấy, và có thể tất cả bàn trống",
+     "listen"
+    ],
+    [
+     "src",
+     " are",
+     "listen"
+    ],
+    [
+     "src",
+     " near",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " window,",
+     "listen"
+    ],
+    [
+     "src",
+     " like",
+     "listen"
+    ],
+    [
+     "src",
+     " when",
+     "listen"
+    ],
+    [
+     "dst",
+     " đều ở gần cửa sổ, như khi",
+     "listen"
+    ],
+    [
+     "src",
+     " on",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " floor",
+     "listen"
+    ],
+    [
+     "src",
+     " plan,",
+     "listen"
+    ],
+    [
+     "src",
+     " say,",
+     "listen"
+    ],
+    [
+     "src",
+     " say",
+     "listen"
+    ],
+    [
+     "dst",
+     " trên sơ đồ tầng, giả sử, giả sử",
+     "listen"
+    ],
+    [
+     "src",
+     " there",
+     "listen"
+    ],
+    [
+     "src",
+     " are",
+     "listen"
+    ],
+    [
+     "src",
+     " 40",
+     "listen"
+    ],
+    [
+     "src",
+     " desks",
+     "listen"
+    ],
+    [
+     "src",
+     " and",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " first",
+     "listen"
+    ],
+    [
+     "src",
+     " 12",
+     "listen"
+    ],
+    [
+     "src",
+     " are",
+     "listen"
+    ],
+    [
+     "src",
+     " free,",
+     "listen"
+    ],
+    [
+     "dst",
+     " có 40 bàn và 12 bàn đầu tiên còn trống,",
+     "listen"
+    ],
+    [
+     "src",
+     " I",
+     "listen"
+    ],
+    [
+     "src",
+     " wonder",
+     "listen"
+    ],
+    [
+     "src",
+     " if",
+     "listen"
+    ],
+    [
+     "src",
+     " that's",
+     "listen"
+    ],
+    [
+     "src",
+     " an",
+     "listen"
+    ],
+    [
+     "src",
+     " issue",
+     "listen"
+    ],
+    [
+     "dst",
+     " tôi băn khoăn không biết đó có là trở ngại",
+     "listen"
+    ],
+    [
+     "src",
+     " for",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " move.",
+     "listen"
+    ],
+    [
+     "dst",
+     " đối với việc chuyển chỗ không.",
+     "listen"
+    ],
+    [
+     "src",
+     " Now,",
+     "listen"
+    ],
+    [
+     "src",
+     " I",
+     "listen"
+    ],
+    [
+     "src",
+     " just",
+     "listen"
+    ],
+    [
+     "src",
+     " shared",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " drawings.",
+     "listen"
+    ],
+    [
+     "dst",
+     " Giờ thì, tôi vừa chia sẻ các bản vẽ.",
+     "listen"
+    ],
+    [
+     "src",
+     "Floor",
+     "listen"
+    ],
+    [
+     "src",
+     " maps.",
+     "listen"
+    ],
+    [
+     "dst",
+     " Sơ đồ tầng.",
+     "listen"
+    ],
+    [
+     "src",
+     " All",
+     "listen"
+    ],
+    [
+     "src",
+     " the",
+     "listen"
+    ],
+    [
+     "src",
+     " budgets.",
+     "listen"
+    ],
+    [
+     "dst",
+     " Tất cả ngân sách.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ]
+   ]
+  },
+  {
+   "id": "keeps-order-behind-held",
+   "tags": [
+    "from-test-transcript-keeps-order-behind-held-entry",
+    "held-then-released",
+    "two-directions"
+   ],
+   "folder": "minutes",
+   "echo": [],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "src",
+     "Báo cáo đã sẵn sàng chưa?",
+     "speak"
+    ],
+    [
+     "dst",
+     "Is the report ready?",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Yes, it is ready.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Có, nó đã sẵn sàng.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "fillers",
+   "tags": [
+    "from-test-transcript-fillers",
+    "filler-only"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "Mm-hmm.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Ừm.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Send me an email when, when, when I can go.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Gửi email cho tôi khi, khi, khi tôi có thể bắt đầu.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "speakers-and-echo",
+   "tags": [
+    "from-test-transcript-speakers-and-echo",
+    "echo-dropped",
+    "speaker-change-mid-sentence",
+    "new-connection"
+   ],
+   "folder": "minutes",
+   "echo": [
+    "So I'm going to run all 3 today."
+   ],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "I'm going to run all three today.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Tôi sẽ chạy cả ba hôm nay.",
+     "listen"
+    ],
+    [
+     "speaker",
+     "2",
+     "listen"
+    ],
+    [
+     "src",
+     "Send me an email when",
+     "listen"
+    ],
+    [
+     "dst",
+     "Gửi email cho tôi khi",
+     "listen"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "Okay.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Được.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "same",
+     "So I'm going to run all 3 today.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Tôi cần 30 phút để sửa lỗi.",
+     "speak"
+    ],
+    [
+     "dst",
+     "I need 30 minutes to fix the bug.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "close",
+     null
+    ],
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "Hi.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Chào.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ]
+   ]
+  },
+  {
+   "id": "listeners-folder",
+   "tags": [
+    "from-test-transcript-listeners",
+    "note",
+    "echo-dropped",
+    "held-then-released"
+   ],
+   "folder": "minutes",
+   "echo": [
+    "So I'm going to run all 3 today."
+   ],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "I'm going to run all three today.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Tôi sẽ chạy cả ba hôm nay.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "same",
+     "So I'm going to run all 3 today.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Tôi cần 30 phút.",
+     "speak"
+    ],
+    [
+     "dst",
+     "I need 30 minutes.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Okay.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Được.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "note",
+     "Tạm dừng 10:00–10:05"
+    ]
+   ]
+  },
+  {
+   "id": "listeners-no-folder",
+   "tags": [
+    "from-test-transcript-listeners",
+    "no-folder",
+    "note"
+   ],
+   "folder": null,
+   "echo": [
+    "So I'm going to run all 3 today."
+   ],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "I'm going to run all three today.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Tôi sẽ chạy cả ba hôm nay.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "same",
+     "So I'm going to run all 3 today.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Tôi cần 30 phút.",
+     "speak"
+    ],
+    [
+     "dst",
+     "I need 30 minutes.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Okay.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Được.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "note",
+     "Tạm dừng 10:00–10:05"
+    ]
+   ]
+  },
+  {
+   "id": "broken-listener",
+   "tags": [
+    "from-test-transcript-listeners",
+    "no-folder",
+    "broken-listener"
+   ],
+   "folder": null,
+   "echo": null,
+   "broken_listener": true,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "Hi.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Chào.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ]
+   ]
+  },
+  {
+   "id": "pause-paragraphs",
+   "tags": [
+    "from-test-transcript-pause-paragraphs",
+    "pause-paragraph",
+    "max-block-same",
+    "max-block-multibyte"
+   ],
+   "folder": null,
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "same",
+     "Hôm nay mình bàn về số liệu quý ba.",
+     "listen"
+    ],
+    [
+     "same",
+     " Doanh thu tăng",
+     "listen"
+    ],
+    [
+     "pause",
+     700,
+     "listen"
+    ],
+    [
+     "same",
+     " mười hai phần trăm.",
+     "listen"
+    ],
+    [
+     "pause",
+     650,
+     "listen"
+    ],
+    [
+     "same",
+     "Tiếp theo là chi phí.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Good morning.",
+     "listen"
+    ],
+    [
+     "pause",
+     900,
+     "listen"
+    ],
+    [
+     "dst",
+     "Chào buổi sáng.",
+     "listen"
+    ],
+    [
+     "pause",
+     900,
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "same",
+     "Đây là một câu khá dài để kiểm tra việc cắt đoạn khi người nói không ngừng. ",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "live-line",
+   "tags": [
+    "from-test-transcript-live-line",
+    "live",
+    "mishear"
+   ],
+   "folder": null,
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "speaker",
+     "2",
+     "listen"
+    ],
+    [
+     "src_partial",
+     "Good mor",
+     "listen"
+    ],
+    [
+     "src_partial",
+     "Good mor",
+     "listen"
+    ],
+    [
+     "src",
+     "Good morning,",
+     "listen"
+    ],
+    [
+     "src_partial",
+     " every",
+     "listen"
+    ],
+    [
+     "dst_partial",
+     "Chào buổi",
+     "listen"
+    ],
+    [
+     "dst",
+     "Chào buổi sáng,",
+     "listen"
+    ],
+    [
+     "src",
+     " everyone.",
+     "listen"
+    ],
+    [
+     "src_partial",
+     "",
+     "listen"
+    ],
+    [
+     "dst",
+     " mọi người.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "À, chị mê mấy",
+     "listen"
+    ],
+    [
+     "mishear",
+     {
+      "before": "",
+      "head": "À, chị mê mấy",
+      "rest": "",
+      "langs": [
+       "vi",
+       "en"
+      ],
+      "translation": "Sáng nay tôi đã gửi email.",
+      "soniox": "Ah, you like some",
+      "error": null,
+      "speaker": null,
+      "start_ms": null,
+      "end_ms": null,
+      "ms": 1200
+     },
+     "listen"
+    ],
+    [
+     "dst",
+     "Sáng nay tôi đã gửi email.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Ừ.",
+     "listen"
+    ],
+    [
+     "mishear",
+     {
+      "before": "",
+      "head": "À, chị mê mấy",
+      "rest": "",
+      "langs": [
+       "vi",
+       "en"
+      ],
+      "translation": null,
+      "soniox": "Ah, you like some",
+      "error": "quá 2 s",
+      "speaker": null,
+      "start_ms": null,
+      "end_ms": null,
+      "ms": 1200
+     },
+     "listen"
+    ],
+    [
+     "dst",
+     "Ừ.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Tôi đồng ý",
+     "speak"
+    ],
+    [
+     "dst_partial",
+     "I ag",
+     "speak"
+    ],
+    [
+     "mishear",
+     {
+      "before": "",
+      "head": "À, chị mê mấy",
+      "rest": "",
+      "langs": [
+       "vi",
+       "en"
+      ],
+      "translation": "",
+      "soniox": "Ah, you like some",
+      "error": null,
+      "speaker": null,
+      "start_ms": null,
+      "end_ms": null,
+      "ms": 1200
+     },
+     "listen"
+    ],
+    [
+     "src",
+     "Vâng.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Yes.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "same_partial",
+     "Hel",
+     "listen"
+    ],
+    [
+     "span",
+     [
+      1.5,
+      2.25
+     ],
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "speaker-names-by-gender",
+   "tags": [
+    "from-test-speaker-names-by-gender",
+    "gender",
+    "new-connection"
+   ],
+   "folder": null,
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "Hello.",
+     "listen"
+    ],
+    [
+     "set_gender",
+     [
+      "1",
+      "m"
+     ],
+     "listen"
+    ],
+    [
+     "dst",
+     "Xin chào.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "set_gender",
+     [
+      "2",
+      "f"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "2",
+     "listen"
+    ],
+    [
+     "src",
+     "Thanks.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Cảm ơn.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "2",
+     "listen"
+    ],
+    [
+     "src",
+     "Bye.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Tạm biệt.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "set_gender",
+     [
+      "",
+      "f"
+     ],
+     "listen"
+    ],
+    [
+     "set_gender",
+     [
+      "3",
+      null
+     ],
+     "listen"
+    ],
+    [
+     "set_gender",
+     [
+      "4",
+      "x"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "3",
+     "listen"
+    ],
+    [
+     "src",
+     "Right.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Đúng.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "speaker",
+     "4",
+     "listen"
+    ],
+    [
+     "src",
+     "Sure.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Chắc chắn.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "set_gender",
+     [
+      "1",
+      "f"
+     ],
+     "speak"
+    ],
+    [
+     "speaker",
+     "1",
+     "speak"
+    ],
+    [
+     "src",
+     "Tôi hiểu.",
+     "speak"
+    ],
+    [
+     "dst",
+     "I see.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ]
+   ]
+  },
+  {
+   "id": "echo-span-audio-times",
+   "tags": [
+    "from-test-echo-gate-and-transcript-audio-times",
+    "span",
+    "echo-dropped",
+    "tick-release"
+   ],
+   "folder": "minutes",
+   "echo": [
+    "Is the Q3 budget report ready for a review?"
+   ],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "span",
+     [
+      994.1,
+      996.1
+     ],
+     "speak"
+    ],
+    [
+     "same",
+     "Is the Q3 budget report ready for a review?",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "span",
+     [
+      996.15,
+      998.0
+     ],
+     "speak"
+    ],
+    [
+     "same",
+     "Yes, the Q3 budget report is ready for review.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "wait",
+     1.0
+    ],
+    [
+     "tick",
+     null
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "tick",
+     null
+    ],
+    [
+     "wait",
+     0.5
+    ],
+    [
+     "tick",
+     null
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "span-next-segment",
+   "tags": [
+    "span",
+    "held-then-released"
+   ],
+   "folder": "minutes",
+   "echo": [
+    "Okay."
+   ],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "span",
+     [
+      10.0,
+      11.0
+     ],
+     "speak"
+    ],
+    [
+     "src",
+     "Tôi nghĩ",
+     "speak"
+    ],
+    [
+     "span",
+     [
+      11.0,
+      11.5
+     ],
+     "speak"
+    ],
+    [
+     "dst",
+     "I think",
+     "speak"
+    ],
+    [
+     "span",
+     [
+      12.0,
+      13.25
+     ],
+     "speak"
+    ],
+    [
+     "src",
+     " là được.",
+     "speak"
+    ],
+    [
+     "dst",
+     " it's fine.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "span",
+     [
+      14.0,
+      14.5
+     ],
+     "speak"
+    ],
+    [
+     "same",
+     "Okay.",
+     "speak"
+    ],
+    [
+     "span",
+     [
+      14.5,
+      15.0
+     ],
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "wait",
+     2.0
+    ],
+    [
+     "tick",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "held-aside-note",
+   "tags": [
+    "held-then-released",
+    "tick-release",
+    "aside",
+    "note",
+    "replay-line",
+    "two-directions"
+   ],
+   "folder": "minutes",
+   "echo": [],
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "src",
+     "Chúng ta bắt đầu nhé.",
+     "speak"
+    ],
+    [
+     "dst",
+     "Shall we start.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "aside",
+     "Phát lại EN: Shall we start."
+    ],
+    [
+     "src",
+     "Sure, go ahead.",
+     "listen"
+    ],
+    [
+     "src_partial",
+     " Wait",
+     "listen"
+    ],
+    [
+     "dst",
+     "Được, cứ bắt đầu.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "wait",
+     1.0
+    ],
+    [
+     "tick",
+     null
+    ],
+    [
+     "wait",
+     1.0
+    ],
+    [
+     "tick",
+     null
+    ],
+    [
+     "aside",
+     "Phát lại VI: Được, cứ bắt đầu."
+    ],
+    [
+     "src",
+     "Tôi gửi tài liệu sau.",
+     "speak"
+    ],
+    [
+     "dst",
+     "I'll send the file later.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Tôi cũng sẽ gọi lại.",
+     "speak"
+    ],
+    [
+     "dst",
+     "I will call back too.",
+     "speak"
+    ],
+    [
+     "note",
+     "Tạm dừng 09:10"
+    ],
+    [
+     "src",
+     "Thanks.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Cảm ơn.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Một câu nữa.",
+     "speak"
+    ],
+    [
+     "dst",
+     "One more.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "wait",
+     2.5
+    ],
+    [
+     "src",
+     "Got it.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Hiểu rồi.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "max-block-translated",
+   "tags": [
+    "max-block-translated",
+    "max-block-multibyte",
+    "fin-mid-sentence"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "pause",
+     500,
+     "listen"
+    ],
+    [
+     "src",
+     " and then we checked the next room on the list",
+     "listen"
+    ],
+    [
+     "dst",
+     " rồi chúng tôi kiểm tra phòng tiếp theo trong danh sách",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " ok.",
+     "listen"
+    ],
+    [
+     "dst",
+     " được.",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "two-directions-no-echo",
+   "tags": [
+    "two-directions",
+    "no-echo",
+    "auto-orig"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "auto",
+      "orig"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "src",
+     "Shall we look at the numbers?",
+     "listen"
+    ],
+    [
+     "src",
+     "Xem số liệu nhé.",
+     "speak"
+    ],
+    [
+     "same",
+     "Mình xem luôn.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Let's see the numbers.",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "speaker",
+     "2",
+     "listen"
+    ],
+    [
+     "same",
+     "Được.",
+     "listen"
+    ],
+    [
+     "src",
+     "Cảm ơn.",
+     "speak"
+    ],
+    [
+     "dst",
+     "Thank you.",
+     "speak"
+    ],
+    [
+     "fin",
+     "",
+     "speak"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "restart-ids",
+   "tags": [
+    "restart",
+    "ids-run-wide",
+    "restart-same-second",
+    "no-langs"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "First.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Thứ nhất.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ],
+    [
+     "wait",
+     1.25
+    ],
+    [
+     "restart",
+     null
+    ],
+    [
+     "same",
+     "Second.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "restart",
+     null
+    ],
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "Third.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Thứ ba.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "nested-folder-title",
+   "tags": [
+    "nested-folder",
+    "title"
+   ],
+   "folder": "minutes/2026/12",
+   "echo": null,
+   "title": "Họp thử",
+   "ops": [
+    [
+     "set_langs",
+     [
+      "ja",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "src",
+     "はい。",
+     "listen"
+    ],
+    [
+     "dst",
+     "Vâng.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "py-space",
+   "tags": [
+    "py-space",
+    "newline-in-text",
+    "other-events"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "set_langs",
+     [
+      "vi",
+      "en"
+     ],
+     "speak"
+    ],
+    [
+     "speaker",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Done…\"\u001f",
+     "listen"
+    ],
+    [
+     "dst",
+     "Xong…\"\u001c",
+     "listen"
+    ],
+    [
+     "fin",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     "Line one\nline two.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Dòng một\r\ndòng hai.)",
+     "listen"
+    ],
+    [
+     "pause",
+     700.5,
+     "listen"
+    ],
+    [
+     "language",
+     "en",
+     "listen"
+    ],
+    [
+     "dst_speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "\u001d",
+     "listen"
+    ],
+    [
+     "dst",
+     "\u001e ",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "src",
+     " \u001f ",
+     "speak"
+    ],
+    [
+     "dst",
+     " Real words. ",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     "Còn nữa!?",
+     "speak"
+    ],
+    [
+     "dst",
+     "There's more!?",
+     "speak"
+    ],
+    [
+     "pause",
+     800,
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "aside",
+     "Phát lại EN: one\ntwo\n\nthree"
+    ],
+    [
+     "note",
+     " — "
+    ],
+    [
+     "close",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "no-listener",
+   "tags": [
+    "no-listener"
+   ],
+   "folder": "minutes",
+   "echo": null,
+   "listener": false,
+   "ops": [
+    [
+     "set_langs",
+     [
+      "en",
+      "vi"
+     ],
+     "listen"
+    ],
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "Quiet.",
+     "listen"
+    ],
+    [
+     "dst",
+     "Yên lặng.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "note",
+     "Kết thúc"
+    ]
+   ]
+  }
+ ]
+}
