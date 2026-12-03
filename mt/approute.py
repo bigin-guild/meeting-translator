@@ -98,7 +98,7 @@ def endpoints(flow: int = E_RENDER) -> dict[str, str]:
         n = wintypes.UINT()
         _check(_vcall(coll, 3, HRESULT, POINTER(wintypes.UINT))(coll, byref(n)), "GetCount")
         for i in range(n.value):
-            dev, store = c_void_p(), c_void_p()
+            dev = c_void_p()
             pid = ctypes.c_wchar_p()
             try:
                 _check(_vcall(coll, 4, HRESULT, wintypes.UINT, POINTER(c_void_p))(coll, i, byref(dev)), "Item")

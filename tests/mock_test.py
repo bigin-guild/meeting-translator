@@ -169,4 +169,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    from runner import run
+    sys.exit(run({"test_cli_engines": lambda: asyncio.run(main())}))
