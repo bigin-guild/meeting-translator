@@ -1,7 +1,8 @@
 """Parity tier 1, golden outputs: the Python modules run on fictional inputs and their results are the JSON that the Rust
-tests compare against, character for character. `python tests/golden_test.py --write <baseline>` regenerates
-tests/golden/text.json: under the recorded baseline label it may only add cases; changing or dropping a recorded output
-needs a new label, given only when the parity baseline moves by a recorded decision, never to make a Rust test pass."""
+tests compare against, character for character. `python tests/golden_test.py --write <module> <baseline>` regenerates
+tests/golden/<module>.json: under the recorded baseline label it may only add cases; changing or dropping a recorded
+output needs a new label, given only when the parity baseline moves by a recorded decision, never to make a Rust test
+pass. One module per call, so a new label for one module never relabels another."""
 import ast
 import json
 import re
@@ -157,6 +158,120 @@ def test_text_corpus_covers_hard_cases():
             assert len(item["text"]) > 220, f"{item['id']} does not pass the 220-char limit"
 
 
+FILLER_HARD_CASES = {"en-fillers", "vi-fillers", "stutter-phrase", "stutter-word", "kieu-nhu-mid", "kieu-nhu-head",
+                     "kieu-nhu-end", "kieu-nhu-lookahead", "filler-head", "filler-punct", "case-diacritics",
+                     "vi-decomposed", "only-fillers", "nothing-to-drop", "backchannel", "py-word-marks", "py-isdigit",
+                     "py-ignorecase-i", "py-space", "py-unicode-15", "from-test-fillers", "from-test-live-caption-fillers"}
+
+
+def test_fillers_golden_matches_python():
+    from golden.fillers_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_fillers_drifted_golden_names_the_case():
+    from golden.fillers_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    case = drifted["clean"][2]
+    case["out"] += "x"
+    problems = diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    script = next(c for c in drifted["repeats"] if len(c["ops"]) > 3)
+    script["ops"][3]["out"] = not script["ops"][3]["out"]
+    problems = diff(drifted, got)
+    line = next(p for p in problems if script["id"] in p)
+    assert "step 3" in line, line
+    drifted["live"].append(drifted["live"][0])
+    try:
+        diff(drifted, got)
+    except ValueError as e:
+        assert got["live"][0]["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated id in the fillers golden file was accepted")
+    gone = json.loads(json.dumps(got))
+    lost = gone["backchannel"].pop()
+    assert f"backchannel {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_fillers_regenerating_only_adds_cases():
+    from golden import fillers_golden
+    corpus = json.loads(fillers_golden.CASES.read_text(encoding="utf-8"))
+    current = fillers_golden.regenerate(None, "b1", corpus)
+    corpus["texts"].append({"id": "added-later", "tags": [], "text": "Um, new case."})
+    grown = fillers_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["clean"])
+    changed = json.loads(json.dumps(current))
+    changed["clean"][0]["out"] = "stale"
+    try:
+        fillers_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded fillers output moved without a new baseline")
+    assert fillers_golden.regenerate(changed, "b2", corpus)["clean"][0]["out"] != "stale"
+
+
+def test_fillers_corpus_covers_hard_cases():
+    import unicodedata
+    from golden.fillers_golden import CASES
+    from mt.fillers import Repeats, backchannel, clean
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for item in corpus["texts"] for t in item["tags"]}
+    assert FILLER_HARD_CASES <= tags, f"missing: {sorted(FILLER_HARD_CASES - tags)}"
+    for item in corpus["texts"]:
+        text = item["text"]
+        if "vi-decomposed" in item["tags"]:
+            assert not unicodedata.is_normalized("NFC", text), f"{item['id']} is not decomposed"
+        if "only-fillers" in item["tags"]:
+            assert clean(text) == "", f"{item['id']} leaves {clean(text)!r}"
+        if "nothing-to-drop" in item["tags"]:
+            assert clean(text) == text.strip(), f"{item['id']} drops something: {clean(text)!r}"
+        if "backchannel" in item["tags"]:
+            assert backchannel(text), f"{item['id']} is not an answer"
+    scripts = corpus["repeats"]
+    assert any("from-test-cut-off-repeats" in s["tags"] for s in scripts)
+    assert any(s.get("window") is None for s in scripts) and any(s.get("window") is not None for s in scripts)
+    answers = set()
+    for s in scripts:
+        r = Repeats() if s.get("window") is None else Repeats(s["window"], s["max_words"])
+        answers |= {r.again(text, now) for text, now in s["ops"]}
+    assert answers == {True, False}, answers
+
+
+GOLDEN_MODULES = ("text", "fillers")
+
+
+def write_golden(args: list[str]) -> Path:
+    """`--write <module> <label>`: rewrites that module's golden file only."""
+    if len(args) != 2 or args[0] not in GOLDEN_MODULES:
+        raise ValueError(f"usage: python tests/golden_test.py --write <{'|'.join(GOLDEN_MODULES)}> <baseline label>")
+    import importlib
+    return importlib.import_module(f"golden.{args[0]}_golden").write(args[1])
+
+
+def test_write_takes_one_module_and_its_label():
+    from golden import fillers_golden, text_golden
+    for bad in ([], ["b1"], ["all", "b1"], ["fillers"], ["fillers", "b1", "text"]):
+        try:
+            write_golden(bad)
+        except ValueError as e:
+            assert "usage" in str(e), e
+        else:
+            raise AssertionError(f"--write {bad} was accepted")
+    calls, saved = [], (text_golden.write, fillers_golden.write)
+    try:
+        text_golden.write = lambda label: calls.append(("text", label))
+        fillers_golden.write = lambda label: calls.append(("fillers", label))
+        write_golden(["fillers", "b2"])
+        write_golden(["text", "b1"])
+    finally:
+        text_golden.write, fillers_golden.write = saved
+    assert calls == [("fillers", "b2"), ("text", "b1")], calls
+
+
 TEST_MAP = HERE.parent / "docs" / "parity" / "python-tests.md"
 TEST_MAP_CLASSES = {"rust", "ui", "drop-tk", "drop-tool"}
 
@@ -264,9 +379,9 @@ def test_python_test_map_reads_every_mock_case():
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] == ["--write"]:
-        if len(args) != 2:
-            sys.exit("usage: python tests/golden_test.py --write <baseline label>")
-        from golden.text_golden import write
-        print("wrote", write(args[1]))
+        try:
+            print("wrote", write_golden(args[1:]))
+        except ValueError as e:
+            sys.exit(str(e))
         sys.exit(0)
     sys.exit(run(globals()))
