@@ -36,5 +36,6 @@
       "tools/make_icon.py"
     ]
   },
-  "prd": "docs/sdlc/prd.md"
+  "prd": "docs/sdlc/prd.md",
+  "design": "builtin"
 }
