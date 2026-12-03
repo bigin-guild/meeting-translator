@@ -435,7 +435,199 @@ def test_pace_corpus_covers_edges_and_test_decide():
     some("an input is infinite", lambda p, c: any(abs(x) == float("inf") for x in p))
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace")
+def test_stretch_golden_matches_python():
+    from golden.stretch_golden import EXPECTED, build, diff, file_problems
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build()) + file_problems(expected)
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_stretch_drifted_golden_names_the_case():
+    import numpy as np
+    from golden import stretch_golden
+    got = stretch_golden.build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["stretch"] if c["in"] != c["out"])
+    samples = np.frombuffer((stretch_golden.AUDIO / case["out"]).read_bytes(), dtype="<i2").copy()
+    samples[len(samples) // 2] += 1
+    case["out"] = stretch_golden.name(samples)
+    problems = stretch_golden.diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["stretch"].pop()
+    assert f"stretch {lost['id']}: in the golden file, not in the corpus" in stretch_golden.diff(got, gone)
+
+
+def test_stretch_missing_changed_and_stray_audio_files_are_reported():
+    import shutil
+    import tempfile
+    from golden import stretch_golden
+    got = stretch_golden.build()
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for f in stretch_golden.AUDIO.iterdir():
+            shutil.copy(f, folder / f.name)
+        victim = got["stretch"][0]
+        (folder / victim["out"]).unlink()
+        (folder / "stray.i16").write_bytes(b"\0\0")
+        other = next(c for c in got["stretch"] if c["out"] not in (victim["out"], victim["in"]))
+        data = bytearray((folder / other["out"]).read_bytes())
+        data[0] ^= 1
+        (folder / other["out"]).write_bytes(bytes(data))
+        problems = stretch_golden.file_problems(got, folder)
+    assert any(victim["id"] in p and "missing" in p for p in problems), problems
+    assert any(other["id"] in p and "recorded samples" in p for p in problems), problems
+    assert "stray.i16: no stretch case names it" in problems, problems
+
+
+def test_stretch_regenerating_only_adds_cases():
+    from golden import stretch_golden
+    corpus = json.loads(stretch_golden.CASES.read_text(encoding="utf-8"))
+    small = dict(corpus, stretch=[c for c in corpus["stretch"] if c["signal"] == "tone-440"])
+    current = stretch_golden.regenerate(None, "b1", small)
+    small["stretch"].append({"id": "added-later", "signal": "tone-440", "tempo": 1.4, "tags": []})
+    grown = stretch_golden.regenerate(current, "b1", small)
+    assert any(c["id"] == "added-later" for c in grown["stretch"])
+    changed = json.loads(json.dumps(current))
+    changed["stretch"][0]["out"] = "0000000000000000.i16"
+    try:
+        stretch_golden.regenerate(changed, "b1", small)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded stretch output moved without a new baseline")
+    assert stretch_golden.regenerate(changed, "b2", small)["stretch"][0]["out"] != "0000000000000000.i16"
+
+
+def test_stretch_bad_corpus_is_refused():
+    from golden import stretch_golden
+    corpus = json.loads(stretch_golden.CASES.read_text(encoding="utf-8"))
+    small = dict(corpus, stretch=[c for c in corpus["stretch"] if c["signal"] == "tone-440"])
+    tone = small["stretch"][0]
+    for bad in (dict(tone, signal="nowhere"), dict(tone, tempo="1.3"), dict(tone, tempo=None), dict(tone, tempo=0)):
+        try:
+            stretch_golden.build(dict(small, stretch=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a case {bad} was accepted")
+    sig = next(s for s in corpus["signals"] if s["id"] == "tone-440")
+    gaps = next(s for s in corpus["signals"] if s["kind"] == "gaps")
+    for bad_sig in (dict(sig, kind="chirp"), dict(sig, rate="24000"), dict(sig, rate=0), dict(sig, samples=10),
+                    dict(gaps, id=sig["id"], on=0), dict(gaps, id=sig["id"], off=-0.01)):
+        try:
+            stretch_golden.build(dict(small, signals=[bad_sig], stretch=[tone]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a signal {bad_sig} was accepted")
+    try:
+        stretch_golden.build(dict(small, stretch=[tone, tone]))
+    except ValueError as e:
+        assert tone["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated stretch case id was accepted")
+
+
+def stretch_calls_in_pace_test() -> list[float]:
+    """The tempo of every pace.stretch call in pace_test.py's test_stretch."""
+    tree = ast.parse((HERE / "pace_test.py").read_text(encoding="utf-8"))
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "test_stretch")
+    tempos = []
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "stretch":
+            try:
+                tempos.append(float(ast.literal_eval(node.args[1])))
+            except (IndexError, ValueError) as e:
+                raise AssertionError(f"cannot read test_stretch's call `{ast.unparse(node)}`: {e!r}") from None
+    return tempos
+
+
+def test_stretch_corpus_covers_edges_and_test_stretch():
+    import numpy as np
+    import pace_test
+    from golden import stretch_golden
+    corpus = json.loads(stretch_golden.CASES.read_text(encoding="utf-8"))
+    signals = {s["id"]: s for s in corpus["signals"]}
+    made = {sid: stretch_golden.signal(s) for sid, s in signals.items()}
+    cases = stretch_golden.build()["stretch"]
+
+    def some(what, test):
+        assert any(test(c, signals[c["signal"]], made[c["signal"]]) for c in cases), f"no case where {what}"
+    for kind in ("tone", "harmonics", "noise", "silence", "gaps"):
+        some(f"the input is a {kind}", lambda c, s, x, kind=kind: s["kind"] == kind)
+    some("the input reaches -32768 and 32767", lambda c, s, x: x.min() == -32768 and x.max() == 32767)
+    some("the input is shorter than 0.1 s", lambda c, s, x: len(x) < c["rate"] // 10)
+    some("the input is exactly rate // 10 samples", lambda c, s, x: len(x) == c["rate"] // 10)
+    some("the input is rate // 10 - 1 samples", lambda c, s, x: len(x) == c["rate"] // 10 - 1)
+    some("the tempo is below 1", lambda c, s, x: float(c["tempo"]) < 0.99)
+    some("the tempo is 1.0", lambda c, s, x: float(c["tempo"]) == 1.0)
+    some("the tempo is within 0.01 of 1.0 but not 1.0", lambda c, s, x: 0 < abs(float(c["tempo"]) - 1.0) < 0.01)
+    some("the tempo is just past 0.01 from 1.0", lambda c, s, x: 0.01 <= abs(float(c["tempo"]) - 1.0) < 0.011)
+    some("the tempo is above 1", lambda c, s, x: float(c["tempo"]) > 1.01)
+    some("the frame length is odd", lambda c, s, x: int(c["rate"] * 0.030) % 2 == 1 and len(x) >= c["rate"] // 10)
+    some("the output is empty", lambda c, s, x: c["out_len"] == 0 and len(x) >= c["rate"] // 10)
+    some("the splice search range is 0", lambda c, s, x: int(c["rate"] * 0.010) == 0 and c["out_len"] != len(x))
+    assert len({c["rate"] for c in cases}) >= 3, "fewer than three sample rates"
+    tone = made["test-stretch-tone"]
+    assert signals["test-stretch-tone"]["rate"] == pace_test.RATE
+    assert np.array_equal(tone, pace_test.tone(2.0)), "test-stretch-tone is not test_stretch's input"
+    tempos = stretch_calls_in_pace_test()
+    assert tempos, "no pace.stretch call in test_stretch"
+    for tempo in tempos:
+        assert any(c["signal"] == "test-stretch-tone" and float(c["tempo"]) == tempo for c in cases), \
+            f"test_stretch's tempo {tempo} is not in the corpus"
+
+
+def test_stretch_test_case_keeps_pitch_and_length():
+    import numpy as np
+    import pace_test
+    from golden import stretch_golden
+    expected = json.loads(stretch_golden.EXPECTED.read_text(encoding="utf-8"))
+    case = next(c for c in expected["stretch"] if c["id"] == "test-stretch-1.25")
+    assert case["rate"] == pace_test.RATE, "dominant_hz measures at pace_test.RATE"
+    y = np.frombuffer((stretch_golden.AUDIO / case["out"]).read_bytes(), dtype="<i2")
+    assert abs(len(y) - case["in_len"] / 1.25) < 2, len(y)
+    assert abs(pace_test.dominant_hz(y) - 220.0) < 3, pace_test.dominant_hz(y)
+
+
+def test_stretch_gaps_past_int16_are_clipped():
+    from golden import stretch_golden
+    x = stretch_golden.signal({"id": "loud-gaps", "kind": "gaps", "rate": 24000, "samples": 2400, "hz": 100.0,
+                               "amp": 40000, "on": 0.05, "off": 0.01})
+    assert x.min() == -32768 and x.max() == 32767, (x.min(), x.max())
+
+
+def test_stretch_write_refuses_past_the_budget_and_writes_nothing():
+    import tempfile
+    from golden import stretch_golden
+    with tempfile.TemporaryDirectory() as tmp:
+        audio, expected = Path(tmp) / "audio", Path(tmp) / "stretch.json"
+        try:
+            stretch_golden.write("b1", audio=audio, expected=expected, budget=1000)
+        except ValueError as e:
+            assert "1000-byte budget" in str(e), e
+        else:
+            raise AssertionError("a golden past its budget was written")
+        assert not expected.exists() and not audio.exists()
+        stretch_golden.write("b1", audio=audio, expected=expected)
+        (audio / "stray.i16").write_bytes(b"\0\0")
+        stretch_golden.write("b1", audio=audio, expected=expected)
+        written = json.loads(expected.read_text(encoding="utf-8"))
+        assert not stretch_golden.file_problems(written, audio), stretch_golden.file_problems(written, audio)
+
+
+def test_stretch_golden_stays_small():
+    from golden import stretch_golden
+    total = stretch_golden.size()
+    problem = stretch_golden.size_problem(total)
+    assert problem is None, problem
+    assert total > 0, "the stretch golden is missing"
+    over = stretch_golden.size_problem(stretch_golden.BUDGET + 1)
+    assert over and str(stretch_golden.BUDGET + 1) in over, over
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch")
 
 
 def write_golden(args: list[str]) -> Path:

@@ -1,0 +1,2 @@
+tests/golden/audio/** binary
+tests/golden/stretch.json text eol=lf
