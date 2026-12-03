@@ -1,0 +1,605 @@
+//! The Soniox STT connection of `mt/soniox.py`'s `translate()`: the configuration message, the audio frames,
+//! `FINALIZE`, the end of the stream, server errors and the usage count, with each server message handed to
+//! [`Transcriber`]. The API key is the caller's: it is only put in the `Authorization` header. `tungstenite` logs
+//! the handshake, key included, and every frame at trace level: a logger must keep its targets at info or above.
+
+use std::fmt;
+use std::pin::pin;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
+
+use futures_util::stream::{SplitSink, SplitStream};
+use futures_util::{SinkExt, Stream, StreamExt};
+use mt_core::events::py_float_repr;
+use mt_core::text::strip;
+use serde_json::{Map, Value, json};
+use tokio::net::TcpStream;
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::error::ProtocolError;
+use tokio_tungstenite::tungstenite::http::HeaderValue;
+use tokio_tungstenite::tungstenite::http::header::AUTHORIZATION;
+use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
+use tokio_tungstenite::tungstenite::protocol::{CloseFrame, WebSocketConfig};
+use tokio_tungstenite::tungstenite::{Error as WsError, Message};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async_with_config};
+
+use super::{Output, Repair, SttError, Transcriber, language_hints, truthy};
+
+pub const STT_URL: &str = "wss://stt-rt.soniox.com/transcribe-websocket";
+pub const STT_MODEL: &str = "stt-rt-v6";
+/// Soniox's `max_endpoint_delay_ms` (500..3000, API default 2000), tuned from meeting logs.
+pub const ENDPOINT_DELAY_MS: i64 = 1500;
+/// The sample rate of the PCM16 mono audio sent.
+pub const IN_RATE: u32 = 16000;
+
+const URL_VAR: &str = "SONIOX_STT_URL";
+const MODEL_VAR: &str = "SONIOX_STT_MODEL";
+const DELAY_VAR: &str = "SONIOX_ENDPOINT_DELAY_MS";
+/// How long opening and closing wait for the server (the `websockets` defaults Python runs with).
+const OPEN_TIMEOUT: Duration = Duration::from_secs(10);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(10);
+/// Python's words for a connection that ended without a close frame, and for the close the client sends.
+const LOST: &str = "no close frame received or sent";
+const CLIENT_CLOSE: &str = "1000 (OK)";
+
+type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
+type Sink = SplitSink<Ws, Message>;
+type Source = SplitStream<Ws>;
+type Shared<'a> = Mutex<&'a mut (dyn Meter + Send + 'a)>;
+
+/// Where Soniox STT is and how it is asked to endpoint.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Server {
+    pub url: String,
+    pub model: String,
+    pub endpoint_delay_ms: i64,
+}
+
+impl Default for Server {
+    fn default() -> Self {
+        Server {
+            url: STT_URL.into(),
+            model: STT_MODEL.into(),
+            endpoint_delay_ms: ENDPOINT_DELAY_MS,
+        }
+    }
+}
+
+impl Server {
+    /// The defaults, overridden by `SONIOX_STT_URL`, `SONIOX_STT_MODEL` and `SONIOX_ENDPOINT_DELAY_MS`.
+    pub fn from_env() -> Result<Server, ClientError> {
+        Self::from_lookup(|name| std::env::var_os(name).map(|v| v.to_string_lossy().into_owned()))
+    }
+
+    fn from_lookup(var: impl Fn(&str) -> Option<String>) -> Result<Server, ClientError> {
+        let endpoint_delay_ms = match var(DELAY_VAR) {
+            None => ENDPOINT_DELAY_MS,
+            Some(v) => py_int(&v).ok_or_else(|| {
+                ClientError::Setting(format!("{DELAY_VAR} is not a whole number"))
+            })?,
+        };
+        Ok(Server {
+            url: var(URL_VAR).unwrap_or_else(|| STT_URL.into()),
+            model: var(MODEL_VAR).unwrap_or_else(|| STT_MODEL.into()),
+            endpoint_delay_ms,
+        })
+    }
+}
+
+/// Python's `int()` of a decimal string: surrounding whitespace, a sign, `_` between digits.
+fn py_int(text: &str) -> Option<i64> {
+    let s = strip(text);
+    let (negative, digits) = match s.strip_prefix('-') {
+        Some(d) => (true, d),
+        None => (false, s.strip_prefix('+').unwrap_or(s)),
+    };
+    let well_formed = !digits.is_empty()
+        && !digits.starts_with('_')
+        && !digits.ends_with('_')
+        && !digits.contains("__")
+        && digits.chars().all(|c| c.is_ascii_digit() || c == '_');
+    if !well_formed {
+        return None;
+    }
+    let n: i64 = digits.replace('_', "").parse().ok()?;
+    Some(if negative { -n } else { n })
+}
+
+/// When the stream's first audio sample was captured, on the `clock` given to [`translate`].
+pub enum T0 {
+    /// Not known: the time the first chunk is sent, less its length.
+    AtSend,
+    Known(f64),
+    /// Asked when the first chunk is sent; `None` or 0 is not known.
+    Ask(Box<dyn FnOnce() -> Option<f64> + Send>),
+}
+
+/// What is asked of Soniox for one connection.
+pub struct Options {
+    pub src: String,
+    pub dst: String,
+    /// Empty: [`language_hints`] of `src` and `dst`.
+    pub hints: Vec<String>,
+    pub terms: Vec<String>,
+    /// False: no translation is asked for (none is billed), speech is passed on as `same`.
+    pub translate: bool,
+    /// How a term must be translated (Soniox's `translation_terms` objects); sent only when translating.
+    pub translation_terms: Vec<Value>,
+    pub diarize: bool,
+    pub t0: T0,
+    pub repair: Option<Repair>,
+}
+
+impl Options {
+    pub fn new(src: &str, dst: &str) -> Self {
+        Options {
+            src: src.into(),
+            dst: dst.into(),
+            hints: Vec::new(),
+            terms: Vec::new(),
+            translate: true,
+            translation_terms: Vec::new(),
+            diarize: false,
+            t0: T0::AtSend,
+            repair: None,
+        }
+    }
+}
+
+/// One item of the audio sent: 16 kHz mono PCM16 bytes, or a request to finalize what was said so far.
+pub enum Chunk {
+    Audio(Vec<u8>),
+    Finalize,
+}
+
+pub type AudioError = Box<dyn std::error::Error + Send + Sync>;
+
+/// What a connection is billed for.
+pub enum Count {
+    /// Seconds of audio sent, silence included.
+    AudioS(f64),
+    /// Text tokens returned final, transcript and translation.
+    Output(u64),
+}
+
+/// The usage meter of one connection (`mt/usage.py`'s `Meter`).
+pub trait Meter {
+    fn add(&mut self, count: Count);
+    /// Records what was counted; `error` is why the connection failed.
+    fn flush(&mut self, error: Option<&str>);
+}
+
+#[derive(Debug)]
+pub enum ClientError {
+    /// An env var holds a value that cannot be used.
+    Setting(String),
+    Connect(String),
+    /// Soniox reported an error (`error_code`), in Python's words.
+    Server(String),
+    /// The connection ended other than normally, in the words of Python's `websockets`.
+    Closed(String),
+    Message(SttError),
+    Audio(AudioError),
+}
+
+impl fmt::Display for ClientError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            ClientError::Setting(why) | ClientError::Server(why) | ClientError::Closed(why) => {
+                f.write_str(why)
+            }
+            ClientError::Connect(why) => write!(f, "cannot connect to Soniox STT: {why}"),
+            ClientError::Message(e) => write!(f, "{e}"),
+            ClientError::Audio(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl std::error::Error for ClientError {}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Flushes the meter with no error when the session is dropped before it ends, as Python does on cancellation.
+struct FlushOnDrop<'m, 'a>(Option<&'m Shared<'a>>);
+
+impl Drop for FlushOnDrop<'_, '_> {
+    fn drop(&mut self) {
+        if let Some(meter) = self.0 {
+            lock(meter).flush(None);
+        }
+    }
+}
+
+/// One Soniox STT connection: sends the configuration and the audio, hands every output of [`Transcriber`] to
+/// `emit` until the server finishes or closes, then counts the usage in `meter`. `clock` is the monotonic clock (s)
+/// token times are reported on.
+pub async fn translate<S>(
+    server: &Server,
+    api_key: &str,
+    options: Options,
+    audio: S,
+    clock: &(dyn Fn() -> f64 + Sync),
+    meter: &mut (dyn Meter + Send),
+    emit: &mut (dyn FnMut(Output) + Send),
+) -> Result<(), ClientError>
+where
+    S: Stream<Item = Result<Chunk, AudioError>> + Send,
+{
+    let meter: Shared = Mutex::new(meter);
+    let mut dropped = FlushOnDrop(Some(&meter));
+    let result = session(server, api_key, options, audio, clock, &meter, emit).await;
+    dropped.0 = None;
+    let error = result.as_ref().err().map(|e| match e.to_string() {
+        t if t.is_empty() => "error".to_string(),
+        t => t,
+    });
+    lock(&meter).flush(error.as_deref());
+    result
+}
+
+fn config(server: &Server, o: &Options) -> Value {
+    let hints = if o.hints.is_empty() {
+        language_hints(&o.src, &o.dst)
+    } else {
+        o.hints.clone()
+    };
+    let mut cfg = json!({
+        "model": server.model,
+        "audio_format": "pcm_s16le",
+        "sample_rate": IN_RATE,
+        "num_channels": 1,
+        "language_hints": hints,
+        "enable_language_identification": true,
+        "enable_endpoint_detection": true,
+        "max_endpoint_delay_ms": server.endpoint_delay_ms,
+        "endpoint_latency_adjustment_level": 2,
+        "endpoint_sensitivity": 0.3,
+    });
+    if o.translate {
+        cfg["translation"] = json!({"type": "one_way", "target_language": o.dst});
+    }
+    if o.diarize {
+        cfg["enable_speaker_diarization"] = json!(true);
+    }
+    let mut context = Map::new();
+    if !o.terms.is_empty() {
+        context.insert("terms".into(), json!(o.terms));
+    }
+    if o.translate && !o.translation_terms.is_empty() {
+        context.insert(
+            "translation_terms".into(),
+            Value::Array(o.translation_terms.clone()),
+        );
+    }
+    if !context.is_empty() {
+        cfg["context"] = Value::Object(context);
+    }
+    cfg
+}
+
+async fn session<S>(
+    server: &Server,
+    api_key: &str,
+    options: Options,
+    audio: S,
+    clock: &(dyn Fn() -> f64 + Sync),
+    meter: &Shared<'_>,
+    emit: &mut (dyn FnMut(Output) + Send),
+) -> Result<(), ClientError>
+where
+    S: Stream<Item = Result<Chunk, AudioError>> + Send,
+{
+    let mut request = server
+        .url
+        .as_str()
+        .into_client_request()
+        .map_err(|e| ClientError::Connect(e.to_string()))?;
+    let mut auth = HeaderValue::from_str(&format!("Bearer {api_key}"))
+        .map_err(|_| ClientError::Connect("the API key cannot be sent in a header".into()))?;
+    auth.set_sensitive(true);
+    request.headers_mut().insert(AUTHORIZATION, auth);
+    let limits = WebSocketConfig::default()
+        .max_message_size(None)
+        .max_frame_size(None);
+    // no Nagle delay on the audio frames, as with asyncio's sockets
+    let opening = connect_async_with_config(request, Some(limits), true);
+    let (ws, _) = tokio::time::timeout(OPEN_TIMEOUT, opening)
+        .await
+        .map_err(|_| ClientError::Connect("timed out during opening handshake".into()))?
+        .map_err(|e| ClientError::Connect(e.to_string()))?;
+    let (mut sink, mut source) = ws.split();
+    sink.send(Message::text(config(server, &options).to_string()))
+        .await
+        .map_err(|e| ClientError::Closed(e.to_string()))?;
+
+    let Options {
+        translate,
+        repair,
+        t0,
+        ..
+    } = options;
+    let mut machine = Transcriber::new(translate, repair);
+    let (ask, known) = match t0 {
+        T0::AtSend => (None, None),
+        T0::Known(t) => (None, Some(t)),
+        T0::Ask(f) => (Some(f), None),
+    };
+    if let Some(t) = known {
+        machine.set_t0(t);
+    }
+    let t0 = Mutex::new(known);
+    let closing = AtomicBool::new(false);
+
+    let (machine, received) = {
+        let mut sender = pin!(send(&mut sink, audio, ask, &t0, clock, meter, &closing));
+        let mut receiver = pin!(receive(
+            &mut source,
+            machine,
+            &t0,
+            meter,
+            &closing,
+            &mut *emit
+        ));
+        let mut sending = true;
+        loop {
+            tokio::select! {
+                biased;
+                (machine, r) = &mut receiver => break (machine, r),
+                r = &mut sender, if sending => {
+                    r?;
+                    sending = false;
+                }
+            }
+        }
+    };
+    close(&mut sink, &mut source).await;
+    received?;
+    let (_, outputs, ()) = in_pool(machine, |m, out| m.finish(out)).await;
+    outputs.into_iter().for_each(&mut *emit);
+    Ok(())
+}
+
+async fn send<S>(
+    sink: &mut Sink,
+    audio: S,
+    mut ask: Option<Box<dyn FnOnce() -> Option<f64> + Send>>,
+    t0: &Mutex<Option<f64>>,
+    clock: &(dyn Fn() -> f64 + Sync),
+    meter: &Shared<'_>,
+    closing: &AtomicBool,
+) -> Result<(), ClientError>
+where
+    S: Stream<Item = Result<Chunk, AudioError>> + Send,
+{
+    let mut audio = pin!(audio);
+    while let Some(item) = audio.next().await {
+        let pcm = match item {
+            Ok(Chunk::Audio(pcm)) => pcm,
+            Ok(Chunk::Finalize) => {
+                if sink
+                    .send(Message::text(r#"{"type": "finalize"}"#))
+                    .await
+                    .is_err()
+                {
+                    return Ok(());
+                }
+                continue;
+            }
+            Err(e) => {
+                closing.store(true, Ordering::Relaxed);
+                let _ = sink.send(close_frame()).await;
+                // Python's sender is cancelled once the receive loop sees the server answer this close, so the
+                // error is lost then; it surfaces only when the server does not answer.
+                tokio::time::sleep(CLOSE_TIMEOUT).await;
+                return Err(ClientError::Audio(e));
+            }
+        };
+        let seconds = pcm.len() as f64 / f64::from(2 * IN_RATE);
+        {
+            let mut t0 = lock(t0);
+            if t0.is_none() {
+                let told = ask.take().and_then(|f| f()).filter(|t| *t != 0.0);
+                *t0 = Some(told.unwrap_or_else(|| clock() - seconds));
+            }
+        }
+        // a send that fails means the connection is closing: the receive side reports why
+        if sink.send(Message::binary(pcm)).await.is_err() {
+            return Ok(());
+        }
+        lock(meter).add(Count::AudioS(seconds));
+    }
+    let _ = sink.send(Message::text("")).await;
+    Ok(())
+}
+
+async fn receive(
+    source: &mut Source,
+    mut machine: Transcriber,
+    t0: &Mutex<Option<f64>>,
+    meter: &Shared<'_>,
+    closing: &AtomicBool,
+    emit: &mut (dyn FnMut(Output) + Send),
+) -> (Transcriber, Result<(), ClientError>) {
+    loop {
+        let text = match source.next().await {
+            None
+            | Some(Err(
+                WsError::Io(_) | WsError::Protocol(ProtocolError::ResetWithoutClosingHandshake),
+            )) => return (machine, Err(lost(closing.load(Ordering::Relaxed)))),
+            Some(Err(e)) => return (machine, Err(ClientError::Closed(e.to_string()))),
+            Some(Ok(Message::Text(t))) => t.to_string(),
+            Some(Ok(Message::Binary(b))) => match String::from_utf8(b.to_vec()) {
+                Ok(t) => t,
+                Err(_) => {
+                    let why = SttError::Malformed("a binary message that is not UTF-8".into());
+                    return (machine, Err(ClientError::Message(why)));
+                }
+            },
+            Some(Ok(Message::Close(frame))) => {
+                return (machine, closed(frame, closing.load(Ordering::Relaxed)));
+            }
+            Some(Ok(_)) => continue,
+        };
+        let r: Value = match serde_json::from_str(&text) {
+            Ok(r) => r,
+            Err(e) => {
+                return (
+                    machine,
+                    Err(ClientError::Message(SttError::Malformed(e.to_string()))),
+                );
+            }
+        };
+        if let Err(e) = check(&r) {
+            return (machine, Err(e));
+        }
+        let finals = count_finals(&r);
+        if finals > 0 {
+            lock(meter).add(Count::Output(finals));
+        }
+        let told = *lock(t0);
+        if let (None, Some(t)) = (machine.t0(), told) {
+            machine.set_t0(t);
+        }
+        let (back, outputs, result) = in_pool(machine, move |m, out| m.message(&text, out)).await;
+        machine = back;
+        outputs.into_iter().for_each(&mut *emit);
+        match result {
+            Ok(true) => return (machine, Ok(())),
+            Ok(false) => {}
+            Err(e) => return (machine, Err(ClientError::Message(e))),
+        }
+    }
+}
+
+/// The connection ended without the server's close frame, in the words of Python's `websockets`.
+fn lost(client_closed: bool) -> ClientError {
+    ClientError::Closed(if client_closed {
+        format!("sent {CLIENT_CLOSE}; no close frame received")
+    } else {
+        LOST.into()
+    })
+}
+
+/// A close with a normal code (or none) ends the stream as `finished` does; another is an error, in the words of
+/// Python's `websockets` (which answers a server's close with the same frame).
+fn closed(frame: Option<CloseFrame>, client_closed: bool) -> Result<(), ClientError> {
+    let Some(f) = frame else { return Ok(()) };
+    let code = u16::from(f.code);
+    if matches!(code, 1000 | 1001 | 1005) {
+        return Ok(());
+    }
+    let explanation = match code {
+        1002 => "protocol error",
+        1003 => "unsupported data",
+        1006 => "abnormal closure [internal]",
+        1007 => "invalid frame payload data",
+        1008 => "policy violation",
+        1009 => "message too big",
+        1010 => "mandatory extension",
+        1011 => "internal error",
+        1012 => "service restart",
+        1013 => "try again later",
+        1014 => "bad gateway",
+        1015 => "TLS handshake failure [internal]",
+        3000..=3999 => "registered",
+        4000..=4999 => "private use",
+        _ => "unknown",
+    };
+    let mut close = format!("{code} ({explanation})");
+    if !f.reason.is_empty() {
+        close = format!("{close} {}", f.reason);
+    }
+    Err(ClientError::Closed(if client_closed {
+        format!("sent {CLIENT_CLOSE}; then received {close}")
+    } else {
+        format!("received {close}; then sent {close}")
+    }))
+}
+
+/// Python's `_check`: a message with an `error_code` fails the connection, before its tokens are looked at.
+fn check(r: &Value) -> Result<(), ClientError> {
+    match r.get("error_code") {
+        Some(code) if truthy(code) => Err(ClientError::Server(format!(
+            "Soniox STT {} {}: {}",
+            py_str(code),
+            r.get("error_type").map_or(String::new(), py_str),
+            r.get("error_message").map_or_else(|| "None".into(), py_str)
+        ))),
+        _ => Ok(()),
+    }
+}
+
+/// Python's `str()` of a JSON scalar (a list or object is written as JSON).
+fn py_str(v: &Value) -> String {
+    match v {
+        Value::Null => "None".into(),
+        Value::Bool(true) => "True".into(),
+        Value::Bool(false) => "False".into(),
+        Value::String(s) => s.clone(),
+        Value::Number(n) => match (n.as_i64(), n.as_u64(), n.as_f64()) {
+            (Some(i), _, _) => i.to_string(),
+            (_, Some(u), _) => u.to_string(),
+            (_, _, Some(f)) => py_float_repr(f),
+            _ => n.to_string(),
+        },
+        other => other.to_string(),
+    }
+}
+
+/// Final tokens other than `<end>` and `<fin>`: the text tokens billed. 0 when a token is not an object: Python's
+/// count fails there, before anything is added.
+fn count_finals(r: &Value) -> u64 {
+    r.get("tokens")
+        .and_then(Value::as_array)
+        .filter(|tokens| tokens.iter().all(Value::is_object))
+        .map_or(0, |tokens| {
+            tokens
+                .iter()
+                .filter(|t| {
+                    t.get("is_final").is_some_and(truthy)
+                        && !matches!(
+                            t.get("text").and_then(Value::as_str),
+                            Some("<end>" | "<fin>")
+                        )
+                })
+                .count() as u64
+        })
+}
+
+/// Runs `f` on the machine on tokio's blocking pool: a misheard sentence's repair may block up to its timeout.
+async fn in_pool<R: Send + 'static>(
+    mut machine: Transcriber,
+    f: impl FnOnce(&mut Transcriber, &mut dyn FnMut(Output)) -> R + Send + 'static,
+) -> (Transcriber, Vec<Output>, R) {
+    let job = tokio::task::spawn_blocking(move || {
+        let mut outputs = Vec::new();
+        let r = f(&mut machine, &mut |o| outputs.push(o));
+        (machine, outputs, r)
+    });
+    match job.await {
+        Ok(done) => done,
+        Err(e) => match e.try_into_panic() {
+            Ok(panic) => std::panic::resume_unwind(panic),
+            Err(e) => panic!("the Soniox message handler did not finish: {e}"),
+        },
+    }
+}
+
+fn close_frame() -> Message {
+    Message::Close(Some(CloseFrame {
+        code: CloseCode::Normal,
+        reason: "".into(),
+    }))
+}
+
+/// Python's `ws.close()`: a normal close, then the server's answer, waited for up to the close timeout.
+async fn close(sink: &mut Sink, source: &mut Source) {
+    let _ = sink.send(close_frame()).await;
+    let _ = tokio::time::timeout(CLOSE_TIMEOUT, async {
+        while source.next().await.is_some() {}
+    })
+    .await;
+}

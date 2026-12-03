@@ -3,6 +3,8 @@
 //! The caller owns the connection, hands each message to [`Transcriber::message`] and calls
 //! [`Transcriber::finish`] when the stream ends.
 
+pub mod client;
+
 use std::fmt;
 use std::sync::{Arc, mpsc};
 use std::thread;

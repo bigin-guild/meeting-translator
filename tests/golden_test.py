@@ -1025,7 +1025,95 @@ def test_soniox_corpus_covers_hard_cases_and_the_python_tests():
     assert prompts and prompts <= repaired, f"mishear prompts no stream asks for: {sorted(prompts - repaired)}"
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox")
+SONIOX_CLIENT_SCENARIOS = {"session", "from-mock-test", "terms", "translation-terms", "hints", "diarize", "vi-diacritics",
+                           "wrong-key", "server-closes", "clean-end", "finalize", "no-translation", "audio-fails",
+                           "server-error", "error-before-tokens", "server-closes-error", "connection-lost", "t0-known",
+                           "t0-asked", "t0-asked-zero", "t0-asked-null"}
+
+
+def test_soniox_client_golden_matches_python():
+    from golden.soniox_client_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def mock_stt_texts(source: str) -> set:
+    """The token texts the fake Soniox STT server of tests/mock_test.py sends, without the `<end>` marker."""
+    fn = next(n for n in ast.parse(source).body if isinstance(n, ast.AsyncFunctionDef) and n.name == "soniox_stt")
+    texts = set()
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tok" and isinstance(node.args[0], ast.Constant):
+            texts.add(node.args[0].value)
+        if isinstance(node, ast.Dict):
+            texts |= {v.value for k, v in zip(node.keys, node.values)
+                      if isinstance(k, ast.Constant) and k.value == "text" and isinstance(v, ast.Constant)}
+    return texts - {"<end>"}
+
+
+def test_soniox_client_corpus_covers_the_scenarios():
+    from golden.soniox_client_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert SONIOX_CLIENT_SCENARIOS <= tags, f"missing: {sorted(SONIOX_CLIENT_SCENARIOS - tags)}"
+    sent = mock_stt_texts((HERE / "mock_test.py").read_text(encoding="utf-8"))
+    assert sent, "read no token text from mock_test.py"
+    cased = {t["text"] for c in corpus["sessions"] if "from-mock-test" in c["tags"]
+             for s in c["server"] for m in s.get("send", []) for t in m.get("tokens", [])}
+    assert sent <= cased, f"mock_test token texts not in the session: {sorted(sent - cased)}"
+
+
+def test_soniox_client_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import soniox_client_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus["sessions"] = [c for c in corpus["sessions"] if c["id"] in ("mock-session", "wrong-key")]
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    drifted["sessions"][0]["ops"][2] = ["binary", "00"]
+    problems = g.diff(drifted, current)
+    assert problems and "mock-session" in problems[0] and "step 2" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded soniox_client output moved without a new baseline")
+    fewer = dict(corpus, sessions=corpus["sessions"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["sessions"]] == ["mock-session", "wrong-key"], grown["sessions"]
+
+
+def test_soniox_client_bad_corpus_is_refused():
+    from golden import soniox_client_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "wrong-key")
+    bad = {
+        "an unknown audio item": dict(base, id="bad", audio=["silence"]),
+        "audio after a hold": dict(base, id="bad", audio=["hold", {"pcm": 2, "seed": 0}]),
+        "a step that never runs": dict(base, id="bad", server=[{"after": 9, "close": 1000}]),
+        "an unknown step field": dict(base, id="bad", server=[{"after": 4, "close": 1000, "wait": 1}]),
+        "no end": dict(base, id="bad", server=[{"after": 2, "send": [{"tokens": []}]}]),
+        "an end before the audio is sent": dict(base, id="bad", server=[{"after": 1, "close": 1000}]),
+        "an int t0": dict(base, id="bad", t0=100),
+        "a step racing the close failing audio makes": dict(
+            base, id="bad", audio=[{"pcm": 2, "seed": 0}, {"fail": "x"}], server=[{"after": 2, "close": 1000}]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build(dict(corpus, sessions=[case]))
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a session with {what} was accepted")
+    try:
+        g.build(dict(corpus, sessions=[base, base]))
+    except ValueError as e:
+        assert "wrong-key" in str(e), e
+    else:
+        raise AssertionError("a repeated soniox_client case id was accepted")
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client")
 
 
 def write_golden(args: list[str]) -> Path:
