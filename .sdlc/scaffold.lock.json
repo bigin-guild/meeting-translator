@@ -155,7 +155,9 @@
       "lint",
       "allowlist",
       "enable-plugin",
-      "context-diet"
+      "context-diet",
+      "agents",
+      "gitignore"
     ],
     "complete": false
   },

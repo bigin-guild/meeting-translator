@@ -35,5 +35,6 @@
       "requirements*.txt",
       "tools/make_icon.py"
     ]
-  }
+  },
+  "prd": "docs/sdlc/prd.md"
 }
