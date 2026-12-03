@@ -10,7 +10,7 @@ fn golden() -> Value {
     serde_json::from_str(&raw).expect("tests/golden/text.json is not valid JSON")
 }
 
-fn cases<'a>(g: &'a Value, kind: &str) -> &'a Vec<Value> {
+fn cases<'a>(g: &'a Value, kind: &str) -> &'a [Value] {
     let list = g[kind]
         .as_array()
         .unwrap_or_else(|| panic!("no `{kind}` cases"));
@@ -36,11 +36,12 @@ fn text<'a>(v: &'a Value, key: &str) -> &'a str {
 fn words_match_python_golden() {
     let g = golden();
     for case in cases(&g, "words") {
-        let got: Vec<String> = words(text(case, "in"))
-            .into_iter()
-            .map(str::to_owned)
-            .collect();
-        assert_eq!(got, strings(&case["out"]), "case {}", case["id"]);
+        assert_eq!(
+            words(text(case, "in")),
+            strings(&case["out"]),
+            "case {}",
+            case["id"]
+        );
     }
 }
 
@@ -64,7 +65,9 @@ fn sentence_buffer_matches_python_golden() {
         let id = &case["id"];
         let max = case["max_chars"].as_u64().expect("max_chars") as usize;
         let mut buf = SentenceBuffer::new(max);
-        for (n, op) in case["ops"].as_array().expect("ops").iter().enumerate() {
+        let ops = case["ops"].as_array().expect("ops");
+        assert!(!ops.is_empty(), "case {id}: no ops");
+        for (n, op) in ops.iter().enumerate() {
             match text(op, "op") {
                 "push" => assert_eq!(
                     buf.push(text(op, "in")),
@@ -72,14 +75,11 @@ fn sentence_buffer_matches_python_golden() {
                     "case {id} step {n} push"
                 ),
                 "flush" => assert_eq!(buf.flush(), strings(&op["out"]), "case {id} step {n} flush"),
-                "at_sentence_end" => {
-                    let want = op["out"].as_bool().expect("a bool");
-                    assert_eq!(
-                        buf.at_sentence_end(),
-                        want,
-                        "case {id} step {n} at_sentence_end"
-                    );
-                }
+                "at_sentence_end" => assert_eq!(
+                    buf.at_sentence_end(),
+                    op["out"].as_bool().expect("a bool"),
+                    "case {id} step {n} at_sentence_end"
+                ),
                 other => panic!("case {id} step {n}: unknown op {other}"),
             }
             assert_eq!(

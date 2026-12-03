@@ -1,7 +1,8 @@
 //! Sentence segmentation for streamed text, ported from `mt/text.py`.
 //!
 //! Whitespace means Python's `str.isspace`: Unicode White_Space plus U+001C..U+001F, which Rust's `\s` and
-//! `trim()` leave out. Lengths and cut positions count code points, as Python does.
+//! `trim()` leave out. Lengths count code points, as Python does; cut indices are bytes, which equal Python's
+//! `cut + 1` only because the found character (',' or ' ') is one byte.
 
 use std::sync::LazyLock;
 
@@ -9,7 +10,7 @@ use regex::Regex;
 
 /// Python's `\s` inside a character class.
 const SPACE: &str = r"\s\x1C-\x1F";
-/// Scripts written without spaces between words: one character is one word.
+/// Kana, CJK ideographs and Hangul syllables: each character is one word.
 const CJK: &str = r"\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{AC00}-\x{D7AF}";
 
 static TOKEN: LazyLock<Regex> =
@@ -74,8 +75,7 @@ impl SentenceBuffer {
     }
 
     pub fn flush(&mut self) -> Vec<String> {
-        let s = strip(&self.pending).to_owned();
-        self.pending.clear();
+        let s = strip(&std::mem::take(&mut self.pending)).to_owned();
         if s.is_empty() { Vec::new() } else { vec![s] }
     }
 

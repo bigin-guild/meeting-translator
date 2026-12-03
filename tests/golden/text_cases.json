@@ -41,6 +41,10 @@
      "text": "... !!! ?? … ."},
     {"id": "spaces-only", "tags": ["unicode-whitespace"],
      "text": "   \u001c "},
+    {"id": "info-separators", "tags": ["unicode-whitespace"],
+     "text": "One.\u001eTwo.\u001c\u001d\u001fThree.\u000bFour.\u000cFive.\rSix. Seven. Eight. Nine. Ten."},
+    {"id": "cjk-range-edges", "tags": ["cjk"],
+     "text": "コーヒー、OK？「はい。」Yes. ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."},
     {"id": "empty", "tags": [],
      "text": ""}
   ],
@@ -55,6 +59,16 @@
     {"id": "closing-quote-wait", "max_chars": 220,
      "ops": [["push", "He said \"no."], ["at_sentence_end"], ["push", "\""], ["at_sentence_end"], ["push", " Then"], ["flush"]]},
     {"id": "cut-then-sentence", "max_chars": 30,
-     "ops": [["push", "one, two, three, four, five, six, seven, eight"], ["push", ". Nine"], ["push", " ten. "], ["flush"]]}
+     "ops": [["push", "one, two, three, four, five, six, seven, eight"], ["push", ". Nine"], ["push", " ten. "], ["flush"]]},
+    {"id": "one-cut-per-push", "max_chars": 10,
+     "ops": [["push", "a, bcd efg hij klm"], ["push", "n"], ["flush"]]},
+    {"id": "cut-at-ascii-space-only", "max_chars": 10,
+     "ops": [["push", "ab cd\tef gh　ijkl"], ["flush"]]},
+    {"id": "nfd-code-points-at-limit", "max_chars": 12,
+     "ops": [["push", "Người nghe"], ["push", " hiểu"], ["flush"]]},
+    {"id": "exact-limit-multibyte", "max_chars": 10,
+     "ops": [["push", "ăbc dêfghi"], ["push", "j"], ["flush"]]},
+    {"id": "cut-leaves-blank", "max_chars": 10,
+     "ops": [["push", "  abcdefghijkl"], ["flush"]]}
   ]
 }

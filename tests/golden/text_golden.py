@@ -40,7 +40,7 @@ def _feed(chunks: list[str], check_end: bool) -> list:
 def build(corpus: dict | None = None) -> dict:
     if corpus is None:
         corpus = json.loads(CASES.read_text(encoding="utf-8"))
-    out = {"source": "mt/text.py", "baseline": "python-baseline-2026-12-03"} | {k: [] for k in KINDS}
+    out = {"source": "mt/text.py"} | {k: [] for k in KINDS}
     for item in corpus["texts"]:
         cid, text = item["id"], item["text"]
         out["words"].append({"id": cid, "in": text, "out": words(text)})
@@ -51,9 +51,11 @@ def build(corpus: dict | None = None) -> dict:
         if len(text) <= SHORT:
             out["sentence_buffer"].append(_run(f"{cid}/chars", 220, _feed(list(text), True)))
     for script in corpus["buffer_scripts"]:
+        if not script["ops"]:
+            raise ValueError(f"{script['id']}: a buffer script with no ops checks nothing")
         out["sentence_buffer"].append(_run(script["id"], script["max_chars"], script["ops"]))
     for kind in KINDS:
-        _by_id(out[kind], kind)
+        _by_id(out[kind], kind)  # raises on a repeated id, which diff's id map would otherwise collapse
     return out
 
 
@@ -78,7 +80,7 @@ def _first_difference(want: dict, have: dict) -> str:
 
 
 def diff(expected: dict, got: dict) -> list[str]:
-    """One line per case whose recorded output differs from what mt/text.py produces now."""
+    """One line per case missing on either side or whose recorded output differs from what mt/text.py produces now."""
     problems = []
     for kind in KINDS:
         want = _by_id(expected.get(kind, []), kind)
@@ -93,7 +95,19 @@ def diff(expected: dict, got: dict) -> list[str]:
     return sorted(problems)
 
 
-def write() -> Path:
-    data = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
+def regenerate(existing: dict | None, baseline: str, corpus: dict | None = None) -> dict:
+    """The golden data under `baseline`; under the recorded label it may only add cases."""
+    got = build(corpus)
+    if existing is not None and existing.get("baseline") == baseline:
+        moved = [p for p in diff(existing, got) if not p.endswith(": not in the golden file")]
+        if moved:
+            raise ValueError(f"recorded outputs move under baseline {baseline!r}; give a new label:\n"
+                             + "\n".join(moved[:20]))
+    return {"source": got["source"], "baseline": baseline} | {k: got[k] for k in KINDS}
+
+
+def write(baseline: str) -> Path:
+    existing = json.loads(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else None
+    data = json.dumps(regenerate(existing, baseline), ensure_ascii=False, indent=1) + "\n"
     EXPECTED.write_text(data, encoding="utf-8", newline="\n")
     return EXPECTED

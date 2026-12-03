@@ -512,6 +512,56 @@
    "out": []
   },
   {
+   "id": "info-separators",
+   "in": "One.\u001eTwo.\u001c\u001d\u001fThree.\u000bFour.\fFive.\rSix. Seven. Eight. Nine. Ten.",
+   "out": [
+    "One.",
+    "\u001eTwo.",
+    "\u001c\u001d\u001fThree.",
+    "\u000bFour.",
+    "\fFive.",
+    "\rSix.",
+    " Seven.",
+    " Eight.",
+    " Nine.",
+    " Ten."
+   ]
+  },
+  {
+   "id": "cjk-range-edges",
+   "in": "コーヒー、OK？「はい。」Yes. ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m.",
+   "out": [
+    "コ",
+    "ー",
+    "ヒ",
+    "ー",
+    "、OK？「",
+    "は",
+    "い",
+    "。」Yes.",
+    " ぁ",
+    "a",
+    " ヽ",
+    "b",
+    " ヿ",
+    "c",
+    " 㐀",
+    "d",
+    " 鿿",
+    "e",
+    " 가",
+    "f",
+    " 힣",
+    "g",
+    " ힰh",
+    " ㄱi",
+    " ꀀj",
+    " 〿k",
+    " ㄅl",
+    " 　m."
+   ]
+  },
+  {
    "id": "empty",
    "in": "",
    "out": []
@@ -696,6 +746,30 @@
    "id": "spaces-only",
    "in": "   \u001c ",
    "out": []
+  },
+  {
+   "id": "info-separators",
+   "in": "One.\u001eTwo.\u001c\u001d\u001fThree.\u000bFour.\fFive.\rSix. Seven. Eight. Nine. Ten.",
+   "out": [
+    "One.",
+    "Two.",
+    "Three.",
+    "Four.",
+    "Five.",
+    "Six.",
+    "Seven.",
+    "Eight.",
+    "Nine.",
+    "Ten."
+   ]
+  },
+  {
+   "id": "cjk-range-edges",
+   "in": "コーヒー、OK？「はい。」Yes. ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m.",
+   "out": [
+    "コーヒー、OK？「はい。」Yes.",
+    "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+   ]
   },
   {
    "id": "empty",
@@ -13816,6 +13890,2137 @@
    ]
   },
   {
+   "id": "info-separators/whole",
+   "max_chars": 220,
+   "ops": [
+    {
+     "op": "push",
+     "in": "One.\u001eTwo.\u001c\u001d\u001fThree.\u000bFour.\fFive.\rSix. Seven. Eight. Nine. Ten.",
+     "out": [
+      "One.",
+      "Two.",
+      "Three.",
+      "Four.",
+      "Five.",
+      "Six.",
+      "Seven.",
+      "Eight.",
+      "Nine."
+     ],
+     "pending": "Ten."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Ten."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "Ten."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "info-separators/words",
+   "max_chars": 220,
+   "ops": [
+    {
+     "op": "push",
+     "in": "One.",
+     "out": [],
+     "pending": "One."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "One."
+    },
+    {
+     "op": "push",
+     "in": "\u001eTwo.",
+     "out": [
+      "One."
+     ],
+     "pending": "Two."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Two."
+    },
+    {
+     "op": "push",
+     "in": "\u001c\u001d\u001fThree.",
+     "out": [
+      "Two."
+     ],
+     "pending": "Three."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Three."
+    },
+    {
+     "op": "push",
+     "in": "\u000bFour.",
+     "out": [
+      "Three."
+     ],
+     "pending": "Four."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Four."
+    },
+    {
+     "op": "push",
+     "in": "\fFive.",
+     "out": [
+      "Four."
+     ],
+     "pending": "Five."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Five."
+    },
+    {
+     "op": "push",
+     "in": "\rSix.",
+     "out": [
+      "Five."
+     ],
+     "pending": "Six."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Six."
+    },
+    {
+     "op": "push",
+     "in": " Seven.",
+     "out": [
+      "Six."
+     ],
+     "pending": "Seven."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Seven."
+    },
+    {
+     "op": "push",
+     "in": " Eight.",
+     "out": [
+      "Seven."
+     ],
+     "pending": "Eight."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Eight."
+    },
+    {
+     "op": "push",
+     "in": " Nine.",
+     "out": [
+      "Eight."
+     ],
+     "pending": "Nine."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Nine."
+    },
+    {
+     "op": "push",
+     "in": " Ten.",
+     "out": [
+      "Nine."
+     ],
+     "pending": "Ten."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Ten."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "Ten."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "info-separators/words-max40",
+   "max_chars": 40,
+   "ops": [
+    {
+     "op": "push",
+     "in": "One.",
+     "out": [],
+     "pending": "One."
+    },
+    {
+     "op": "push",
+     "in": "\u001eTwo.",
+     "out": [
+      "One."
+     ],
+     "pending": "Two."
+    },
+    {
+     "op": "push",
+     "in": "\u001c\u001d\u001fThree.",
+     "out": [
+      "Two."
+     ],
+     "pending": "Three."
+    },
+    {
+     "op": "push",
+     "in": "\u000bFour.",
+     "out": [
+      "Three."
+     ],
+     "pending": "Four."
+    },
+    {
+     "op": "push",
+     "in": "\fFive.",
+     "out": [
+      "Four."
+     ],
+     "pending": "Five."
+    },
+    {
+     "op": "push",
+     "in": "\rSix.",
+     "out": [
+      "Five."
+     ],
+     "pending": "Six."
+    },
+    {
+     "op": "push",
+     "in": " Seven.",
+     "out": [
+      "Six."
+     ],
+     "pending": "Seven."
+    },
+    {
+     "op": "push",
+     "in": " Eight.",
+     "out": [
+      "Seven."
+     ],
+     "pending": "Eight."
+    },
+    {
+     "op": "push",
+     "in": " Nine.",
+     "out": [
+      "Eight."
+     ],
+     "pending": "Nine."
+    },
+    {
+     "op": "push",
+     "in": " Ten.",
+     "out": [
+      "Nine."
+     ],
+     "pending": "Ten."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "Ten."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "info-separators/chars",
+   "max_chars": 220,
+   "ops": [
+    {
+     "op": "push",
+     "in": "O",
+     "out": [],
+     "pending": "O"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "O"
+    },
+    {
+     "op": "push",
+     "in": "n",
+     "out": [],
+     "pending": "On"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "On"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "One"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "One"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "One."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "One."
+    },
+    {
+     "op": "push",
+     "in": "\u001e",
+     "out": [
+      "One."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "T",
+     "out": [],
+     "pending": "T"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "T"
+    },
+    {
+     "op": "push",
+     "in": "w",
+     "out": [],
+     "pending": "Tw"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Tw"
+    },
+    {
+     "op": "push",
+     "in": "o",
+     "out": [],
+     "pending": "Two"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Two"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Two."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Two."
+    },
+    {
+     "op": "push",
+     "in": "\u001c",
+     "out": [
+      "Two."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "\u001d",
+     "out": [],
+     "pending": "\u001d"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d"
+    },
+    {
+     "op": "push",
+     "in": "\u001f",
+     "out": [],
+     "pending": "\u001d\u001f"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d\u001f"
+    },
+    {
+     "op": "push",
+     "in": "T",
+     "out": [],
+     "pending": "\u001d\u001fT"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d\u001fT"
+    },
+    {
+     "op": "push",
+     "in": "h",
+     "out": [],
+     "pending": "\u001d\u001fTh"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d\u001fTh"
+    },
+    {
+     "op": "push",
+     "in": "r",
+     "out": [],
+     "pending": "\u001d\u001fThr"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d\u001fThr"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "\u001d\u001fThre"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d\u001fThre"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "\u001d\u001fThree"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "\u001d\u001fThree"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "\u001d\u001fThree."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "\u001d\u001fThree."
+    },
+    {
+     "op": "push",
+     "in": "\u000b",
+     "out": [
+      "Three."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "F",
+     "out": [],
+     "pending": "F"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "F"
+    },
+    {
+     "op": "push",
+     "in": "o",
+     "out": [],
+     "pending": "Fo"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Fo"
+    },
+    {
+     "op": "push",
+     "in": "u",
+     "out": [],
+     "pending": "Fou"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Fou"
+    },
+    {
+     "op": "push",
+     "in": "r",
+     "out": [],
+     "pending": "Four"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Four"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Four."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Four."
+    },
+    {
+     "op": "push",
+     "in": "\f",
+     "out": [
+      "Four."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "F",
+     "out": [],
+     "pending": "F"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "F"
+    },
+    {
+     "op": "push",
+     "in": "i",
+     "out": [],
+     "pending": "Fi"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Fi"
+    },
+    {
+     "op": "push",
+     "in": "v",
+     "out": [],
+     "pending": "Fiv"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Fiv"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "Five"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Five"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Five."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Five."
+    },
+    {
+     "op": "push",
+     "in": "\r",
+     "out": [
+      "Five."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "S",
+     "out": [],
+     "pending": "S"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "S"
+    },
+    {
+     "op": "push",
+     "in": "i",
+     "out": [],
+     "pending": "Si"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Si"
+    },
+    {
+     "op": "push",
+     "in": "x",
+     "out": [],
+     "pending": "Six"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Six"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Six."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Six."
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [
+      "Six."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "S",
+     "out": [],
+     "pending": "S"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "S"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "Se"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Se"
+    },
+    {
+     "op": "push",
+     "in": "v",
+     "out": [],
+     "pending": "Sev"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Sev"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "Seve"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Seve"
+    },
+    {
+     "op": "push",
+     "in": "n",
+     "out": [],
+     "pending": "Seven"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Seven"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Seven."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Seven."
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [
+      "Seven."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "E",
+     "out": [],
+     "pending": "E"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "E"
+    },
+    {
+     "op": "push",
+     "in": "i",
+     "out": [],
+     "pending": "Ei"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Ei"
+    },
+    {
+     "op": "push",
+     "in": "g",
+     "out": [],
+     "pending": "Eig"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Eig"
+    },
+    {
+     "op": "push",
+     "in": "h",
+     "out": [],
+     "pending": "Eigh"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Eigh"
+    },
+    {
+     "op": "push",
+     "in": "t",
+     "out": [],
+     "pending": "Eight"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Eight"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Eight."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Eight."
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [
+      "Eight."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "N",
+     "out": [],
+     "pending": "N"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "N"
+    },
+    {
+     "op": "push",
+     "in": "i",
+     "out": [],
+     "pending": "Ni"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Ni"
+    },
+    {
+     "op": "push",
+     "in": "n",
+     "out": [],
+     "pending": "Nin"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Nin"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "Nine"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Nine"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Nine."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Nine."
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [
+      "Nine."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "T",
+     "out": [],
+     "pending": "T"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "T"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "Te"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Te"
+    },
+    {
+     "op": "push",
+     "in": "n",
+     "out": [],
+     "pending": "Ten"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "Ten"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "Ten."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "Ten."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "Ten."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "cjk-range-edges/whole",
+   "max_chars": 220,
+   "ops": [
+    {
+     "op": "push",
+     "in": "コーヒー、OK？「はい。」Yes. ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m.",
+     "out": [
+      "コーヒー、OK？「はい。」Yes."
+     ],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "cjk-range-edges/words",
+   "max_chars": 220,
+   "ops": [
+    {
+     "op": "push",
+     "in": "コ",
+     "out": [],
+     "pending": "コ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コ"
+    },
+    {
+     "op": "push",
+     "in": "ー",
+     "out": [],
+     "pending": "コー"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コー"
+    },
+    {
+     "op": "push",
+     "in": "ヒ",
+     "out": [],
+     "pending": "コーヒ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒ"
+    },
+    {
+     "op": "push",
+     "in": "ー",
+     "out": [],
+     "pending": "コーヒー"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー"
+    },
+    {
+     "op": "push",
+     "in": "、OK？「",
+     "out": [],
+     "pending": "コーヒー、OK？「"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「"
+    },
+    {
+     "op": "push",
+     "in": "は",
+     "out": [],
+     "pending": "コーヒー、OK？「は"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「は"
+    },
+    {
+     "op": "push",
+     "in": "い",
+     "out": [],
+     "pending": "コーヒー、OK？「はい"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい"
+    },
+    {
+     "op": "push",
+     "in": "。」Yes.",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」Yes."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "コーヒー、OK？「はい。」Yes."
+    },
+    {
+     "op": "push",
+     "in": " ぁ",
+     "out": [
+      "コーヒー、OK？「はい。」Yes."
+     ],
+     "pending": "ぁ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁ"
+    },
+    {
+     "op": "push",
+     "in": "a",
+     "out": [],
+     "pending": "ぁa"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa"
+    },
+    {
+     "op": "push",
+     "in": " ヽ",
+     "out": [],
+     "pending": "ぁa ヽ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽ"
+    },
+    {
+     "op": "push",
+     "in": "b",
+     "out": [],
+     "pending": "ぁa ヽb"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb"
+    },
+    {
+     "op": "push",
+     "in": " ヿ",
+     "out": [],
+     "pending": "ぁa ヽb ヿ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿ"
+    },
+    {
+     "op": "push",
+     "in": "c",
+     "out": [],
+     "pending": "ぁa ヽb ヿc"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc"
+    },
+    {
+     "op": "push",
+     "in": " 㐀",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀"
+    },
+    {
+     "op": "push",
+     "in": "d",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d"
+    },
+    {
+     "op": "push",
+     "in": " 鿿",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e"
+    },
+    {
+     "op": "push",
+     "in": " 가",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가"
+    },
+    {
+     "op": "push",
+     "in": "f",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f"
+    },
+    {
+     "op": "push",
+     "in": " 힣",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣"
+    },
+    {
+     "op": "push",
+     "in": "g",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g"
+    },
+    {
+     "op": "push",
+     "in": " ힰh",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh"
+    },
+    {
+     "op": "push",
+     "in": " ㄱi",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi"
+    },
+    {
+     "op": "push",
+     "in": " ꀀj",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj"
+    },
+    {
+     "op": "push",
+     "in": " 〿k",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k"
+    },
+    {
+     "op": "push",
+     "in": " ㄅl",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl"
+    },
+    {
+     "op": "push",
+     "in": " 　m.",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "cjk-range-edges/words-max40",
+   "max_chars": 40,
+   "ops": [
+    {
+     "op": "push",
+     "in": "コ",
+     "out": [],
+     "pending": "コ"
+    },
+    {
+     "op": "push",
+     "in": "ー",
+     "out": [],
+     "pending": "コー"
+    },
+    {
+     "op": "push",
+     "in": "ヒ",
+     "out": [],
+     "pending": "コーヒ"
+    },
+    {
+     "op": "push",
+     "in": "ー",
+     "out": [],
+     "pending": "コーヒー"
+    },
+    {
+     "op": "push",
+     "in": "、OK？「",
+     "out": [],
+     "pending": "コーヒー、OK？「"
+    },
+    {
+     "op": "push",
+     "in": "は",
+     "out": [],
+     "pending": "コーヒー、OK？「は"
+    },
+    {
+     "op": "push",
+     "in": "い",
+     "out": [],
+     "pending": "コーヒー、OK？「はい"
+    },
+    {
+     "op": "push",
+     "in": "。」Yes.",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」Yes."
+    },
+    {
+     "op": "push",
+     "in": " ぁ",
+     "out": [
+      "コーヒー、OK？「はい。」Yes."
+     ],
+     "pending": "ぁ"
+    },
+    {
+     "op": "push",
+     "in": "a",
+     "out": [],
+     "pending": "ぁa"
+    },
+    {
+     "op": "push",
+     "in": " ヽ",
+     "out": [],
+     "pending": "ぁa ヽ"
+    },
+    {
+     "op": "push",
+     "in": "b",
+     "out": [],
+     "pending": "ぁa ヽb"
+    },
+    {
+     "op": "push",
+     "in": " ヿ",
+     "out": [],
+     "pending": "ぁa ヽb ヿ"
+    },
+    {
+     "op": "push",
+     "in": "c",
+     "out": [],
+     "pending": "ぁa ヽb ヿc"
+    },
+    {
+     "op": "push",
+     "in": " 㐀",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀"
+    },
+    {
+     "op": "push",
+     "in": "d",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d"
+    },
+    {
+     "op": "push",
+     "in": " 鿿",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e"
+    },
+    {
+     "op": "push",
+     "in": " 가",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가"
+    },
+    {
+     "op": "push",
+     "in": "f",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f"
+    },
+    {
+     "op": "push",
+     "in": " 힣",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣"
+    },
+    {
+     "op": "push",
+     "in": "g",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g"
+    },
+    {
+     "op": "push",
+     "in": " ힰh",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh"
+    },
+    {
+     "op": "push",
+     "in": " ㄱi",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi"
+    },
+    {
+     "op": "push",
+     "in": " ꀀj",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj"
+    },
+    {
+     "op": "push",
+     "in": " 〿k",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k"
+    },
+    {
+     "op": "push",
+     "in": " ㄅl",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl"
+    },
+    {
+     "op": "push",
+     "in": " 　m.",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "cjk-range-edges/chars",
+   "max_chars": 220,
+   "ops": [
+    {
+     "op": "push",
+     "in": "コ",
+     "out": [],
+     "pending": "コ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コ"
+    },
+    {
+     "op": "push",
+     "in": "ー",
+     "out": [],
+     "pending": "コー"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コー"
+    },
+    {
+     "op": "push",
+     "in": "ヒ",
+     "out": [],
+     "pending": "コーヒ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒ"
+    },
+    {
+     "op": "push",
+     "in": "ー",
+     "out": [],
+     "pending": "コーヒー"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー"
+    },
+    {
+     "op": "push",
+     "in": "、",
+     "out": [],
+     "pending": "コーヒー、"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、"
+    },
+    {
+     "op": "push",
+     "in": "O",
+     "out": [],
+     "pending": "コーヒー、O"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、O"
+    },
+    {
+     "op": "push",
+     "in": "K",
+     "out": [],
+     "pending": "コーヒー、OK"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK"
+    },
+    {
+     "op": "push",
+     "in": "？",
+     "out": [],
+     "pending": "コーヒー、OK？"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？"
+    },
+    {
+     "op": "push",
+     "in": "「",
+     "out": [],
+     "pending": "コーヒー、OK？「"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「"
+    },
+    {
+     "op": "push",
+     "in": "は",
+     "out": [],
+     "pending": "コーヒー、OK？「は"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「は"
+    },
+    {
+     "op": "push",
+     "in": "い",
+     "out": [],
+     "pending": "コーヒー、OK？「はい"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい"
+    },
+    {
+     "op": "push",
+     "in": "。",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい。"
+    },
+    {
+     "op": "push",
+     "in": "」",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい。」"
+    },
+    {
+     "op": "push",
+     "in": "Y",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」Y"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい。」Y"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」Ye"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい。」Ye"
+    },
+    {
+     "op": "push",
+     "in": "s",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」Yes"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "コーヒー、OK？「はい。」Yes"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "コーヒー、OK？「はい。」Yes."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "コーヒー、OK？「はい。」Yes."
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [
+      "コーヒー、OK？「はい。」Yes."
+     ],
+     "pending": ""
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": ""
+    },
+    {
+     "op": "push",
+     "in": "ぁ",
+     "out": [],
+     "pending": "ぁ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁ"
+    },
+    {
+     "op": "push",
+     "in": "a",
+     "out": [],
+     "pending": "ぁa"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa "
+    },
+    {
+     "op": "push",
+     "in": "ヽ",
+     "out": [],
+     "pending": "ぁa ヽ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽ"
+    },
+    {
+     "op": "push",
+     "in": "b",
+     "out": [],
+     "pending": "ぁa ヽb"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb "
+    },
+    {
+     "op": "push",
+     "in": "ヿ",
+     "out": [],
+     "pending": "ぁa ヽb ヿ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿ"
+    },
+    {
+     "op": "push",
+     "in": "c",
+     "out": [],
+     "pending": "ぁa ヽb ヿc"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc "
+    },
+    {
+     "op": "push",
+     "in": "㐀",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀"
+    },
+    {
+     "op": "push",
+     "in": "d",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d "
+    },
+    {
+     "op": "push",
+     "in": "鿿",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿"
+    },
+    {
+     "op": "push",
+     "in": "e",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e "
+    },
+    {
+     "op": "push",
+     "in": "가",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가"
+    },
+    {
+     "op": "push",
+     "in": "f",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f "
+    },
+    {
+     "op": "push",
+     "in": "힣",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣"
+    },
+    {
+     "op": "push",
+     "in": "g",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g "
+    },
+    {
+     "op": "push",
+     "in": "ힰ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰ"
+    },
+    {
+     "op": "push",
+     "in": "h",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh "
+    },
+    {
+     "op": "push",
+     "in": "ㄱ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱ"
+    },
+    {
+     "op": "push",
+     "in": "i",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi "
+    },
+    {
+     "op": "push",
+     "in": "ꀀ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀ"
+    },
+    {
+     "op": "push",
+     "in": "j",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj "
+    },
+    {
+     "op": "push",
+     "in": "〿",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿"
+    },
+    {
+     "op": "push",
+     "in": "k",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k "
+    },
+    {
+     "op": "push",
+     "in": "ㄅ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅ"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅ"
+    },
+    {
+     "op": "push",
+     "in": "l",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl"
+    },
+    {
+     "op": "push",
+     "in": " ",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl "
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl "
+    },
+    {
+     "op": "push",
+     "in": "　",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　"
+    },
+    {
+     "op": "push",
+     "in": "m",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m"
+    },
+    {
+     "op": "at_sentence_end",
+     "out": false,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m"
+    },
+    {
+     "op": "push",
+     "in": ".",
+     "out": [],
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "at_sentence_end",
+     "out": true,
+     "pending": "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+    },
+    {
+     "op": "flush",
+     "out": [
+      "ぁa ヽb ヿc 㐀d 鿿e 가f 힣g ힰh ㄱi ꀀj 〿k ㄅl 　m."
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
    "id": "empty/whole",
    "max_chars": 220,
    "ops": [
@@ -14052,6 +16257,129 @@
     {
      "op": "flush",
      "out": [],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "one-cut-per-push",
+   "max_chars": 10,
+   "ops": [
+    {
+     "op": "push",
+     "in": "a, bcd efg hij klm",
+     "out": [
+      "a,"
+     ],
+     "pending": " bcd efg hij klm"
+    },
+    {
+     "op": "push",
+     "in": "n",
+     "out": [
+      "bcd efg hij"
+     ],
+     "pending": "klmn"
+    },
+    {
+     "op": "flush",
+     "out": [
+      "klmn"
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "cut-at-ascii-space-only",
+   "max_chars": 10,
+   "ops": [
+    {
+     "op": "push",
+     "in": "ab cd\tef gh　ijkl",
+     "out": [
+      "ab"
+     ],
+     "pending": "cd\tef gh　ijkl"
+    },
+    {
+     "op": "flush",
+     "out": [
+      "cd\tef gh　ijkl"
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "nfd-code-points-at-limit",
+   "max_chars": 12,
+   "ops": [
+    {
+     "op": "push",
+     "in": "Người nghe",
+     "out": [
+      "Người"
+     ],
+     "pending": "nghe"
+    },
+    {
+     "op": "push",
+     "in": " hiểu",
+     "out": [],
+     "pending": "nghe hiểu"
+    },
+    {
+     "op": "flush",
+     "out": [
+      "nghe hiểu"
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "exact-limit-multibyte",
+   "max_chars": 10,
+   "ops": [
+    {
+     "op": "push",
+     "in": "ăbc dêfghi",
+     "out": [],
+     "pending": "ăbc dêfghi"
+    },
+    {
+     "op": "push",
+     "in": "j",
+     "out": [
+      "ăbc"
+     ],
+     "pending": "dêfghij"
+    },
+    {
+     "op": "flush",
+     "out": [
+      "dêfghij"
+     ],
+     "pending": ""
+    }
+   ]
+  },
+  {
+   "id": "cut-leaves-blank",
+   "max_chars": 10,
+   "ops": [
+    {
+     "op": "push",
+     "in": "  abcdefghijkl",
+     "out": [],
+     "pending": "abcdefghijkl"
+    },
+    {
+     "op": "flush",
+     "out": [
+      "abcdefghijkl"
+     ],
      "pending": ""
     }
    ]
