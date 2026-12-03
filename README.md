@@ -92,3 +92,7 @@ tests/              mock, pace, app and smoke tests
 tools/              icon, audio probes, overlap and usage reports
 build.bat, installer.iss, MeetingTranslator.spec   packaging
 ```
+
+## License
+
+[MIT](LICENSE)
