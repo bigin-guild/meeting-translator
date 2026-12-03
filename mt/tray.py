@@ -8,8 +8,8 @@ COLORS = {"off": (140, 146, 156), "on": (46, 157, 74), "starting": (214, 160, 20
 
 
 def icon_image(state: str, size: int = 64):
-    """Speech bubble with two caption lines, status-coloured. Drawn on a 64-unit grid scaled to
-    `size` and supersampled, so every size (tray 64 px, .ico 16..256 px) gets clean, centred shapes."""
+    """Meeting group (three people) on a status-coloured rounded tile. Drawn on a 64-unit grid scaled
+    to `size` and supersampled, so every size (tray 64 px, .ico 16..256 px) gets clean, centred shapes."""
     from PIL import Image, ImageDraw
     ss = 4 if size < 128 else 2  # supersample factor
     big = size * ss
@@ -22,14 +22,26 @@ def icon_image(state: str, size: int = 64):
     d = ImageDraw.Draw(img)
     c = (*COLORS.get(state, COLORS["off"]), 255)
     w = (255, 255, 255, 255)
-    d.rounded_rectangle(box(2, 5, 62, 47), radius=round(11 * k), fill=c)
-    d.polygon([(round(x * k), round(y * k)) for x, y in ((13, 44), (31, 44), (10, 61))], fill=c)
-    # tiny icons get fatter lines, or they blur into the bubble when shrunk
-    t = 9 if size <= 24 else 7
-    y1 = 26 - t - 2
-    y2 = 26 + 2
-    d.rounded_rectangle(box(12, y1, 52, y1 + t), radius=round(t / 2 * k), fill=w)
-    d.rounded_rectangle(box(12, y2, 40, y2 + t), radius=round(t / 2 * k), fill=w)
+    side = (255, 255, 255, 190)  # people at the sides sit behind, slightly faded
+    d.rounded_rectangle(box(2, 2, 62, 62), radius=round(13 * k), fill=c)
+
+    def person(cx, head_y, r, body_w, body_top, fill, gap=0):
+        # head circle + shoulders (top half of an ellipse, flat at the bottom); `gap` draws a
+        # tile-coloured halo first so the front person stands out from the ones behind
+        bw = body_w / 2
+        if gap:
+            d.ellipse(box(cx - r - gap, head_y - r - gap, cx + r + gap, head_y + r + gap), fill=c)
+            d.pieslice(box(cx - bw - gap, body_top - gap, cx + bw + gap, body_top + 2 * (52 - body_top) + gap),
+                       180, 360, fill=c)
+        d.ellipse(box(cx - r, head_y - r, cx + r, head_y + r), fill=fill)
+        d.pieslice(box(cx - bw, body_top, cx + bw, body_top + 2 * (52 - body_top)), 180, 360, fill=fill)
+
+    small = size <= 20  # tiny icons: fewer, bolder shapes or they blur
+    if not small:
+        person(16, 25, 6, 22, 37, side)
+        person(48, 25, 6, 22, 37, side)
+    person(32, 22 if not small else 20, 8 if not small else 10, 28 if not small else 36,
+           35 if not small else 34, w, gap=3 if not small else 0)
     return img.resize((size, size), Image.LANCZOS)
 
 
