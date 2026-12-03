@@ -5,11 +5,11 @@
 
 ## Direction (decided 2026-12-03)
 
-The product lead judged the current Tkinter UI not good enough. The UI moves to **Tauri + React + shadcn/ui**, with the Python engine (Soniox, audio, session, AI helpers) kept and run as a sidecar process behind IPC.
+The product lead judged the current Tkinter UI not good enough. The app moves to **Tauri + React + shadcn/ui over a Rust core**. Rust replaces the whole Python engine (Soniox streaming, audio capture and routing, session, AI helpers, tray); there is no Python sidecar. The Python app stays the shipping app and the parity reference until the Rust build matches its behaviour ([decision](../../knowledge/decisions/2026-12-rust-core-rewrite.md)).
 
 The order of work:
 1. **Design change** (`/sdlc:start`, a design change): research reference screens on Mobbin (live translation and caption apps, meeting overlays, settings) and blocks, themes and components in Shadcn Studio Pro. Pick the token set and approve it on a Token Playground built from real shadcn components in light and dark (skill `design-tokens`), then approve screenshots of the key screens. The change is accepted when those screenshots are approved.
-2. **Build changes**: the Tauri shell and Python sidecar, then the screens, one change per surface. Each one cites the approved screenshots.
+2. **Build changes**: the Rust workspace and parity suite first; then the Tauri shell, running against a fake engine that replays a JSONL event log; then the screens, one change per surface, each citing the approved screenshots. The core is ported module by module alongside, and each screen moves from the fake engine to the Rust core as its part passes parity.
 
 Until the Tauri UI replaces a window, the Tkinter window stays as it is (see "Current UI" below). Don't put new design effort into Tkinter beyond fixes.
 

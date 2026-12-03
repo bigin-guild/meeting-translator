@@ -49,6 +49,7 @@ People in online meetings (Teams, Zoom, browser meetings) often don't share a la
 - Per-user installer, no admin rights, not code-signed.
 - Latency: captions about 2 s, translated voice about 4–5 s behind the speaker.
 - No automatic reconnect; a Soniox stream lasts at most 300 minutes.
+- The core is being rewritten in Rust under a Tauri UI; until a part passes parity against tag `python-baseline-2026-12-03`, the Python app is the one that ships and its behaviour must not change for the rewrite.
 
 ## Success measures
 
