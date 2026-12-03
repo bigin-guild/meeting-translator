@@ -241,7 +241,103 @@ def test_fillers_corpus_covers_hard_cases():
     assert answers == {True, False}, answers
 
 
-GOLDEN_MODULES = ("text", "fillers")
+EVENT_HARD_CASES = {"vi-diacritics", "vi-decomposed", "escapes", "control-chars", "int", "float", "list", "object",
+                    "null", "bool", "replayed-read", "replayed-failed", "mishear-audio", "mishear-no-audio",
+                    "pause-int", "pause-float", "round-up", "round-down", "round-tie"}
+
+
+def test_event_table_matches_the_code():
+    from golden.events_golden import TABLE, code_kinds, table_problems
+    problems = table_problems(TABLE.read_text(encoding="utf-8"), code_kinds())
+    assert not problems, "\n".join(problems)
+
+
+def test_event_table_names_missing_and_stale_rows():
+    from golden.events_golden import table_problems
+    table = "\n".join([
+        "## Events", "",
+        "| Event | Direction | Payload | Emitted by | Read by | Logged |",
+        "|---|---|---|---|---|---|",
+        "| `src` | engine → session | str | soniox | app | app, cli |",
+        "| `src` | engine → session | str | soniox | app | app, cli |",
+        "| `gone` | engine → session | str | soniox | app | app |",
+        "| `half` | engine → session | str | | app | app |",
+        "| `odd` | engine → session | str | soniox | app | sometimes |",
+        "", "## Commands", "",
+        "| `start` | x |",
+    ])
+    problems = table_problems(table, {"src", "half", "odd", "dst"})
+    assert problems == [
+        "`dst`: emitted or read by the code, not in the table",
+        "`gone`: in the table, not in the code",
+        "`half`: a row needs every column",
+        "`odd`: Logged is 'sometimes', not app, cli, 'app, cli' or no",
+        "repeated row: `src`",
+    ], problems
+
+
+def test_events_golden_matches_python():
+    from golden.events_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_events_drifted_golden_names_the_case():
+    from golden.events_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    case = drifted["lines"][3]
+    case["app"] = case["app"].replace('"text": ', '"text":')
+    problems = diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["floats"].pop()
+    assert f"floats {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_events_regenerating_only_adds_cases():
+    from golden import events_golden
+    corpus = json.loads(events_golden.CASES.read_text(encoding="utf-8"))
+    current = events_golden.regenerate(None, "b1", corpus)
+    corpus["events"].append({"id": "added-later", "tags": [], "elapsed": 1.5, "kind": "src", "payload": "New."})
+    grown = events_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["lines"])
+    changed = json.loads(json.dumps(current))
+    changed["lines"][0]["cli"] = "stale"
+    try:
+        events_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded log line moved without a new baseline")
+    assert events_golden.regenerate(changed, "b2", corpus)["lines"][0]["cli"] != "stale"
+
+
+def test_events_corpus_covers_hard_cases():
+    import unicodedata
+    from fractions import Fraction
+    from golden.events_golden import CASES, TABLE, table_rows
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for item in corpus["events"] for t in item["tags"]}
+    assert EVENT_HARD_CASES <= tags, f"missing: {sorted(EVENT_HARD_CASES - tags)}"
+    rows = table_rows(TABLE.read_text(encoding="utf-8"), "Events")
+    logged = {r[0].strip("`") for r in rows if r[5] != "no"}
+    kinds = {item["kind"] for item in corpus["events"]}
+    assert logged <= kinds, f"logged kinds with no case: {sorted(logged - kinds)}"
+    assert kinds <= logged, f"cases of kinds that are never logged: {sorted(kinds - logged)}"
+    for item in corpus["events"]:
+        if "vi-decomposed" in item["tags"]:
+            assert not unicodedata.is_normalized("NFC", json.dumps(item["payload"], ensure_ascii=False)), item["id"]
+        thousandths = Fraction(item["elapsed"]) * 1000
+        if "round-tie" in item["tags"]:
+            assert thousandths.denominator == 2, f"{item['id']}: {item['elapsed']!r} is not a tie at 3 decimals"
+        if "round-up" in item["tags"] or "round-down" in item["tags"]:
+            up = round(item["elapsed"], 3) > item["elapsed"]
+            assert up == ("round-up" in item["tags"]), f"{item['id']}: {item['elapsed']!r} rounds the other way"
+
+
+GOLDEN_MODULES = ("text", "fillers", "events")
 
 
 def write_golden(args: list[str]) -> Path:
