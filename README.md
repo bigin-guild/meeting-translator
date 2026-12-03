@@ -79,7 +79,10 @@ Useful options: `--terms`, `--voice`, `--device/--mic/--out`, `--file in.wav`, `
 python tests/mock_test.py    # engine message flow against a mock server
 python tests/pace_test.py    # catch-up logic
 python tests/app_test.py     # settings, captions, session, minutes, UI
+cargo test --workspace       # Rust core (being ported)
 ```
+
+The Rust tests need [rustup](https://rustup.rs) and the MSVC build tools; `rust-toolchain.toml` picks the pinned Rust version with clippy and rustfmt.
 
 ## Limitations
 
@@ -95,6 +98,7 @@ mt/                 engines (soniox, openai_rt), audio capture/playback, session
 tests/              mock, pace, app and smoke tests
 tools/              icon, audio probes, overlap and usage reports
 build.bat, installer.iss, MeetingTranslator.spec   packaging
+Cargo.toml, crates/, apps/   Rust core being ported (mt-core, mt-dsp, mt-engine, mt-platform, mt-cli); not shipped yet
 ```
 
 ## License

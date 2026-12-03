@@ -1,0 +1,7 @@
+[package]
+name = "mt-dsp"
+description = "Resampling, time stretch, echo removal, levels, pitch and voice mixing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true

@@ -9,6 +9,7 @@ updated: 2026-12-03
 # Test style
 
 - Tests are scripts run directly: `python tests/mock_test.py`, `tests/pace_test.py`, `tests/app_test.py`. `tests/smoke_test.py` calls real paid APIs (~$0.01) and is not part of verify.
+- The Rust workspace (`crates/`, `apps/`) is tested with `cargo test --workspace`, after the Python scripts; lint runs `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings`.
 - Bootstrap: `sys.path.insert(0, str(ROOT))` (and tests/); the imports after it carry `# noqa: E402`.
 - Isolation: app_test sets `os.environ["MT_USAGE_PATH"]` to a temp file before importing mt, and writes files under `tempfile.mkdtemp()`.
 - Assertions: bare `assert` with a message that shows the value (`assert x == [...], x`). Floats compare with `abs(a-b) < eps`. Inline comments explain each case.
