@@ -59,9 +59,14 @@ The spec (`meeting-translator-spec@5e57783:architecture/parity.md`, "Dữ liệu
 ## Review
 
 - **Recommended and chosen:** none, because no trigger fired (risk low, no path in `areas.ui` or `areas.sensitive`, no public surface); chosen by the trigger list (S)
-- **Verdicts:** none ran
-- **Fixed:** None
+- **Verdicts:** `/sdlc:review-pr` on the PR, at the user's request: code-simplifier, code-reviewer PASS (no high), pr-test-analyzer (two gaps rated 6–7)
+- **Fixed:**
+  - The mock_test case reader took only `print("ok  <lowercase>")` lines, so a fifth case printed another way would be missed with no missing row; `mock_cases` now names any `print("ok  …")` case and fails on an "ok" line it cannot name.
+  - The repeated-row and column-count checks had no test; `test_python_test_map_names_repeated_and_broken_rows` pins both.
+  - `test_typer` also checks `Captions` (C07); its row now names that part and F-31.
+  - Imports hoisted; a real-table check already covered by `test_python_test_map_matches_the_tests` dropped.
 - **Tickets:**
+  - Review leftovers, low: `test_live_caption_fillers` and `test_cut_off_repeats_read_once` list C02 before the change the handoff names (C07, C16); `test_overlay_place` and `test_toast_long_note_stays_readable` are pure functions, so tier `test` fits better than `screenshot`; the guard checks only the first change code of a cell and not crate names.
   - `tests/app_test.py › test_passthrough` is flaky (2 of 8 standalone runs failed "fades back in" on unchanged code; it also failed the first full verify of this change, the second passed). Likely cause: `audio.Gate(hold_s=0.05)` reads the wall clock and the test sleeps only 0.06 s, a 10 ms margin under Windows' ~15.6 ms clock tick. Fix in its own S change (a wider margin or an injected clock); not in this change, which must not touch tests. Owner: product lead to schedule.
   - Handoff (`meeting-translator-spec@5e57783:handoff/loi-rust.md`) gives `pace_test.py › test_sentence_end` to C13, but it checks `SentenceBuffer.at_sentence_end`, already ported with `mt_core::text`; and its `test_transcript*` would take in two interface tests and `test_transcript_settings` (C06). The table follows the handoff and notes both; the spec owner may correct the handoff.
 - **Drift and manual checks:** None. The row descriptions come from each test's docstring, imports and, where it had none, its first lines; they were not checked line by line against all ~6,500 lines of `app_test.py`.

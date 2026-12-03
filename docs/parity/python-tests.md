@@ -124,7 +124,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_mixer_peaks` | `volume.peaks()` sees an app playing (real Windows mixer; skips without it) | F-26 | rust | mt-platform | test, manual | C27 |
 | `tests/app_test.py › test_echo_cancel` | Our voice in the speaker loopback (delayed, resampled, quieter) is subtracted; the meeting stays | F-05 | rust | mt-dsp | 4 | C22 |
 | `tests/app_test.py › test_finalize_on_pause` | A short pause after speech sends one finalize; silence before speech or a long pause sends nothing | F-20 | rust | mt-engine | test | C33 |
-| `tests/app_test.py › test_typer` | The overlay's word-by-word reveal never changes or removes words on screen | F-30 | ui | ui (Tauri) | test | UI |
+| `tests/app_test.py › test_typer` | The overlay's word-by-word reveal never changes or removes words on screen; `Captions` moves a finished sentence into the history and leaves drafts out of `lines(partials=False)` | F-30, F-31 | ui | ui (Tauri) | test | UI, C07 (the `Captions` assertions: history, drafts, `hearing`, `total`) |
 | `tests/app_test.py › test_no_translation` | `translate=False` sends no translation request; recognized speech becomes the caption | F-02 | rust | mt-engine | 2, 3 | C10 |
 | `tests/app_test.py › test_recorded_wav` | The recording holds exactly the audio sent to Soniox; finalize marks are not audio | F-57 | rust | mt-engine | test | C34 |
 | `tests/app_test.py › test_voice_recording` | The translated voice is saved as played, on the run's clock, until the direction stops | F-57 | rust | mt-engine | test | C34 |
