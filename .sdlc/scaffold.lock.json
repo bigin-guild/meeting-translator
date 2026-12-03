@@ -11,7 +11,9 @@
   },
   "setup": {
     "kind": "brownfield",
-    "completed_steps": [],
+    "completed_steps": [
+      "detect"
+    ],
     "complete": false
   },
   "declined": []

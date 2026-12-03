@@ -1,7 +1,37 @@
 {
   "min_plugin_version": "3.17.0",
   "project": {
-    "kind": "brownfield"
+    "kind": "brownfield",
+    "stack": "python (3.12, Windows desktop: Tkinter, PyInstaller, Inno Setup)"
   },
-  "docs_dir": "docs/sdlc"
+  "docs_dir": "docs/sdlc",
+  "commands": {
+    "install": "python -m pip install -r requirements.txt -r requirements-dev.txt",
+    "test": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py",
+    "lint": "python -m pyflakes app.py main.py mt tests tools",
+    "typecheck": null,
+    "build": "cmd /c build.bat"
+  },
+  "areas": {
+    "ui": [
+      "app.py",
+      "mt/*win.py",
+      "mt/overlay.py",
+      "mt/toast.py",
+      "mt/tray.py",
+      "mt/captions.py",
+      "assets/**"
+    ],
+    "sensitive": [
+      "mt/keystore.py",
+      "**/.env*",
+      "**/*{secret,credential,token,crypto}*"
+    ],
+    "ci": [
+      ".github/**",
+      "build.bat",
+      "installer.iss",
+      "MeetingTranslator.spec"
+    ]
+  }
 }
