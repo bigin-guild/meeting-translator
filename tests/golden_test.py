@@ -627,7 +627,101 @@ def test_stretch_golden_stays_small():
     assert over and str(stretch_golden.BUDGET + 1) in over, over
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch")
+def test_settings_golden_matches_python():
+    from golden.settings_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def settings_recorded_texts(golden: dict) -> list[tuple[str, str]]:
+    texts = [(c["id"], c["text"]) for kind in ("load", "built") for c in golden[kind] if "text" in c]
+    for c in golden["profiles"]:
+        texts.append((c["id"] + " base", c["base"]))
+        if "text" in c["applied"]:
+            texts.append((c["id"] + " applied", c["applied"]["text"]))
+    return texts
+
+
+def test_settings_recorded_text_reads_back_in_python():
+    import os
+    import tempfile
+    from golden.settings_golden import EXPECTED
+    from mt import settings
+    texts = settings_recorded_texts(json.loads(EXPECTED.read_text(encoding="utf-8")))
+    assert len(texts) > 80, len(texts)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = Path(d) / "rust.json", Path(d) / "sub" / "python.json"
+        for cid, text in texts:
+            src.write_bytes(text.replace("\n", os.linesep).encode("utf-8"))
+            settings.save(settings.load(src), out)
+            assert out.read_bytes() == src.read_bytes(), f"{cid}: Python does not write the recorded text back"
+
+
+def test_settings_drift_and_regenerating():
+    from golden import settings_golden
+    got = settings_golden.build()
+    drifted = json.loads(json.dumps(got))
+    case = drifted["load"][20]
+    case["text"] = case["text"].replace('"vi"', '"vn"', 1)
+    problems = settings_golden.diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["paths"].pop()
+    assert f"paths {lost['id']}: in the golden file, not in the corpus" in settings_golden.diff(got, gone)
+    corpus = json.loads(settings_golden.CASES.read_text(encoding="utf-8"))
+    current = settings_golden.regenerate(None, "b1", corpus)
+    corpus["load"].append({"id": "added-later", "tags": [], "file": '{"terms": "later"}'})
+    grown = settings_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["load"])
+    changed = json.loads(json.dumps(current))
+    changed["built"][0]["text"] = "stale"
+    try:
+        settings_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded settings output moved without a new baseline")
+    assert settings_golden.regenerate(changed, "b2", corpus)["built"][0]["text"] != "stale"
+    bad_cases = [("load", {"id": "two-inputs", "file": "{}", "missing": True}),
+                 ("load", {"id": "no-input"}),
+                 ("built", {"id": "unknown-field", "set": [["listen.bogus", 1]]}),
+                 ("built", {"id": "bad-set", "set": [["terms"]]}),
+                 ("profiles", {"id": "no-profile", "base": {"set": []}}),
+                 ("profiles", {"id": "base-raises", "base": {"file": "[]"}, "profile": "{}"}),
+                 ("paths", {"id": "odd-env", "env": {"PATH": "C:\\"}}),
+                 ("load", dict(corpus["load"][0]))]
+    for kind, bad in bad_cases:
+        try:
+            settings_golden.build(dict(corpus, **{kind: corpus[kind] + [bad]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"the {kind} case {bad} was accepted")
+
+
+def test_settings_corpus_covers_hard_cases():
+    from golden import settings_golden
+    corpus = json.loads(settings_golden.CASES.read_text(encoding="utf-8"))
+    tags = {t for kind in settings_golden.KINDS for c in corpus[kind] for t in c["tags"]}
+    need = {"missing-fields", "renamed:ptt", "renamed:alt_dst", "renamed:lines", "renamed:layout", "renamed:voice",
+            "renamed:speed", "renamed:voice-switch", "renamed:tray_hint_shown", "profile", "wrong-type", "wrong-value",
+            "unknown-key", "empty-file", "broken-file", "missing-file", "non-object", "raises", "clamp", "strings",
+            "from:test_settings_roundtrip", "from:test_profiles", "from:test_transcript_settings",
+            "from:test_notes_settings"}
+    assert need <= tags, f"no case tagged {sorted(need - tags)}"
+    got = settings_golden.build(corpus)
+    raised = {c.get("raises") for c in got["load"]} | {c["applied"].get("raises") for c in got["profiles"]}
+    assert {"TypeError", "AttributeError", "OverflowError", "ZeroDivisionError", "ValueError"} <= raised, raised
+    test_profiles = next(c for c in got["profiles"] if c["id"] == "test-profiles")
+    snap = json.loads(test_profiles["snapshot"])
+    assert "profiles" not in snap and "hotkeys" not in snap and "transcript_opacity" not in snap
+    applied = json.loads(test_profiles["applied"]["text"])
+    assert applied["listen"]["src"] == "ja" and applied["terms"] == "Sony" and applied["hotkeys"] is False
+    assert "Nhật" in applied["profiles"]
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "settings")
 
 
 def write_golden(args: list[str]) -> Path:

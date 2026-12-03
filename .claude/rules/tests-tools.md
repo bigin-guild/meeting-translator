@@ -13,6 +13,6 @@ paths:
 - Use fake websocket servers, not mocks; copy `test_speak_switch_language`, `test_speak_replay_line` or `test_voice_per_speaker`.
 - Real-meeting logs and WAVs hold meeting content: never commit tool output from them or put meeting text in reports.
 - `tools/measure_overlap.py calibrate` spends real money (~$0.015); ask first.
-- `tests/golden_test.py` checks the parity goldens in `tests/golden/` against the Python modules; `--write <module> <baseline>` regenerates one module's file (`text`, `fillers`, `events`, `pace`, `stretch`); under the recorded label it may only add cases, and a new label is given only when the parity baseline moves by a recorded decision, never to make a Rust test pass.
+- `tests/golden_test.py` checks the parity goldens in `tests/golden/` against the Python modules; `--write <module> <baseline>` regenerates one module's file (`text`, `fillers`, `events`, `pace`, `stretch`, `settings`); under the recorded label it may only add cases, and a new label is given only when the parity baseline moves by a recorded decision, never to make a Rust test pass.
 - Tier-4 (audio) goldens keep raw int16 files in `tests/golden/audio/<module>/` under a size budget and the tolerance as a constant in the Rust test: [tier 4](../../docs/parity/audio.md).
 - Known failures and skips on this machine are listed in `.sdlc/baseline.md`.
