@@ -115,7 +115,14 @@
       "template": "templates/project/hookify/sdlc-ui-hardcoded-values.md"
     }
   },
-  "merged": {},
+  "merged": {
+    ".claude/settings.json": [
+      "Bash(python -m pip install -r requirements.txt -r requirements-dev.txt:*)",
+      "Bash(python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py:*)",
+      "Bash(python -m pyflakes app.py main.py mt tests tools:*)",
+      "Bash(./build.bat:*)"
+    ]
+  },
   "migrations": {
     "applied": [],
     "skipped": {}
