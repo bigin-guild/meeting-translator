@@ -79,7 +79,8 @@ Useful options: `--terms`, `--voice`, `--device/--mic/--out`, `--file in.wav`, `
 python tests/mock_test.py    # engine message flow against a mock server
 python tests/pace_test.py    # catch-up logic
 python tests/app_test.py     # settings, captions, session, minutes, UI
-cargo test --workspace       # Rust core (being ported)
+python tests/golden_test.py  # parity goldens in tests/golden/ still match the Python modules
+cargo test --workspace       # Rust core (being ported), checked against those goldens
 ```
 
 The Rust tests need [rustup](https://rustup.rs) and the MSVC build tools; `rust-toolchain.toml` picks the pinned Rust version with clippy and rustfmt.
