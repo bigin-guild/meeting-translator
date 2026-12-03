@@ -14,7 +14,8 @@
     "completed_steps": [
       "detect",
       "stack",
-      "commands"
+      "commands",
+      "baseline"
     ],
     "complete": false
   },
