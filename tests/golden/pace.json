@@ -1,0 +1,4777 @@
+{
+ "source": "mt/pace.py",
+ "baseline": "python-baseline-2026-12-03",
+ "decide": [
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=-1.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "-1.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.0",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.0",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "0.5",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "0.5",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "0.5",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "0.5",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "0.5",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=0.5 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "0.5",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=-2.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "-2.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "0.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=0.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "0.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.3",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.111111111111111",
+   "bits": "3ff1c71c71c71c71"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.3",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.111111111111111",
+   "bits": "3ff1c71c71c71c71"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.3",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.111111111111111",
+   "bits": "3ff1c71c71c71c71"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.3 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.3",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.111111111111111",
+   "bits": "3ff1c71c71c71c71"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.5",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=1.5 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "1.5",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "4.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=4.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "4.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=0 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=0.0",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=0.9 max_lag=5.0",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "0.9",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=0.0",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.0 max_lag=5.0",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.0",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=0.0",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "grid sentence_s=3.0 backlog_s=6.0 newer=1 target_lag=1.0 max_speed=1.3 max_lag=5.0",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "test-decide-keeping-up",
+   "in": [
+    "3.0",
+    "0.5",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "test-decide-absorb-excess",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "test-decide-capped",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "test-decide-drop-when-newer",
+   "in": [
+    "3.0",
+    "6.0",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "test-decide-keep-latest",
+   "in": [
+    "3.0",
+    "6.0",
+    0,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "test-decide-off",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.0",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "int-arguments",
+   "in": [
+    "3.0",
+    "2.0",
+    0,
+    "1.0",
+    "2.0",
+    "0.0"
+   ],
+   "out": "1.5",
+   "bits": "3ff8000000000000"
+  },
+  {
+   "id": "int-max-speed-caps",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "2.0",
+    "0.0"
+   ],
+   "out": "2.0",
+   "bits": "4000000000000000"
+  },
+  {
+   "id": "target-zero",
+   "in": [
+    "2.0",
+    "0.7",
+    0,
+    "0.0",
+    "1.5",
+    "0.0"
+   ],
+   "out": "1.5",
+   "bits": "3ff8000000000000"
+  },
+  {
+   "id": "backlog-at-max-lag",
+   "in": [
+    "3.0",
+    "5.0",
+    2,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "backlog-just-over-max-lag",
+   "in": [
+    "3.0",
+    "5.000000000000001",
+    2,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "excess-just-under-sentence",
+   "in": [
+    "3.0",
+    "3.9999999999999996",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "excess-tiny",
+   "in": [
+    "3.0",
+    "1.0000000000000002",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "need-just-under-cap",
+   "in": [
+    "2.6",
+    "1.6",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "inexact-sum",
+   "in": [
+    "0.7",
+    "1.2",
+    0,
+    "1.1",
+    "1.25",
+    "0.0"
+   ],
+   "out": "1.1666666666666665",
+   "bits": "3ff2aaaaaaaaaaaa"
+  },
+  {
+   "id": "max-speed-just-over-one",
+   "in": [
+    "3.0",
+    "2.0",
+    0,
+    "1.0",
+    "1.0000000000000002",
+    "0.0"
+   ],
+   "out": "1.0000000000000002",
+   "bits": "3ff0000000000001"
+  },
+  {
+   "id": "max-lag-negative-newer",
+   "in": [
+    "3.0",
+    "9.0",
+    1,
+    "1.0",
+    "1.3",
+    "-5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "target-negative",
+   "in": [
+    "3.0",
+    "0.0",
+    0,
+    "-0.5",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "neg-zero-sentence",
+   "in": [
+    "-0.0",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "neg-zero-excess",
+   "in": [
+    "3.0",
+    "-0.0",
+    0,
+    "0.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "neg-zero-max-lag",
+   "in": [
+    "3.0",
+    "9.0",
+    1,
+    "1.0",
+    "1.3",
+    "-0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "nan-backlog",
+   "in": [
+    "3.0",
+    "nan",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "nan-sentence",
+   "in": [
+    "nan",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "nan-max-speed",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "nan",
+    "0.0"
+   ],
+   "out": "nan",
+   "bits": "7ff8000000000000"
+  },
+  {
+   "id": "nan-target",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "nan",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "inf-sentence",
+   "in": [
+    "inf",
+    "4.0",
+    0,
+    "1.0",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.0",
+   "bits": "3ff0000000000000"
+  },
+  {
+   "id": "inf-backlog-newer",
+   "in": [
+    "3.0",
+    "inf",
+    1,
+    "1.0",
+    "1.3",
+    "5.0"
+   ],
+   "out": null,
+   "bits": null
+  },
+  {
+   "id": "inf-backlog-and-target",
+   "in": [
+    "3.0",
+    "inf",
+    0,
+    "inf",
+    "1.3",
+    "0.0"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  },
+  {
+   "id": "inf-max-speed",
+   "in": [
+    "3.0",
+    "1.5",
+    0,
+    "1.0",
+    "inf",
+    "0.0"
+   ],
+   "out": "1.2",
+   "bits": "3ff3333333333333"
+  },
+  {
+   "id": "inf-max-speed-capped",
+   "in": [
+    "3.0",
+    "4.0",
+    0,
+    "1.0",
+    "inf",
+    "0.0"
+   ],
+   "out": "inf",
+   "bits": "7ff0000000000000"
+  },
+  {
+   "id": "neg-inf-max-lag",
+   "in": [
+    "3.0",
+    "9.0",
+    1,
+    "1.0",
+    "1.3",
+    "-inf"
+   ],
+   "out": "1.3",
+   "bits": "3ff4cccccccccccd"
+  }
+ ]
+}
