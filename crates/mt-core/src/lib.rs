@@ -1,5 +1,6 @@
 //! Platform-free meeting logic, ported from the Python `mt` modules.
 
+pub mod captions;
 pub mod events;
 pub mod fillers;
 pub mod pace;

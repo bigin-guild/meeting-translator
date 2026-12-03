@@ -627,7 +627,150 @@ def test_stretch_golden_stays_small():
     assert over and str(stretch_golden.BUDGET + 1) in over, over
 
 
-GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch")
+CAPTION_TESTS = {"test_captions": "from-test-captions", "test_caption_speakers": "from-test-caption-speakers",
+                 "test_caption_paragraphs": "from-test-caption-paragraphs",
+                 "test_caption_paragraphs_late_translation": "from-test-caption-paragraphs-late-translation",
+                 "test_live_caption_fillers": "from-test-live-caption-fillers"}
+CAPTION_HARD_CASES = {"late-translation", "same", "same-partial", "speaker-change-mid-sentence", "new-connection",
+                      "clear", "long-talk", "two-directions", "eviction", "keep", "py-space"}
+
+
+def test_captions_golden_matches_python():
+    from golden.captions_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_captions_drifted_golden_names_the_case_and_step():
+    from golden.captions_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    script = next(s for s in drifted["scripts"] if len(s["ops"]) > 5)
+    script["ops"][5]["paragraphs"]["updated"] += 1
+    problems = diff(drifted, got)
+    assert problems and script["id"] in problems[0] and "step 5" in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["speaker_name"].pop()
+    assert f"speaker_name {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_captions_regenerating_only_adds_cases():
+    from golden import captions_golden
+    corpus = json.loads(captions_golden.CASES.read_text(encoding="utf-8"))
+    current = captions_golden.regenerate(None, "b1", corpus)
+    corpus["scripts"].append({"id": "added-later", "tags": [], "ops": [["src", "New."]]})
+    grown = captions_golden.regenerate(current, "b1", corpus)
+    assert any(s["id"] == "added-later" for s in grown["scripts"])
+    changed = json.loads(json.dumps(current))
+    changed["speaker_name"][0]["out"] = "stale"
+    try:
+        captions_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded captions output moved without a new baseline")
+    assert captions_golden.regenerate(changed, "b2", corpus)["speaker_name"][0]["out"] != "stale"
+
+
+def test_captions_bad_corpus_is_refused():
+    from golden import captions_golden
+    corpus = json.loads(captions_golden.CASES.read_text(encoding="utf-8"))
+    for bad_ops in ([], [["bogus", "x"]], [["src", 3]], [["pause", "700"]], [["pause", True]], [["endpoint", "x"]],
+                    [["clear", ""]], [["src", "x", "both"]], [["src"]]):
+        try:
+            captions_golden.build(dict(corpus, scripts=[{"id": "bad", "tags": [], "ops": bad_ops}]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a script with ops {bad_ops} was accepted")
+    for keep in (-1, 1.5, True):
+        try:
+            captions_golden.build(dict(corpus, scripts=[{"id": "bad", "tags": [], "keep": keep, "ops": [["src", "x"]]}]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"keep {keep!r} was accepted")
+    repeated = dict(corpus, scripts=corpus["scripts"] + corpus["scripts"][:1])
+    try:
+        captions_golden.build(repeated)
+    except ValueError as e:
+        assert corpus["scripts"][0]["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated script id was accepted")
+
+
+def caption_inputs(source: str, name: str) -> tuple[set, set]:
+    """The (kind, payload) events test `name` in `source` feeds, also through a loop over constants, and the texts
+    it gives `live`."""
+    from golden.captions_golden import EMPTY_KINDS, TEXT_KINDS
+    kinds = TEXT_KINDS | EMPTY_KINDS | {"pause"}
+    tree = ast.parse(source)
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    events, texts = set(), set()
+    for node in ast.walk(fn):
+        pair = None
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "feed" and len(node.args) == 2:
+            pair = node.args
+        elif isinstance(node, ast.Tuple) and len(node.elts) == 2:
+            pair = node.elts
+        if pair and all(isinstance(a, ast.Constant) for a in pair) and pair[0].value in kinds:
+            events.add((pair[0].value, pair[1].value))
+        if (isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+                and isinstance(node.iter, (ast.Tuple, ast.List))
+                and all(isinstance(e, ast.Constant) for e in node.iter.elts)):
+            for call in ast.walk(node):
+                if (isinstance(call, ast.Call) and getattr(call.func, "attr", "") == "feed" and len(call.args) == 2
+                        and isinstance(call.args[0], ast.Constant) and call.args[0].value in kinds
+                        and isinstance(call.args[1], ast.Name) and call.args[1].id == node.target.id):
+                    events |= {(call.args[0].value, e.value) for e in node.iter.elts}
+        if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "live" and node.args
+                and isinstance(node.args[0], ast.Constant)):
+            texts.add(node.args[0].value)
+    return events, texts
+
+
+def uncovered_texts(texts: set, payloads: list[str]) -> list[str]:
+    """The texts no single payload holds (a blank text is held by any)."""
+    return sorted(t for t in texts if not any(t.strip() in p for p in payloads))
+
+
+def test_captions_corpus_covers_hard_cases_and_the_python_tests():
+    from golden.captions_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for s in corpus["scripts"] for t in s["tags"]}
+    assert CAPTION_HARD_CASES <= tags, f"missing: {sorted(CAPTION_HARD_CASES - tags)}"
+    assert any(len({op[2] for op in s["ops"] if len(op) == 3}) == 2 for s in corpus["scripts"]), "no two-direction script"
+    for test, tag in CAPTION_TESTS.items():
+        scripts = [s for s in corpus["scripts"] if tag in s["tags"]]
+        assert scripts, f"no script tagged {tag}"
+        fed = {(op[0], op[1]) for s in scripts for op in s["ops"]}
+        payloads = [op[1] for s in scripts for op in s["ops"] if isinstance(op[1], str)]
+        events, texts = caption_inputs((HERE / "app_test.py").read_text(encoding="utf-8"), test)
+        assert events or texts, f"read nothing from {test}"
+        assert events <= fed, f"{test}: events not in the corpus: {sorted(events - fed, key=str)}"
+        missing = uncovered_texts(texts, payloads)
+        assert not missing, f"{test}: texts not in the corpus: {missing}"
+
+
+def test_caption_inputs_reads_loops_and_checks_single_payloads():
+    source = "\n".join([
+        "def test_x():",
+        "    c.feed('src', 'Hi.')",
+        "    for s in ('One.', ' Two.'):",
+        "        c.feed('same', s)",
+        "    for k, p in (('speaker', '1'), ('pause', 700)):",
+        "        c.feed(k, p)",
+        "    assert live('ok so') == 'ok so'",
+    ])
+    events, texts = caption_inputs(source, "test_x")
+    assert events == {("src", "Hi."), ("same", "One."), ("same", " Two."), ("speaker", "1"), ("pause", 700)}, events
+    assert texts == {"ok so"}, texts
+    assert uncovered_texts({"ok so"}, ["fine ok", " so it goes"]) == ["ok so"]
+    assert uncovered_texts({"ok so", " "}, ["well, ok so."]) == []
+
+
+GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions")
 
 
 def write_golden(args: list[str]) -> Path:
