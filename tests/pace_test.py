@@ -104,7 +104,5 @@ def test_player():
 
 
 if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-            print("ok", name)
+    from runner import run
+    sys.exit(run(globals()))

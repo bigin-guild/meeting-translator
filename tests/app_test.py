@@ -21,8 +21,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 os.environ["MT_USAGE_PATH"] = str(Path(tempfile.mkdtemp()) / "usage.jsonl")
 
 
-class Skip(Exception):
-    """The machine lacks what the test needs: reported as skipped, not ok."""
+from runner import Skip, run  # noqa: E402
 
 
 def test_settings_roundtrip():
@@ -2620,12 +2619,15 @@ def test_overlay_sentences():
         assert set(bottoms[full:]) == {bottoms[-1]} and full < len(bottoms) - 3, bottoms
         assert "Một" not in rt.get("1.0", "end") and rt.get("1.0", "end-1c").endswith("Câu mới đây.")
         roll.destroy()
-        # long sentences wrap onto several rows: the box grows (upwards) so the kept ones stay in sight
-        narrow = CaptionOverlay(root, Overlay(preset="custom", layout="sentences", x=100, y=500, w=300, h=150, history=2,
+        # long sentences wrap onto several rows: the box grows (upwards) so the kept ones stay in sight.
+        # It starts near the screen bottom: the room above it is then more than the growth cap on any
+        # display (at 125-150% font scaling the text needs more than a box at y=500 has above it)
+        top = root.winfo_screenheight() - 190
+        narrow = CaptionOverlay(root, Overlay(preset="custom", layout="sentences", x=100, y=top, w=300, h=150, history=2,
                                               typewriter=False), "Nghe", lambda: None)
         narrow.hide_after = 0
         h0 = narrow.cfg.h  # 150, or more if fit_height grew it for 3 one-row sentences
-        bottom = 500 + h0
+        bottom = top + h0
         for s in ("Một câu khá dài để phải xuống hàng nhiều lần trong khung hẹp này.",
                   " Câu thứ hai cũng dài không kém, cũng phải xuống hàng vài lần.", " Câu thứ ba.", " "):
             narrow.feed("same", s)
@@ -6464,23 +6466,49 @@ def test_ttk_monitor_tamed():
     assert r.returncode == 0 and out == "OK", (out, r.stderr[-500:])
 
 
+def test_approute_lint_clean():
+    """mt/approute.py has no pyflakes warnings (an unused COM pointer once sat in endpoints())."""
+    import subprocess
+    r = subprocess.run([sys.executable, "-m", "pyflakes", str(ROOT / "mt" / "approute.py")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and not r.stdout.strip(), r.stdout + r.stderr
+
+
+def test_runner_names_failures():
+    """The runner keeps going after a failure, names each failing test and ends with a pytest-style
+    summary: sdlc's ship.py reads these to match failures to .sdlc/baseline.md."""
+    import contextlib
+    import io
+    import re as re_
+    from runner import Skip as RunnerSkip, run
+    ran = []
+
+    def test_good():
+        ran.append("good")
+
+    def test_bad():
+        ran.append("bad")
+        assert False, "boom"
+
+    def test_absent():
+        raise RunnerSkip("no display")
+
+    def test_after():
+        ran.append("after")
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = run({"test_good": test_good, "test_bad": test_bad, "test_absent": test_absent,
+                    "test_after": test_after, "helper": lambda: ran.append("helper")})
+    text = out.getvalue()
+    assert code == 1 and ran == ["good", "bad", "after"], (code, ran)
+    assert re_.findall(r"^FAILED (\S+)", text, re_.M) == ["test_bad", "test_bad"], text
+    assert re_.search(r"^1 failed, 2 passed, 1 skipped in [\d.]+s$", text, re_.M), text
+    assert "boom" in err.getvalue()
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        assert run({"test_good": test_good}) == 0
+    assert re_.search(r"^1 passed in [\d.]+s$", out.getvalue(), re_.M), out.getvalue()
+
+
 if __name__ == "__main__":
-    # a failure does not stop the run: the tests after it still run, failures are listed at the end
-    import traceback
-    failed = []
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            try:
-                fn()
-            except Skip as e:
-                print("skip", name, f"({e})")
-                continue
-            except Exception:
-                traceback.print_exc()
-                print("FAIL", name)
-                failed.append(name)
-                continue
-            print("ok", name)
-    if failed:
-        print(f"\n{len(failed)} failed: {', '.join(failed)}")
-        sys.exit(1)
+    sys.exit(run(globals()))
