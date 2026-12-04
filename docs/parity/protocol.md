@@ -46,3 +46,18 @@ The third is the Speak chain on one connection: `mt.soniox.speak` against `mt_en
 The two event lists are kept apart because which side emits first depends on timing; the order within each does not. A step that must wait for a sentence to be read waits on `after_said`, never on time, so the flushes by silence (`idle`, `burst`, `end`) show in what is read, not in when. The fake pitch source's `flush` measures nothing, so every `pitch` event comes from the STT side.
 
 `python tests/golden_test.py --write soniox_speak <baseline>` regenerates the golden; under the recorded label it may only add cases.
+
+## Language switch and lines read again
+
+The fourth is `speak()` across connections: `_Relay` (new languages move the audio to a new STT connection without a gap), `_replay` and `Live.replayers` (a transcript line read between sentences) and `replay_once`, against the same `mt_engine::soniox::speak` with `Live::langs`, `Replayers` and `replay_once`.
+
+| File | What it holds |
+|---|---|
+| `tests/golden/soniox_relay_cases.json` | Fictional sessions as `soniox_speak`'s, but with one STT script per connection, in the order the connections open (a step may also wait for `finalized`, the client's finalize on that connection, then `wait_ms`); the language switches and the lines read again (`{"at": frame, "after_said": k, ...}`); the TTS streams answered with an error (`tts_errors`) or cut after their audio (`tts_drops`); and the `replay_once` calls made after `speak()` ended (`once`, each may change `Live` first) |
+| `tests/golden/soniox_relay_golden.py` | Runs each session through `mt.soniox.speak` and `replay_once` unchanged against two `websockets` servers on 127.0.0.1, with `soniox_speak_golden`'s fake pitch source, which also logs each word it measures |
+| `tests/golden/soniox_relay.json` | Per session one flat list: each STT connection's configuration and what it got (`["stt", c, "got", {"frames", "finalized"}]`), what the TTS server received per connection, the STT side's events with `["speech", speaker, start_ms, end_ms]`, the voice's events (`replayed` among them, then the `replay_once` calls'), and the result |
+| `crates/mt-engine/tests/soniox_relay.rs` | Plays the same scripts with Rust fakes and names the first differing step |
+
+A connection's audio frames are checked in both harnesses (every frame goes to exactly one connection, from its switch on), but recorded only when the script fixes both ends by frame number; a count that rests on timing (the end of the audio, or a switch that waits for `after_said`) is recorded as `"checked"`.
+
+`python tests/golden_test.py --write soniox_relay <baseline>` regenerates the golden; under the recorded label it may only add sessions.

@@ -1320,6 +1320,108 @@ def test_soniox_speak_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_speak case id was accepted")
 
 
+SONIOX_RELAY_SCENARIOS = {"from-test-speak-switch-language", "from-test-listen-switch-language",
+                          "from-test-speak-replay-line", "from-test-replay-leaves-connection-language", "switch",
+                          "old-waits", "every-frame-kept", "base-ms", "speakers-anew", "voice-per-speaker",
+                          "pending-flushed", "chain", "no-switch", "replay", "replay-after-sentence", "replay-once",
+                          "replay-once-voice-off", "connection-language-kept", "replay-dropped", "replay-error",
+                          "replay-voice-off", "replay-after-switch"}
+SONIOX_RELAY_PYTHON_TESTS = {"from-test-speak-switch-language": "test_speak_switch_language",
+                             "from-test-listen-switch-language": "test_listen_switch_language",
+                             "from-test-speak-replay-line": "test_speak_replay_line",
+                             "from-test-replay-leaves-connection-language": "test_replay_leaves_connection_language"}
+
+
+def test_soniox_relay_golden_matches_python():
+    from golden.soniox_relay_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_soniox_relay_corpus_covers_the_scenarios_and_the_python_tests():
+    from golden.soniox_relay_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert SONIOX_RELAY_SCENARIOS <= tags, f"missing: {sorted(SONIOX_RELAY_SCENARIOS - tags)}"
+    for tag, name in SONIOX_RELAY_PYTHON_TESTS.items():
+        source = app_test_function(name)
+        cases = [c for c in corpus["sessions"] if tag in c["tags"]]
+        assert cases, (tag, name)
+        for case in cases:  # the languages switched to and the lines read again are the Python test's
+            used = [s["langs"][1] for s in case.get("switches", [])]
+            used += [r["text"] for r in case.get("replays", []) + case.get("once", [])]
+            assert used and all(repr(u) in source for u in used), (case["id"], name, used)
+
+
+def test_soniox_relay_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import soniox_relay_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus = {"sessions": [c for c in corpus["sessions"] if c["id"] in ("replay-voice-off", "switch-language")]}
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    ops = next(s for s in drifted["sessions"] if s["id"] == "switch-language")["ops"]
+    n = next(i for i, op in enumerate(ops) if op[:2] == ["event", "target"])
+    ops[n] = ["event", "target", ["vi", "ja"]]
+    problems = g.diff(drifted, current)
+    assert problems and "switch-language" in problems[0] and f"step {n}" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded soniox_relay output moved without a new baseline")
+    fewer = dict(corpus, sessions=corpus["sessions"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["sessions"]] == ["switch-language", "replay-voice-off"], grown["sessions"]
+
+
+def test_soniox_relay_bad_corpus_is_refused():
+    from golden import soniox_relay_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "replay-voice-off")
+    step = base["stt"][0][0]
+    replay = base["replays"][0]
+    bad = {
+        "an unknown field": (dict(base, id="bad", wait=1), lambda m: "unknown fields ['wait']" in m),
+        "a missing voice": ({k: v for k, v in dict(base, id="bad").items() if k != "voice"},
+                            lambda m: "missing ['voice']" in m),
+        "an unknown live field": (dict(base, id="bad", live={"overlap": True}), lambda m: "overlap" in m),
+        "no connection": (dict(base, id="bad", stt=[]), lambda m: "per connection" in m),
+        "a connection without steps": (dict(base, id="bad", stt=[[]]), lambda m: "per connection" in m),
+        "a step without send": (dict(base, id="bad", stt=[[{"after": 1}]]), lambda m: "missing ['send']" in m),
+        "an unknown step field": (dict(base, id="bad", stt=[[dict(step, at=1)]]), lambda m: "['at']" in m),
+        "a float after": (dict(base, id="bad", stt=[[dict(step, after=1.5)]]), lambda m: "ints" in m),
+        "a finalized that is not a bool": (dict(base, id="bad", stt=[[dict(step, finalized=1)]]),
+                                           lambda m: "bool" in m),
+        "a switch without langs": (dict(base, id="bad", switches=[{"at": 1}]), lambda m: "missing ['langs']" in m),
+        "a switch to one language": (dict(base, id="bad", switches=[{"at": 1, "langs": ["vi"]}]),
+                                     lambda m: "[source, target]" in m),
+        "a replay without a token": (dict(base, id="bad", replays=[{k: v for k, v in replay.items() if k != "token"}]),
+                                     lambda m: "missing ['token']" in m),
+        "a token that is not a triple": (dict(base, id="bad", replays=[dict(replay, token=7)]),
+                                         lambda m: "[count, entry id, language]" in m),
+        "a once with an unknown live field": (dict(base, id="bad", once=[{"voice": "Maya", "text": "Hi", "lang": "en",
+                                                                         "token": [1, 1, "en"],
+                                                                         "live": {"x": 1}}]),
+                                              lambda m: "['x']" in m),
+        "a tts drop at stream 0": (dict(base, id="bad", tts_drops=[0]), lambda m: "tts_drops" in m),
+    }
+    for what, (case, named) in bad.items():
+        try:
+            g.build({"sessions": [case]})
+        except ValueError as e:
+            assert "bad" in str(e) and named(str(e)), (what, e)
+        else:
+            raise AssertionError(f"a soniox_relay corpus with {what} was accepted")
+    try:
+        g.build({"sessions": [base, base]})
+    except ValueError as e:
+        assert base["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated soniox_relay case id was accepted")
+
+
 def tier4_module(module: str):
     import importlib
     return importlib.import_module(f"golden.{module}_golden")
@@ -1843,7 +1945,7 @@ def test_voices_corpus_covers_the_python_tests_and_edges():
 
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak")
+                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay")
 
 
 def write_golden(args: list[str]) -> Path:

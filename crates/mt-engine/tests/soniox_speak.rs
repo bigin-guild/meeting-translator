@@ -14,7 +14,7 @@ use mt_core::events::{Event, LogRecord};
 use mt_core::voices::Gender;
 use mt_engine::soniox::client::{Chunk, Count, Meter, Options, Server};
 use mt_engine::soniox::speak::{
-    Feed, Flush, Gate, GenderSource, Live, PitchStats, SentencePitch, Speak, speak,
+    Feed, Flush, Gate, GenderSource, Live, PitchStats, Replayers, SentencePitch, Speak, speak,
 };
 use mt_engine::soniox::tts::TtsServer;
 use serde_json::{Value, json};
@@ -278,6 +278,10 @@ impl GenderSource for FakePitch {
                 },
             )
     }
+
+    fn restart(&mut self) {
+        self.n.clear();
+    }
 }
 
 struct NoMeter;
@@ -285,6 +289,10 @@ struct NoMeter;
 impl Meter for NoMeter {
     fn add(&mut self, _count: Count) {}
     fn flush(&mut self, _error: Option<&str>) {}
+}
+
+fn no_meter() -> Box<dyn Meter + Send> {
+    Box::new(NoMeter)
 }
 
 const VOICE_KINDS: [&str; 5] = ["tts_start", "audio", "tts_end", "voice_pick", "error"];
@@ -315,6 +323,7 @@ fn live(spec: &Value) -> Live {
         speak_same: flag("speak_same", false),
         voice_per_speaker: flag("voice_per_speaker", false),
         voice_by_gender: flag("voice_by_gender", false),
+        langs: None,
     }
 }
 
@@ -360,6 +369,7 @@ async fn session(case: &Value) -> Vec<Value> {
         voice: case["voice"].as_str().unwrap().into(),
         flush: Flush::default(),
         live: Arc::new(Mutex::new(live(&case["live"]))),
+        replayers: Replayers::default(),
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
     };
     let pitch = FakePitch {
@@ -385,14 +395,13 @@ async fn session(case: &Value) -> Vec<Value> {
     let events: Log = Arc::default();
     let out = Arc::clone(&events);
     let emit = Arc::new(move |e: Event| out.lock().unwrap().push(op(e)));
-    let mut stt_meter = NoMeter;
     let ended = tokio::time::timeout(
         TIMEOUT,
         speak(
             cfg,
             audio,
             Box::new(pitch),
-            &mut stt_meter,
+            &mut no_meter,
             Box::new(NoMeter),
             emit,
         ),
@@ -516,6 +525,7 @@ fn plain(stt_url: String, tts_url: String) -> Speak {
         voice: "Adrian".into(),
         flush: Flush::default(),
         live: Arc::default(),
+        replayers: Replayers::default(),
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
     }
 }
@@ -571,7 +581,7 @@ async fn a_failing_stt_connection_ends_speak_with_its_error_and_reads_nothing_mo
             plain(stt_url, tts_url),
             silence(),
             no_pitch(),
-            &mut NoMeter,
+            &mut no_meter,
             Box::new(NoMeter),
             Arc::new(move |e: Event| out.lock().unwrap().push(op(e))),
         ),
@@ -631,7 +641,7 @@ async fn a_failing_audio_source_ends_speak_with_its_error() {
             plain(stt_url, tts_url),
             audio,
             no_pitch(),
-            &mut NoMeter,
+            &mut no_meter,
             Box::new(NoMeter),
             Arc::new(|_| {}),
         ),
