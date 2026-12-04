@@ -1,0 +1,322 @@
+{
+ "signals": [
+  {
+   "id": "noise-16k",
+   "kind": "noise",
+   "rate": 16000,
+   "seconds": 0.1,
+   "amp": 8000,
+   "seed": 7
+  },
+  {
+   "id": "voice-48k",
+   "kind": "syllables",
+   "rate": 48000,
+   "seconds": 0.1,
+   "hz": 180,
+   "db": -18
+  }
+ ],
+ "reference": [
+  {
+   "id": "wrap-16k",
+   "seconds": 0.05,
+   "signal": "noise-16k",
+   "ops": [
+    [
+     "add",
+     0,
+     320,
+     16000,
+     10.0
+    ],
+    [
+     "add",
+     320,
+     320,
+     16000,
+     10.02
+    ],
+    [
+     "add",
+     640,
+     320,
+     16000,
+     10.04
+    ],
+    [
+     "add",
+     960,
+     320,
+     16000,
+     10.06
+    ],
+    [
+     "get",
+     160400,
+     600
+    ],
+    [
+     "get",
+     161200,
+     200
+    ],
+    [
+     "get",
+     161280,
+     0
+    ],
+    [
+     "get",
+     150000,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "runs-and-rates",
+   "seconds": 0.5,
+   "signal": "voice-48k",
+   "ops": [
+    [
+     "add",
+     0,
+     480,
+     48000,
+     5.0
+    ],
+    [
+     "add",
+     480,
+     480,
+     48000,
+     5.01
+    ],
+    [
+     "add",
+     960,
+     480,
+     48000,
+     5.2
+    ],
+    [
+     "add",
+     1440,
+     240,
+     24000,
+     5.25
+    ],
+    [
+     "add",
+     1680,
+     240,
+     24000,
+     5.3
+    ],
+    [
+     "add",
+     1920,
+     480,
+     48000,
+     5.0
+    ],
+    [
+     "add",
+     2400,
+     0,
+     48000,
+     5.31
+    ],
+    [
+     "add",
+     0,
+     10,
+     0,
+     5.32
+    ],
+    [
+     "add",
+     2400,
+     0,
+     16000,
+     5.4
+    ],
+    [
+     "add",
+     2400,
+     800,
+     16000,
+     5.4
+    ],
+    [
+     "get",
+     79990,
+     200
+    ],
+    [
+     "get",
+     83150,
+     600
+    ],
+    [
+     "get",
+     84150,
+     300
+    ],
+    [
+     "get",
+     86300,
+     200
+    ]
+   ]
+  },
+  {
+   "id": "negative-index",
+   "seconds": 0.05,
+   "signal": "noise-16k",
+   "ops": [
+    [
+     "add",
+     0,
+     320,
+     16000,
+     0.0
+    ],
+    [
+     "get",
+     -100,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "longer-than-ring",
+   "seconds": 0.01,
+   "signal": "noise-16k",
+   "ops": [
+    [
+     "add",
+     0,
+     1600,
+     16000,
+     2.0
+    ],
+    [
+     "get",
+     33400,
+     300
+    ],
+    [
+     "get",
+     33440,
+     160
+    ]
+   ]
+  }
+ ],
+ "cancel": [
+  {
+   "id": "from-test-echo-cancel",
+   "rate": 48000,
+   "seconds": 1.2,
+   "lead_s": 0.0,
+   "pauses": [],
+   "delay": 0.1503,
+   "gain": 0.8,
+   "voice_seed": 2,
+   "meeting_seed": 3,
+   "meeting_gain": 0.7,
+   "noise": 3.0,
+   "noise_seed": 1,
+   "step": 1600,
+   "t0": 1000.0,
+   "params": {},
+   "clean": false
+  },
+  {
+   "id": "steady-16k-20ms",
+   "rate": 16000,
+   "seconds": 0.8,
+   "lead_s": 0.0,
+   "pauses": [],
+   "delay": 0.0507,
+   "gain": 0.6,
+   "voice_seed": 4,
+   "meeting_seed": 5,
+   "meeting_gain": 0.8,
+   "noise": 3.0,
+   "noise_seed": 6,
+   "step": 320,
+   "t0": 2000.0,
+   "params": {},
+   "clean": true
+  },
+  {
+   "id": "steady-16k-other-params",
+   "rate": 16000,
+   "seconds": 0.8,
+   "lead_s": 0.0,
+   "pauses": [],
+   "delay": 0.0507,
+   "gain": 0.6,
+   "voice_seed": 4,
+   "meeting_seed": 5,
+   "meeting_gain": 0.8,
+   "noise": 3.0,
+   "noise_seed": 6,
+   "step": 1600,
+   "t0": 2000.0,
+   "params": {
+    "window_s": 0.25,
+    "max_delay_s": 0.3,
+    "taps": 4,
+    "memory": 0.9,
+    "recheck_chunks": 3
+   },
+   "clean": true
+  },
+  {
+   "id": "late-start-pause-16k",
+   "rate": 16000,
+   "seconds": 1.2,
+   "lead_s": 0.1,
+   "pauses": [
+    [
+     0.3,
+     0.9
+    ]
+   ],
+   "delay": 0.0507,
+   "delay2": 0.0811,
+   "gain": 0.6,
+   "voice_seed": 10,
+   "meeting_seed": 11,
+   "meeting_gain": 0.8,
+   "noise": 3.0,
+   "noise_seed": 12,
+   "step": 1600,
+   "t0": 4000.0,
+   "params": {},
+   "clean": false
+  },
+  {
+   "id": "tiny-chunks",
+   "rate": 16000,
+   "seconds": 0.1,
+   "lead_s": 0.0,
+   "pauses": [],
+   "delay": 0.0303,
+   "gain": 0.9,
+   "voice_seed": 7,
+   "meeting_seed": 8,
+   "meeting_gain": 0.5,
+   "noise": 3.0,
+   "noise_seed": 9,
+   "step": 32,
+   "t0": 3000.0,
+   "params": {},
+   "clean": false,
+   "voice_kind": "noise"
+  }
+ ]
+}

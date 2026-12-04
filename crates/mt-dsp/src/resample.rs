@@ -29,7 +29,7 @@ impl Resampler {
         let soxr = if in_rate == out_rate {
             None
         } else {
-            Some(Soxr::new(in_rate, out_rate)?)
+            Some(Soxr::new(in_rate, out_rate, false)?)
         };
         Ok(Resampler {
             channels: usize::from(in_channels),
@@ -50,7 +50,7 @@ impl Resampler {
             pcm.to_vec()
         };
         match self.soxr.as_mut() {
-            Some(s) => s.process(Some(&mono)),
+            Some(s) => s.process_int16(Some(&mono)),
             None => Ok(mono),
         }
     }
@@ -58,19 +58,34 @@ impl Resampler {
     /// What the resampler still holds (a few ms), once, at the end of the stream.
     pub fn flush(mut self) -> Result<Vec<i16>, ResampleError> {
         match self.soxr.as_mut() {
-            Some(s) => s.process(None),
+            Some(s) => s.process_int16(None),
             None => Ok(Vec::new()),
         }
     }
 }
 
-// libsoxr resampling one channel, high quality, with its float output rounded here to int16 as the libsoxr fork in
-// Python's soxr wheel does: soxr-sys builds upstream libsoxr, whose int16 dither is seeded from the clock.
+// Python's `soxr.ResampleStream(in_rate, out_rate, 1, dtype="float32")`: mono float32 in and out, never rounded.
+pub(crate) struct FloatStream(Soxr);
+
+impl FloatStream {
+    pub(crate) fn new(in_rate: u32, out_rate: u32) -> Result<Self, ResampleError> {
+        Soxr::new(in_rate, out_rate, true).map(FloatStream)
+    }
+
+    // `resample_chunk(x)`, not the last one: an empty chunk gives nothing.
+    pub(crate) fn process(&mut self, x: &[f32]) -> Result<Vec<f32>, ResampleError> {
+        Ok(self.0.process(Some(x))?.concat())
+    }
+}
+
+// libsoxr resampling one channel, high quality. For int16, its float output is rounded here to int16 as the libsoxr
+// fork in Python's soxr wheel does: soxr-sys builds upstream libsoxr, whose int16 dither is seeded from the clock.
 struct Soxr {
     handle: sys::soxr_t,
     io_ratio: f64,
     out_buf: usize,
     seed: u64,
+    in_size: usize, // bytes of one input sample, as the handle was created for
 }
 
 // SAFETY: the handle is owned by this value alone and libsoxr keeps no thread-local state for it.
@@ -84,7 +99,7 @@ fn error(e: sys::soxr_error_t) -> ResampleError {
 }
 
 impl Soxr {
-    fn new(in_rate: u32, out_rate: u32) -> Result<Self, ResampleError> {
+    fn new(in_rate: u32, out_rate: u32, float_in: bool) -> Result<Self, ResampleError> {
         let (a, b) = (f64::from(in_rate), f64::from(out_rate));
         // python-soxr's check_io_ratio: libsoxr hangs or crashes outside this range
         if !(a > 0.0 && b > 0.0) {
@@ -94,13 +109,23 @@ impl Soxr {
         if !(4e-6 < io_ratio && io_ratio < 1e9) {
             return Err(ResampleError("I/O ratio out of range".into()));
         }
-        // int16 in, float32 out at int16 scale: libsoxr scales by full_scale(out) / full_scale(in) = 1 / 32768
-        let io = sys::soxr_io_spec {
-            itype: sys::soxr_datatype_t_SOXR_INT16_I,
-            otype: sys::soxr_datatype_t_SOXR_FLOAT32_I,
-            scale: 32768.0,
-            e: ptr::null_mut(),
-            flags: 8, // SOXR_NO_DITHER: the dither is applied in `round`
+        let io = if float_in {
+            sys::soxr_io_spec {
+                itype: sys::soxr_datatype_t_SOXR_FLOAT32_I,
+                otype: sys::soxr_datatype_t_SOXR_FLOAT32_I,
+                scale: 1.0,
+                e: ptr::null_mut(),
+                flags: 0,
+            }
+        } else {
+            // int16 in, float32 out at int16 scale: libsoxr scales by full_scale(out) / full_scale(in) = 1 / 32768
+            sys::soxr_io_spec {
+                itype: sys::soxr_datatype_t_SOXR_INT16_I,
+                otype: sys::soxr_datatype_t_SOXR_FLOAT32_I,
+                scale: 32768.0,
+                e: ptr::null_mut(),
+                flags: 8, // SOXR_NO_DITHER: the dither is applied in `round`
+            }
         };
         let mut err: sys::soxr_error_t = ptr::null();
         // SAFETY: the specs outlive the call; soxr_create copies them. A null runtime spec is its default, as Python's.
@@ -119,24 +144,42 @@ impl Soxr {
             io_ratio,
             out_buf: 0,
             seed,
+            in_size: if float_in { 4 } else { 2 },
         })
     }
 
-    // python-soxr's CSoxr::process for one mono chunk (`None`: the last call, which flushes).
-    fn process(&mut self, chunk: Option<&[i16]>) -> Result<Vec<i16>, ResampleError> {
-        let ilen = chunk.map_or(0, <[i16]>::len);
+    fn process_int16(&mut self, chunk: Option<&[i16]>) -> Result<Vec<i16>, ResampleError> {
+        let mut out = Vec::new();
+        for block in self.process(chunk)? {
+            self.round(&block, &mut out);
+        }
+        Ok(out)
+    }
+
+    // python-soxr's CSoxr::process for one mono chunk (`None`: the last call, which flushes): libsoxr's output of each
+    // call, in order.
+    fn process<T>(&mut self, chunk: Option<&[T]>) -> Result<Vec<Vec<f32>>, ResampleError> {
+        // libsoxr reads `ilen` samples of the type the handle was created for
+        assert_eq!(
+            size_of::<T>(),
+            self.in_size,
+            "input samples of the wrong type"
+        );
+        let ilen = chunk.map_or(0, <[T]>::len);
         // SAFETY: the handle is valid until drop.
         let mut req_len =
             unsafe { sys::soxr_delay(self.handle) } + ilen as f64 / self.io_ratio + 2.0;
-        let mut out = Vec::new();
+        let (mut blocks, mut total) = (Vec::new(), 0usize);
         let mut input = chunk.filter(|c| !c.is_empty());
         if input.is_some() {
             loop {
                 let olen = self.grow(req_len);
-                self.call(input, olen, &mut out)?;
+                let y = self.call(input, olen - total)?;
+                total += y.len();
+                blocks.push(y);
                 // soxr took the whole input; later calls pass none, through a live pointer as Python does
                 input = input.map(|c| &c[..0]);
-                if out.len() < olen {
+                if total < olen {
                     break;
                 }
                 req_len = olen as f64 * 2.0;
@@ -145,14 +188,16 @@ impl Soxr {
         if chunk.is_none() {
             loop {
                 let olen = self.grow(req_len);
-                self.call(None, olen, &mut out)?;
-                if out.len() < olen {
+                let y = self.call(None::<&[T]>, olen - total)?;
+                total += y.len();
+                blocks.push(y);
+                if total < olen {
                     break;
                 }
                 req_len = olen as f64 * 2.0;
             }
         }
-        Ok(out)
+        Ok(blocks)
     }
 
     // python-soxr keeps one output buffer that only grows; its size bounds every call's output.
@@ -161,17 +206,12 @@ impl Soxr {
         self.out_buf
     }
 
-    fn call(
-        &mut self,
-        input: Option<&[i16]>,
-        olen: usize,
-        out: &mut Vec<i16>,
-    ) -> Result<(), ResampleError> {
-        let room = olen - out.len();
+    fn call<T>(&mut self, input: Option<&[T]>, room: usize) -> Result<Vec<f32>, ResampleError> {
         let mut y = vec![0f32; room];
         let mut done = 0usize;
         let (ip, il) = input.map_or((ptr::null(), 0), |x| (x.as_ptr().cast(), x.len()));
-        // SAFETY: `ip` is null or points at `il` samples; `y` has room for `room` floats.
+        // SAFETY: `ip` is null or points at `il` samples of the type the handle was created for; `y` has room for
+        // `room` floats.
         let e = unsafe {
             sys::soxr_process(
                 self.handle,
@@ -186,8 +226,8 @@ impl Soxr {
         if !e.is_null() {
             return Err(error(e));
         }
-        self.round(&y[..done], out);
-        Ok(())
+        y.truncate(done);
+        Ok(y)
     }
 
     // The fork's lsx_rint16_clip_dither_f with libsoxr's x64 MSVC rint16D: TPDF dither of up to ±31/32, two random

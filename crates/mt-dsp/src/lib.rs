@@ -1,5 +1,6 @@
 //! Audio signal processing, ported from the Python `mt` modules.
 
+pub mod echo;
 mod levels;
 pub mod pitch;
 mod player;
