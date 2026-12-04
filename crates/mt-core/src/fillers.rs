@@ -130,7 +130,7 @@ fn final_sigma(chars: &[char], i: usize) -> bool {
 
 /// Python's `str.lower`, character by character so that the Unicode 15.0 exceptions and Python's sigma rule
 /// apply, not the newer tables `str::to_lowercase` would use.
-fn lower(s: &str) -> String {
+pub(crate) fn lower(s: &str) -> String {
     let chars: Vec<char> = s.chars().collect();
     let mut out = String::with_capacity(s.len());
     for (i, &c) in chars.iter().enumerate() {
