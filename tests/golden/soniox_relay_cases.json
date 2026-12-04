@@ -1,0 +1,196 @@
+{
+ "sessions": [
+  {
+   "id": "switch-language",
+   "tags": ["from-test-speak-switch-language", "switch", "old-waits", "every-frame-kept"],
+   "src": "vi", "dst": "en", "voice": "Adrian", "live": {"voice": true},
+   "switches": [{"at": 10, "langs": ["vi", "ko"]}],
+   "stt": [
+    [{"finalized": true, "wait_ms": 300, "send": [{"tokens": [
+      {"text": "Xin chào.", "is_final": true, "translation_status": "original"},
+      {"text": "[en] Hello.", "is_final": true, "translation_status": "translation"},
+      {"text": "<fin>", "is_final": true}]}]}],
+    [{"after": 1, "send": [{"tokens": [
+      {"text": "Cảm ơn.", "is_final": true, "translation_status": "original"},
+      {"text": "[ko] Thanks.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "listen-switch-language",
+   "tags": ["from-test-listen-switch-language", "switch", "base-ms", "speakers-anew", "auto-source"],
+   "src": "auto", "dst": "vi", "voice": "Adrian", "diarize": true,
+   "live": {"voice": true, "voice_per_speaker": true, "voice_by_gender": true},
+   "pitch": {"speakers": {"1": {"gender": "m", "hz": [120, 122]}}},
+   "switches": [{"at": 10, "langs": ["ko", "en"]}],
+   "stt": [
+    [{"after": 2, "send": [{"tokens": [
+      {"text": "Hi.", "is_final": true, "translation_status": "original", "speaker": "1", "start_ms": 100, "end_ms": 180},
+      {"text": "[vi] Hi.", "is_final": true, "translation_status": "translation", "speaker": "1"},
+      {"text": "<end>", "is_final": true}]}]}],
+    [{"after": 2, "send": [{"tokens": [
+      {"text": "Hi.", "is_final": true, "translation_status": "original", "speaker": "1", "start_ms": 100, "end_ms": 180},
+      {"text": "[en] Hi.", "is_final": true, "translation_status": "translation", "speaker": "1"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "switch-voices-anew",
+   "tags": ["switch", "speakers-anew", "voice-per-speaker"],
+   "src": "en", "dst": "vi", "voice": "Adrian", "diarize": true,
+   "live": {"voice": true, "voice_per_speaker": true},
+   "switches": [{"at": 4, "after_said": 2, "langs": ["en", "ko"]}],
+   "stt": [
+    [{"after": 1, "send": [{"tokens": [
+      {"text": "One.", "is_final": true, "translation_status": "original", "speaker": "1", "start_ms": 10, "end_ms": 50},
+      {"text": "Một.", "is_final": true, "translation_status": "translation", "speaker": "1"},
+      {"text": "<end>", "is_final": true}]}]},
+     {"after_said": 1, "send": [{"tokens": [
+      {"text": "Two.", "is_final": true, "translation_status": "original", "speaker": "2", "start_ms": 60, "end_ms": 90},
+      {"text": "Hai.", "is_final": true, "translation_status": "translation", "speaker": "2"},
+      {"text": "<end>", "is_final": true}]}]}],
+    [{"after": 1, "send": [{"tokens": [
+      {"text": "Three.", "is_final": true, "translation_status": "original", "speaker": "2", "start_ms": 10, "end_ms": 50},
+      {"text": "Set.", "is_final": true, "translation_status": "translation", "speaker": "2"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "switch-pending-read-in-old-language",
+   "tags": ["switch", "pending-flushed"],
+   "src": "vi", "dst": "en", "voice": "Adrian", "live": {"voice": true},
+   "switches": [{"at": 5, "langs": ["vi", "ja"]}],
+   "stt": [
+    [{"after": 2, "send": [{"tokens": [
+      {"text": "Một nửa", "is_final": true, "translation_status": "original"},
+      {"text": "Half", "is_final": true, "translation_status": "translation"}]}]},
+     {"finalized": true, "send": [{"tokens": [{"text": "<fin>", "is_final": true}]}]}],
+    [{"after_said": 1, "send": [{"tokens": [
+      {"text": "Xong.", "is_final": true, "translation_status": "original"},
+      {"text": "[ja] Done.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "two-switches",
+   "tags": ["switch", "chain"],
+   "src": "vi", "dst": "en", "voice": "Adrian", "live": {"voice": true},
+   "switches": [{"at": 5, "langs": ["vi", "ko"]}, {"at": 10, "langs": ["vi", "ja"]}],
+   "stt": [
+    [{"finalized": true, "wait_ms": 300, "send": [{"tokens": [
+      {"text": "Một.", "is_final": true, "translation_status": "original"},
+      {"text": "[en] One.", "is_final": true, "translation_status": "translation"},
+      {"text": "<fin>", "is_final": true}]}]}],
+    [{"finalized": true, "send": [{"tokens": [
+      {"text": "Hai.", "is_final": true, "translation_status": "original"},
+      {"text": "[ko] Two.", "is_final": true, "translation_status": "translation"},
+      {"text": "<fin>", "is_final": true}]}]}],
+    [{"after": 1, "send": [{"tokens": [
+      {"text": "Ba.", "is_final": true, "translation_status": "original"},
+      {"text": "[ja] Three.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "switch-to-same-languages",
+   "tags": ["no-switch"],
+   "src": "vi", "dst": "en", "voice": "Adrian", "live": {"voice": true},
+   "switches": [{"at": 3, "langs": ["vi", "en"]}],
+   "stt": [
+    [{"after": 6, "send": [{"tokens": [
+      {"text": "Vẫn vậy.", "is_final": true, "translation_status": "original"},
+      {"text": "Still the same.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "replay-line",
+   "tags": ["from-test-speak-replay-line", "replay", "replay-after-sentence", "replay-once", "replay-once-voice-off"],
+   "src": "vi", "dst": "en", "voice": "Adrian", "live": {"voice": true},
+   "replays": [{"at": 5, "text": "안녕하세요.", "lang": "ko", "token": [1, 7, "ko"]}],
+   "stt": [
+    [{"after": 2, "send": [{"tokens": [
+      {"text": "Tôi nghĩ", "is_final": true, "translation_status": "original"},
+      {"text": "I think", "is_final": true, "translation_status": "translation"}]}]},
+     {"after_said": 1, "send": [{"tokens": [
+      {"text": " nó chạy.", "is_final": true, "translation_status": "original"},
+      {"text": " it works.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ],
+   "once": [
+    {"voice": "Maya", "text": "Hello again.", "lang": "en", "token": [2, 8, "en"]},
+    {"voice": "Maya", "text": "Hello.", "lang": "en", "token": [3, 9, "en"], "live": {"voice": false}}
+   ]
+  },
+  {
+   "id": "replay-leaves-connection-language",
+   "tags": ["from-test-replay-leaves-connection-language", "replay", "connection-language-kept"],
+   "src": "en", "dst": "vi", "voice": "Adrian", "live": {"voice": true},
+   "replays": [{"at": 3, "text": "Hello", "lang": "en", "token": [1, 7, "en"]}],
+   "stt": [
+    [{"after_said": 1, "send": [{"tokens": [
+      {"text": "Hi there.", "is_final": true, "translation_status": "original"},
+      {"text": "Xin chào.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "replay-connection-dropped",
+   "tags": ["from-test-replay-leaves-connection-language", "replay", "replay-dropped"],
+   "src": "en", "dst": "vi", "voice": "Adrian", "live": {"voice": true},
+   "replays": [{"at": 3, "text": "Hi", "lang": "en", "token": [1, 8, "en"]}],
+   "tts_drops": [1],
+   "stt": [
+    [{"after_said": 1, "send": [{"tokens": [
+      {"text": "Again.", "is_final": true, "translation_status": "original"},
+      {"text": "Lần nữa.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "replay-tts-error",
+   "tags": ["replay", "replay-error"],
+   "src": "en", "dst": "vi", "voice": "Adrian", "live": {"voice": true},
+   "replays": [{"at": 3, "text": "Hi", "lang": "ko", "token": [1, 9, "ko"]}],
+   "tts_errors": [1],
+   "stt": [
+    [{"after_said": 1, "send": [{"tokens": [
+      {"text": "Then.", "is_final": true, "translation_status": "original"},
+      {"text": "Rồi.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "replay-voice-off",
+   "tags": ["replay", "replay-voice-off"],
+   "src": "en", "dst": "vi", "voice": "Adrian", "live": {"voice": false},
+   "replays": [{"at": 3, "text": "Hi", "lang": "en", "token": [1, 10, "en"]}],
+   "stt": [
+    [{"after": 8, "send": [{"tokens": [
+      {"text": "Quiet.", "is_final": true, "translation_status": "original"},
+      {"text": "Yên lặng.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ]
+  },
+  {
+   "id": "switch-then-replay",
+   "tags": ["switch", "replay", "replay-after-switch"],
+   "src": "vi", "dst": "en", "voice": "Adrian", "live": {"voice": true},
+   "switches": [{"at": 5, "langs": ["vi", "ko"]}],
+   "replays": [{"at": 6, "after_said": 1, "text": "こんにちは。", "lang": "ja", "token": [1, 11, "ja"]}],
+   "stt": [
+    [{"finalized": true, "send": [{"tokens": [
+      {"text": "Một.", "is_final": true, "translation_status": "original"},
+      {"text": "[en] One.", "is_final": true, "translation_status": "translation"},
+      {"text": "<fin>", "is_final": true}]}]}],
+    [{"after_said": 2, "send": [{"tokens": [
+      {"text": "Hai.", "is_final": true, "translation_status": "original"},
+      {"text": "[ko] Two.", "is_final": true, "translation_status": "translation"},
+      {"text": "<end>", "is_final": true}]}]}]
+   ],
+   "once": [
+    {"voice": "Daniel, Maya", "text": "다시.", "lang": "ko", "token": [2, 12, "ko"], "live": {"tts_speed": 1.2}}
+   ]
+  }
+ ]
+}

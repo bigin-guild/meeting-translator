@@ -1,38 +1,49 @@
 //! `mt/soniox.py`'s `speak()` on one connection: the STT client's final translations gathered into sentences
 //! (`SentenceBuffer`, flushed at sentence ends, pauses and endpoints), tidied (`fillers`), each read in its speaker's
 //! voice (`Voices`, by gender when asked) through one warm TTS connection. Only final text is read: speech cannot be
-//! taken back the way a caption can be corrected. A language switch, a line read again (C17), two overlapping voices
-//! (C18) and the echo check (C20) are not here; `Feed` and `Gate` are the parts of `_Relay` the switch builds on.
+//! taken back the way a caption can be corrected. New languages move the audio to a new STT connection without a gap
+//! (`_Relay`), and a transcript line can be read again between sentences (`_replay`, `replay_once`). Two overlapping
+//! voices (C18) and the echo check (C20) are not here.
 
 use std::collections::HashMap;
 use std::fmt;
-use std::pin::pin;
+use std::future::Future;
+use std::panic::AssertUnwindSafe;
+use std::pin::{Pin, pin};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use futures_util::{Stream, StreamExt, stream};
-use mt_core::events::{Event, Num, Pitch, VoicePick};
+use futures_util::stream::FuturesUnordered;
+use futures_util::{FutureExt, Stream, StreamExt, stream};
+use mt_core::events::{Event, Num, Pitch, ReplayToken, Replayed, VoicePick};
 use mt_core::fillers::{Repeats, backchannel, clean};
 use mt_core::text::{SentenceBuffer, strip};
 use mt_core::voices::{Gender, Voices, voice_gender};
 use tokio::sync::{mpsc, watch};
 
-use super::Output;
 use super::client::{
     AudioError, Chunk, ClientError, IN_RATE, Meter, Options, Server, T0, lock, translate,
 };
 use super::tts::{Tts, TtsError, TtsServer};
+use super::{Output, Repair, RepairFn};
 
 /// A speaker's pitch is logged again once it moved this much (Hz), or when the verdict changed.
 pub const PITCH_LOG_STEP_HZ: i64 = 5;
 /// `SentenceBuffer`'s cut for a run-on sentence, as Python's default.
 const MAX_CHARS: usize = 220;
 
+/// What `replayed` says when the line was not read, in Python's words.
+const VOICE_OFF: &str = "Giọng dịch của chiều Nói đang tắt.";
+const REPLAY_LOST: &str = "Mất kết nối giọng đọc, câu chưa được đọc vào cuộc họp.";
+const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.";
+
 pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;
+pub type Clock = Arc<dyn Fn() -> f64 + Send + Sync>;
 type Span = (f64, f64);
 
 /// Settings read for every sentence, so they can change while `speak` runs.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Live {
     /// False: captions only, nothing is read.
     pub voice: bool,
@@ -44,6 +55,9 @@ pub struct Live {
     pub voice_per_speaker: bool,
     /// ... a man's or a woman's, by the pitch of their voice.
     pub voice_by_gender: bool,
+    /// (source, target) now; `None`: the ones `speak` started with. Changed while running, the audio moves to a new
+    /// connection without stopping the audio or the voice.
+    pub langs: Option<(String, String)>,
 }
 
 impl Default for Live {
@@ -54,7 +68,49 @@ impl Default for Live {
             speak_same: false,
             voice_per_speaker: false,
             voice_by_gender: false,
+            langs: None,
         }
+    }
+}
+
+/// A transcript line to read again: its text, the language it is read in, and the token `replayed` answers with.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Line {
+    pub text: String,
+    pub lang: String,
+    pub token: ReplayToken,
+}
+
+/// Where a line read again goes (`Speak::replayers`, Python's `Live.replayers`): the voice of the `speak` started last
+/// that still runs.
+#[derive(Clone, Default)]
+pub struct Replayers(Arc<Mutex<Vec<Taker>>>);
+
+/// A running `speak`'s voice worker, by id.
+type Taker = (u64, mpsc::UnboundedSender<Item>);
+
+impl Replayers {
+    /// Reads `line` after the sentence being read, answered by a `replayed` event; false when no `speak` takes lines.
+    pub fn replay(&self, line: Line) -> bool {
+        lock(&self.0)
+            .last()
+            .is_some_and(|(_, tx)| tx.send(Item::Say(line)).is_ok())
+    }
+
+    /// No `speak` takes lines.
+    pub fn is_empty(&self) -> bool {
+        lock(&self.0).is_empty()
+    }
+
+    fn add(&self, tx: mpsc::UnboundedSender<Item>) -> u64 {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        lock(&self.0).push((id, tx));
+        id
+    }
+
+    fn remove(&self, id: u64) {
+        lock(&self.0).retain(|(i, _)| *i != id);
     }
 }
 
@@ -109,6 +165,8 @@ pub trait GenderSource: Send {
     fn settled(&self, speaker: Option<&str>) -> bool;
     fn stats(&self, speaker: &str) -> PitchStats;
     fn sentence(&self, start_ms: f64, end_ms: f64) -> SentencePitch;
+    /// A new connection numbers the speakers anew: what was learned of them is dropped, the audio heard is kept.
+    fn restart(&mut self);
 }
 
 /// One connection of `speak`.
@@ -122,8 +180,18 @@ pub struct Speak {
     pub voice: String,
     pub flush: Flush,
     pub live: Arc<Mutex<Live>>,
+    pub replayers: Replayers,
     /// The monotonic clock (s).
-    pub clock: Arc<dyn Fn() -> f64 + Send + Sync>,
+    pub clock: Clock,
+}
+
+/// A line read while no `speak` runs: a TTS connection of its own.
+pub struct ReplayOnce {
+    pub tts: TtsServer,
+    pub api_key: String,
+    /// As `Speak::voice`: the first voice reads it.
+    pub voice: String,
+    pub clock: Clock,
 }
 
 #[derive(Debug)]
@@ -226,13 +294,16 @@ impl<T> Gate<T> {
     }
 }
 
-/// What the STT side hands the voice worker.
+/// What the STT side and the replayers hand the voice worker.
 enum Item {
     Speaker(String),
     /// A final translation and when its original was said.
     Dst(String, Option<Span>),
     Same(String),
     Endpoint,
+    /// A new connection's target language: what is pending is read in the old one first.
+    Lang(String),
+    Say(Line),
     End,
 }
 
@@ -346,14 +417,17 @@ impl Tap {
     }
 
     fn heard(&self, speaker: &str, start_ms: f64, end_ms: f64) {
-        let live = *lock(&self.live);
+        let by_gender = {
+            let live = lock(&self.live);
+            live.voice_per_speaker && live.voice_by_gender
+        };
         let events = {
             let mut s = lock(&self.shared);
             s.seg_open = Some(match s.seg_open {
                 None => (start_ms, end_ms),
                 Some((a, b)) => (a, b.max(end_ms)),
             });
-            if live.voice_per_speaker && live.voice_by_gender {
+            if by_gender {
                 let changed = s.genders.speech(speaker, start_ms, end_ms);
                 s.report(changed)
             } else {
@@ -364,27 +438,60 @@ impl Tap {
     }
 }
 
-/// The voice worker: gathers what the STT side hands it into sentences and reads them one after the other.
+/// The voice worker: gathers what the STT side hands it into sentences and reads them one after the other, with the
+/// lines asked for again in between.
 struct Worker {
     tts: Tts,
     rx: mpsc::UnboundedReceiver<Item>,
     shared: Arc<Mutex<Shared>>,
     live: Arc<Mutex<Live>>,
-    clock: Arc<dyn Fn() -> f64 + Send + Sync>,
+    clock: Clock,
     emit: Emit,
     flush: Flush,
+    /// The target language of the sentences being released now.
+    lang: String,
+    replayers: Replayers,
+    /// This worker's entry in `replayers`.
+    id: u64,
+}
+
+/// A worker that was aborted retires too; while the thread unwinds it only stops taking lines, since a panic in `emit`
+/// then would abort the process.
+impl Drop for Worker {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            self.replayers.remove(self.id);
+        } else {
+            self.retire();
+        }
+    }
 }
 
 impl Worker {
     async fn work(mut self, mut stop: watch::Receiver<bool>) -> Result<(), TtsError> {
         self.tts.start();
+        // a panic is held until the lines waiting are answered and the connection is closed, as Python's `finally`
         let result = tokio::select! {
             biased;
-            _ = stop.wait_for(|stopped| *stopped) => Ok(()),
-            r = self.run() => r,
+            _ = stop.wait_for(|stopped| *stopped) => Ok(Ok(())),
+            r = AssertUnwindSafe(self.run()).catch_unwind() => r,
         };
+        self.retire();
         self.tts.close().await;
-        result
+        result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    }
+
+    /// Takes no more lines, and answers those asked for but not read: the window must not wait for them forever.
+    fn retire(&mut self) {
+        self.replayers.remove(self.id);
+        while let Ok(item) = self.rx.try_recv() {
+            if let Item::Say(line) = item {
+                (self.emit)(Event::Replayed(Replayed::Failed {
+                    token: line.token,
+                    error: SPEAK_STOPPED.into(),
+                }));
+            }
+        }
     }
 
     async fn run(&mut self) -> Result<(), TtsError> {
@@ -407,7 +514,7 @@ impl Worker {
                 Ok(Some(item)) => item,
             };
             let ended = matches!(item, Item::End);
-            let mut next_speaker = None;
+            let (mut next_speaker, mut next_lang, mut again) = (None, None, None);
             // the sentences now ready were said then; what stays pending
             let (mut span, mut rest) = (held, held);
             let ready = match item {
@@ -432,6 +539,15 @@ impl Worker {
                     buf.push(&text)
                 }
                 Item::Same(text) => buf.push(&text),
+                Item::Lang(lang) => {
+                    next_lang = Some(lang);
+                    buf.flush()
+                }
+                // after the sentence being read; yours stay pending
+                Item::Say(line) => {
+                    again = Some(line);
+                    Vec::new()
+                }
             };
             if strip(buf.pending()).is_empty() {
                 held = None;
@@ -454,15 +570,26 @@ impl Worker {
                     }
                     let voice = self.pick(speaker.as_deref(), &sentence, span);
                     let speed = lock(&self.live).tts_speed;
-                    match self.tts.say(&sentence, voice.as_deref(), None, speed).await {
+                    let said = self
+                        .tts
+                        .say(&sentence, voice.as_deref(), Some(&self.lang), speed)
+                        .await;
+                    match said {
                         Ok(_) => {}
                         Err(TtsError::Server(why)) => (self.emit)(Event::Error(why)),
                         Err(e) => return Err(e),
                     }
                 }
             }
+            if let Some(line) = again {
+                let live = lock(&self.live).clone();
+                replay(&self.tts, &live, &self.emit, line).await?;
+            }
             if next_speaker.is_some() {
                 speaker = next_speaker;
+            }
+            if let Some(lang) = next_lang {
+                self.lang = lang;
             }
             if ended {
                 return Ok(());
@@ -474,12 +601,15 @@ impl Worker {
     /// sentence's own original when clear and the speaker is not settled, else the speaker's verdict; each choice is
     /// reported (`voice_pick`).
     fn pick(&self, speaker: Option<&str>, sentence: &str, span: Option<Span>) -> Option<String> {
-        let live = *lock(&self.live);
-        if !live.voice_per_speaker {
+        let (per_speaker, by_gender) = {
+            let live = lock(&self.live);
+            (live.voice_per_speaker, live.voice_by_gender)
+        };
+        if !per_speaker {
             return None;
         }
         let mut s = lock(&self.shared);
-        if !live.voice_by_gender {
+        if !by_gender {
             return Some(s.voices.get(speaker, None));
         }
         let changed = s.genders.flush();
@@ -523,36 +653,188 @@ impl Worker {
     }
 }
 
-async fn pump<S>(
-    audio: S,
-    feed: &Feed,
-    shared: &Mutex<Shared>,
-    taped: bool,
-) -> Result<(), AudioError>
-where
-    S: Stream<Item = Result<Chunk, AudioError>> + Send,
-{
-    let mut audio = pin!(audio);
-    while let Some(chunk) = audio.next().await {
-        let chunk = chunk?;
-        if taped && let Chunk::Audio(pcm) = &chunk {
-            lock(shared).genders.write(pcm);
+/// A line read again in its own language for this stream only (`_replay`), answered by `replayed`: the line, or why
+/// it was not read. A Soniox error is the answer; another TTS failure is returned.
+async fn replay(tts: &Tts, live: &Live, emit: &Emit, line: Line) -> Result<(), TtsError> {
+    let Line { text, lang, token } = line;
+    let answer = if !live.voice {
+        Replayed::Failed {
+            token,
+            error: VOICE_OFF.into(),
         }
-        feed.put(Some(chunk));
-    }
-    feed.put(None);
+    } else {
+        match tts.say(&text, None, Some(&lang), live.tts_speed).await {
+            Ok(true) => Replayed::Read { token, text, lang },
+            Ok(false) => Replayed::Failed {
+                token,
+                error: REPLAY_LOST.into(),
+            },
+            Err(TtsError::Server(why)) => Replayed::Failed { token, error: why },
+            Err(e) => return Err(e),
+        }
+    };
+    emit(Event::Replayed(answer));
     Ok(())
+}
+
+/// Reads `line` while no `speak` runs (push-to-talk between presses), on a TTS connection opened for it and closed
+/// after; answered by `replayed`, as a line read during `speak`.
+pub async fn replay_once(
+    cfg: ReplayOnce,
+    live: &Live,
+    line: Line,
+    meter: Box<dyn Meter + Send>,
+    emit: Emit,
+) -> Result<(), TtsError> {
+    let tts_emit = Arc::clone(&emit);
+    let tts = Tts::new(
+        cfg.tts,
+        &cfg.api_key,
+        &line.lang,
+        Voices::new(&cfg.voice).main(),
+        cfg.clock,
+        meter,
+        Box::new(move |e| tts_emit(e)),
+    );
+    let result = replay(&tts, live, &emit, line).await;
+    tts.close().await;
+    result
+}
+
+/// What every STT connection is asked besides its languages, and how a connection after a switch is built.
+struct Ask {
+    /// The languages the caller's options were given for, and their hints.
+    given: (String, String),
+    hints: Vec<String>,
+    terms: Vec<String>,
+    translate: bool,
+    translation_terms: Vec<serde_json::Value>,
+    diarize: bool,
+    repair: Option<(Arc<RepairFn>, Duration)>,
+}
+
+impl Ask {
+    fn of(o: &Options) -> Self {
+        Ask {
+            given: (o.src.clone(), o.dst.clone()),
+            hints: o.hints.clone(),
+            terms: o.terms.clone(),
+            translate: o.translate,
+            translation_terms: o.translation_terms.clone(),
+            diarize: o.diarize,
+            repair: o
+                .repair
+                .as_ref()
+                .map(|r| (Arc::clone(&r.repair), r.timeout)),
+        }
+    }
+
+    /// A connection in `langs`: the caller's hints when they were given for them, else hints from them; the repair
+    /// into their target.
+    fn options(&self, langs: &(String, String), clock: &Clock) -> Options {
+        let mut o = Options::new(&langs.0, &langs.1);
+        if *langs == self.given {
+            o.hints = self.hints.clone();
+        }
+        o.terms = self.terms.clone();
+        o.translate = self.translate;
+        o.translation_terms = self.translation_terms.clone();
+        o.diarize = self.diarize;
+        o.repair = self.repair.as_ref().map(|(repair, timeout)| {
+            let clock = Arc::clone(clock);
+            Repair::new(Arc::clone(repair), &langs.1, Box::new(move || clock())).timeout(*timeout)
+        });
+        o
+    }
+}
+
+type Running<'a> = Pin<Box<dyn Future<Output = (usize, Result<(), ClientError>)> + Send + 'a>>;
+
+/// What every STT connection of one `speak` shares.
+struct Dial<'a> {
+    stt: &'a Server,
+    api_key: &'a str,
+    clock: &'a Clock,
+    tap: &'a Tap,
+}
+
+impl<'a> Dial<'a> {
+    /// Connection `k` on `feed`'s audio: its outputs move by `base_ms` (where its audio starts in the whole stream)
+    /// and wait behind `gate` until the connections before it have ended.
+    fn open(
+        &self,
+        k: usize,
+        mut options: Options,
+        feed: &mut Feed,
+        mut meter: Box<dyn Meter + Send>,
+        gate: Arc<Mutex<Gate<Output>>>,
+        base_ms: f64,
+    ) -> Running<'a> {
+        let Dial {
+            stt,
+            api_key,
+            clock,
+            tap,
+        } = *self;
+        options.t0 = feed.t0_asked();
+        let chunks = feed.chunks();
+        Box::pin(async move {
+            let mut on_output = |o: Output| {
+                let o = shifted(o, base_ms);
+                lock(&gate).call(o, &mut |o| tap.output(o));
+            };
+            let r = translate(
+                stt,
+                api_key,
+                options,
+                chunks,
+                &**clock,
+                &mut *meter,
+                &mut on_output,
+            )
+            .await;
+            (k, r)
+        })
+    }
+}
+
+/// A connection's times, which count from its own first sample, moved to where its audio sits in the whole stream.
+fn shifted(o: Output, base_ms: f64) -> Output {
+    let at = |n: Num| Num::Float(ms(n) + base_ms);
+    match o {
+        Output::Speech {
+            speaker,
+            start_ms,
+            end_ms,
+        } => Output::Speech {
+            speaker,
+            start_ms: at(start_ms),
+            end_ms: end_ms.map(at),
+        },
+        Output::Event(Event::Mishear(mut m)) => {
+            m.start_ms = m.start_ms.map(at);
+            m.end_ms = m.end_ms.map(at);
+            Output::Event(Event::Mishear(m))
+        }
+        o => o,
+    }
 }
 
 /// `translate` plus the voice: every STT event is passed to `emit`, then final translations are read through Soniox
 /// TTS, which adds `tts_start`, `audio`, `tts_end` (track 0), `voice_pick` and `pitch` (with `voice_by_gender`), and
 /// `error` for a sentence Soniox refused. `genders` hears the audio sent when diarizing (or repairing) and gives each
-/// speaker's gender. A failing STT connection or audio source stops the voice at once (the backlog is not read).
+/// speaker's gender. `stt_meter` gives each STT connection its meter.
+///
+/// When `Live::langs` changes, the audio from that chunk on goes to a new connection at once, and the old one is
+/// finalized and ends: what was said before is still translated and read in the old language, then `target` and the
+/// new connection's results follow, with the speakers numbered anew. A line given to `Speak::replayers` is read after
+/// the sentence being read. A failing STT connection or audio source stops the voice at once (the backlog is not
+/// read, lines waiting are answered that the voice stopped).
 pub async fn speak<S>(
     cfg: Speak,
     audio: S,
     genders: Box<dyn GenderSource>,
-    stt_meter: &mut (dyn Meter + Send),
+    stt_meter: &mut (dyn FnMut() -> Box<dyn Meter + Send> + Send),
     tts_meter: Box<dyn Meter + Send>,
     emit: Emit,
 ) -> Result<(), SpeakError>
@@ -563,19 +845,24 @@ where
         stt,
         tts,
         api_key,
-        mut options,
+        options,
         voice,
         flush,
         live,
+        replayers,
         clock,
     } = cfg;
     let taped = options.diarize || options.repair.is_some();
+    let diarize = options.diarize;
+    let ask = Ask::of(&options);
+    let given = (options.src.clone(), options.dst.clone());
+    let mut langs = lock(&live).langs.clone().unwrap_or_else(|| given.clone());
     let voices = Voices::new(&voice);
     let tts_emit = Arc::clone(&emit);
     let tts = Tts::new(
         tts,
         &api_key,
-        &options.dst,
+        &langs.1,
         voices.main(),
         Arc::clone(&clock),
         tts_meter,
@@ -591,6 +878,7 @@ where
     }));
     let (tx, rx) = mpsc::unbounded_channel();
     let (stop, stopped) = watch::channel(false);
+    let id = replayers.add(tx.clone());
     let worker = tokio::spawn(
         Worker {
             tts,
@@ -600,45 +888,126 @@ where
             clock: Arc::clone(&clock),
             emit: Arc::clone(&emit),
             flush,
+            lang: langs.1.clone(),
+            replayers,
+            id,
         }
         .work(stopped),
     );
 
-    let mut feed = Feed::new(Arc::clone(&clock));
-    options.t0 = feed.t0_asked();
-    let chunks = feed.chunks();
     let tap = Tap {
         shared: Arc::clone(&shared),
-        live,
+        live: Arc::clone(&live),
         tx: tx.clone(),
-        emit,
-        diarize: options.diarize,
+        emit: Arc::clone(&emit),
+        diarize,
     };
-    let mut gate = Gate::new(true);
-    let mut on_output = |o: Output| gate.call(o, &mut |o| tap.output(o));
-    let result = {
-        let mut stt_run = pin!(translate(
-            &stt,
-            &api_key,
-            options,
-            chunks,
-            &*clock,
-            stt_meter,
-            &mut on_output
-        ));
-        let mut pumping = pin!(pump(audio, &feed, &shared, taped));
-        let mut fed = false;
-        loop {
-            tokio::select! {
-                biased;
-                r = &mut stt_run => break r.map_err(SpeakError::Stt),
-                r = &mut pumping, if !fed => match r {
-                    Ok(()) => fed = true,
-                    Err(e) => break Err(SpeakError::Audio(e)),
-                },
+    // a new connection's target and speakers, once every connection before it has ended
+    let switched = |langs: &(String, String)| {
+        {
+            let mut s = lock(&shared);
+            // the old connection's audio times mean nothing to the new one
+            s.seg_open = None;
+            s.seg_dst = None;
+            if diarize {
+                s.voices = Voices::new(&voice);
+                s.genders.restart();
+                s.logged.clear();
+                s.by_dst = false;
             }
         }
+        let _ = tx.send(Item::Lang(langs.1.clone()));
+        emit(Event::Target(langs.0.clone(), langs.1.clone()));
     };
+
+    let mut feed = Feed::new(Arc::clone(&clock));
+    let first = if langs == given {
+        options
+    } else {
+        ask.options(&langs, &clock)
+    };
+    let mut gates = vec![Arc::new(Mutex::new(Gate::new(true)))];
+    let mut conn_langs = vec![langs.clone()];
+    let mut results: Vec<Option<Result<(), ClientError>>> = vec![None];
+    let dial = Dial {
+        stt: &stt,
+        api_key: &api_key,
+        clock: &clock,
+        tap: &tap,
+    };
+    let mut running: FuturesUnordered<Running> = FuturesUnordered::new();
+    running.push(dial.open(0, first, &mut feed, stt_meter(), Arc::clone(&gates[0]), 0.0));
+    // the connection whose results are being handed on: those after it wait
+    let mut head = 0;
+    let mut audio = pin!(audio);
+    let mut fed = false;
+    // where the chunk being handed on starts in the whole stream (ms), counted only when the audio is taped
+    let (mut samples, mut at_ms) = (0u64, 0.0);
+    let result = loop {
+        tokio::select! {
+            biased;
+            Some((k, r)) = running.next() => {
+                results[k] = Some(r);
+                let mut failed = None;
+                while head < results.len() {
+                    match results[head].take() {
+                        None => break,
+                        Some(Err(e)) => {
+                            failed = Some(e);
+                            break;
+                        }
+                        Some(Ok(())) => {
+                            results[head] = Some(Ok(()));
+                            head += 1;
+                            if head < gates.len() {
+                                switched(&conn_langs[head]);
+                                lock(&gates[head]).release(&mut |o| tap.output(o));
+                            }
+                        }
+                    }
+                }
+                if let Some(e) = failed {
+                    break Err(SpeakError::Stt(e));
+                }
+                if head == results.len() {
+                    break Ok(());
+                }
+            }
+            chunk = audio.next(), if !fed => match chunk {
+                None => {
+                    feed.put(None);
+                    fed = true;
+                }
+                Some(Err(e)) => break Err(SpeakError::Audio(e)),
+                Some(Ok(chunk)) => {
+                    if taped && let Chunk::Audio(pcm) = &chunk {
+                        at_ms = samples as f64 * 1000.0 / f64::from(IN_RATE);
+                        samples += pcm.len() as u64 / 2;
+                        lock(&shared).genders.write(pcm);
+                    }
+                    let want = lock(&live).langs.clone();
+                    if let Some(want) = want
+                        && want != langs
+                        && !matches!(chunk, Chunk::Finalize)
+                    {
+                        feed.put(Some(Chunk::Finalize));
+                        feed.put(None);
+                        langs = want;
+                        feed = Feed::new(Arc::clone(&clock));
+                        let k = results.len();
+                        gates.push(Arc::new(Mutex::new(Gate::new(false))));
+                        conn_langs.push(langs.clone());
+                        results.push(None);
+                        let options = ask.options(&langs, &clock);
+                        let gate = Arc::clone(&gates[k]);
+                        running.push(dial.open(k, options, &mut feed, stt_meter(), gate, at_ms));
+                    }
+                    feed.put(Some(chunk));
+                }
+            },
+        }
+    };
+    drop(running);
     if result.is_err() {
         stop.send_replace(true);
     } else {
