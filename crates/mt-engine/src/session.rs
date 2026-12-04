@@ -2,6 +2,8 @@
 //! (`mt/session.py` at tag `python-baseline-2026-12-03`, and the silence hint of `app.py`), without `Session` itself.
 
 mod cable;
+mod lang_key;
+mod mic;
 mod original;
 mod record;
 mod routing;
@@ -28,6 +30,8 @@ pub use crate::soniox::speak::Clock;
 pub use cable::{
     APP_AUDIBLE, FOLLOW_EVERY_S, QUIET_APP, app_playing, cable_level_notes, follow_default,
 };
+pub use lang_key::{LANG_NAMES, LangPick, LangSwitch, pick_speak_lang};
+pub use mic::{IdleVoice, MicRouting, Speaking};
 pub use original::{Listening, Original, listen_gain};
 pub use record::{OnError, RawLog, Recorder, VoiceRecorder, recorded};
 pub use routing::Routing;
