@@ -96,6 +96,9 @@ pub struct Session {
     ctx: Arc<Ctx>,
     handle: Handle,
     runs: Mutex<[Option<Run>; 2]>,
+    // each direction's voice while it may play: an old run clears it only when it ends, before the next run opens its
+    // own (Python's `players`)
+    players: [Arc<Mutex<Option<Player>>>; 2],
     stop: Mutex<Option<oneshot::Sender<()>>>,
     thread: Mutex<Option<thread::JoinHandle<()>>>,
     thread_id: thread::ThreadId,
@@ -144,6 +147,7 @@ impl Session {
             }),
             handle,
             runs: Mutex::default(),
+            players: Default::default(),
             stop: Mutex::new(Some(stop)),
             thread: Mutex::new(Some(thread)),
         })
@@ -160,9 +164,14 @@ impl Session {
             old.task
         });
         let cancel = Cancel::new();
-        let task = self
-            .handle
-            .spawn(run(self.ctx.clone(), dir, plan, previous, cancel.clone()));
+        let task = self.handle.spawn(run(
+            self.ctx.clone(),
+            dir,
+            plan,
+            previous,
+            cancel.clone(),
+            self.players[slot(dir)].clone(),
+        ));
         runs[slot(dir)] = Some(Run { cancel, task });
     }
 
@@ -170,6 +179,13 @@ impl Session {
         if let Some(r) = &lock(&self.runs)[slot(dir)] {
             r.cancel.cancel();
         }
+    }
+
+    /// The translated voice of this direction is playing now.
+    pub fn speaking(&self, dir: Direction) -> bool {
+        lock(&self.players[slot(dir)])
+            .as_ref()
+            .is_some_and(Player::active)
     }
 
     pub fn running(&self, dir: Direction) -> bool {
@@ -274,6 +290,8 @@ impl Voice {
 #[derive(Default)]
 struct Opened {
     voice: Option<Voice>,
+    /// The voice's player while it may play, for `Session::speaking`.
+    speaking: Arc<Mutex<Option<Player>>>,
     relay: Option<Arc<Relay>>,
     follow: Option<JoinHandle<()>>,
 }
@@ -281,6 +299,7 @@ struct Opened {
 impl Drop for Opened {
     // Only when the run did not reach its cleanup (its task dropped by the runtime): nothing may stay open.
     fn drop(&mut self) {
+        lock(&self.speaking).take();
         if let Some(f) = self.follow.take() {
             f.abort();
         }
@@ -368,6 +387,7 @@ async fn run(
     mut plan: Plan,
     previous: Option<JoinHandle<()>>,
     cancel: Cancel,
+    speaking: Arc<Mutex<Option<Player>>>,
 ) {
     if let Some(p) = previous {
         let _ = p.await; // the old run releases its devices first
@@ -384,6 +404,7 @@ async fn run(
     };
     let ev = ending.emit();
     let mut opened = Opened::default();
+    opened.speaking = speaking;
     let captures = Captures::default();
     let work = AssertUnwindSafe(body(&ctx, dir, &mut plan, &mut opened, &captures, &ev));
     match cancel.run(work.catch_unwind()).await {
@@ -402,6 +423,7 @@ async fn run(
     if let Some(relay) = opened.relay.take() {
         finish(move || relay.close()).await;
     }
+    lock(&opened.speaking).take();
     if let Some(voice) = opened.voice.take() {
         voice.close().await;
     }
@@ -509,6 +531,7 @@ async fn body(
             }
         };
         player.set_gain(plan.voice_gain);
+        *lock(&opened.speaking) = Some(player.clone());
         let voice = opened.voice.insert(Voice {
             player,
             name,
