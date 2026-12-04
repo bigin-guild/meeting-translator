@@ -1,0 +1,337 @@
+{
+ "words": [
+  {"id": "from-test-echo-guard", "in": "So I'm going to I'm going to run all 3 today all the way through."},
+  {"id": "vi-precomposed", "in": "Tôi đồng ý, chúng ta sẽ làm việc đó."},
+  {"id": "vi-decomposed", "in": "Tôi đồng ý, chúng ta sẽ làm việc đó."},
+  {"id": "vi-upper", "in": "ĐỒNG Ý VỚI ANH, CẢM ƠN NHÉ"},
+  {"id": "cjk-japanese", "in": "会議を始めます。"},
+  {"id": "cjk-korean", "in": "회의를 시작합니다"},
+  {"id": "cjk-chinese-mixed-latin", "in": "Q3会议abc开始, ok"},
+  {"id": "cjk-katakana-long-mark", "in": "テスト・データー"},
+  {"id": "cjk-range-edges", "in": "぀ぁヿ㄀㏿㐀鿿ꀀ꯿가힣힯ힰ"},
+  {"id": "cjk-halfwidth-katakana", "in": "ｶﾀｶﾅ ﾃｽﾄ"},
+  {"id": "apostrophe-in-words", "in": "I'm sure it's rock'n'roll, isn't it?"},
+  {"id": "apostrophe-edges", "in": "'quoted' don''t o' 'tis x'y' ''"},
+  {"id": "apostrophe-curly", "in": "I’m sure it’s fine"},
+  {"id": "apostrophe-cjk", "in": "会'議 a'会"},
+  {"id": "numbers-ascii", "in": "Run 3 tests at 3.5 GHz, 30% of Q3 on 2026-12-04."},
+  {"id": "numbers-unicode", "in": "½ x² ٣ ① Ⅻ 10¹⁰"},
+  {"id": "underscore", "in": "snake_case __init__ a_b _"},
+  {"id": "dotted-capital-i", "in": "İstanbul ISLA"},
+  {"id": "final-sigma", "in": "ΟΔΟΣ ΣΑΣ. Σ"},
+  {"id": "kelvin-sign", "in": "KK and Ångstrom"},
+  {"id": "newer-than-unicode-15", "in": "aᲉb cꟋd ᲊ"},
+  {"id": "empty", "in": ""},
+  {"id": "punctuation-only", "in": "... — !? ' ’ - _"},
+  {"id": "python-whitespace", "in": "\u001fone\u001ctwo\u0085three　four"},
+  {"id": "emoji-and-zwj", "in": "ok👍good a‍b"},
+  {"id": "hyphen", "in": "e-mail well-known"},
+  {"id": "mixed-case", "in": "Hello WORLD hElLo"}
+ ],
+ "covered": [
+  {"id": "no-intervals", "span": [10.0, 12.0], "intervals": [], "pad": 0.25},
+  {"id": "full", "span": [10.0, 12.0], "intervals": [[9.0, 13.0]], "pad": 0.0},
+  {"id": "partial", "span": [10.0, 12.0], "intervals": [[10.5, 11.0]], "pad": 0.0},
+  {"id": "partial-padded", "span": [10.0, 12.0], "intervals": [[10.5, 11.0]], "pad": 0.25},
+  {"id": "unsorted-overlapping", "span": [1000.0, 1004.0], "intervals": [[1002.5, 1003.1], [1000.2, 1001.0], [1000.9, 1001.7], [1002.0, 1002.6]], "pad": 0.1},
+  {"id": "nested", "span": [0.0, 10.0], "intervals": [[1.0, 9.0], [2.0, 3.0], [4.0, 5.0]], "pad": 0.0},
+  {"id": "touching", "span": [0.0, 3.0], "intervals": [[0.0, 1.0], [1.0, 2.0]], "pad": 0.0},
+  {"id": "same-start-different-end", "span": [0.0, 3.0], "intervals": [[1.0, 1.5], [1.0, 2.5], [1.0, 2.0]], "pad": 0.0},
+  {"id": "short-span", "span": [1006.05, 1006.35], "intervals": [[1006.0, 1006.1]], "pad": 0.25},
+  {"id": "short-span-just-under", "span": [5.0, 5.29], "intervals": [[5.2, 6.0]], "pad": 0.0},
+  {"id": "zero-span", "span": [5.0, 5.0], "intervals": [[4.9, 5.05]], "pad": 0.0},
+  {"id": "negative-span", "span": [6.0, 5.0], "intervals": [[5.0, 6.0]], "pad": 0.0},
+  {"id": "outside-even-padded", "span": [10.0, 11.0], "intervals": [[5.0, 9.5], [11.6, 12.0]], "pad": 0.25},
+  {"id": "edge-exactly-at-pad", "span": [10.0, 11.0], "intervals": [[9.0, 9.75], [11.25, 12.0]], "pad": 0.25},
+  {"id": "edge-just-inside-pad", "span": [10.0, 11.0], "intervals": [[9.0, 9.76], [11.24, 12.0]], "pad": 0.25},
+  {"id": "from-test-audio-times-reply", "span": [1002.15, 1004.0], "intervals": [[1000.0, 1002.0]], "pad": 0.25},
+  {"id": "from-test-audio-times-echo", "span": [1000.1, 1002.1], "intervals": [[1000.0, 1002.0]], "pad": 0.25}
+ ],
+ "guard": [
+  {"id": "from-test-echo-guard", "ops": [
+   ["heard", " So I'm", 1000.0], ["heard", " go", 1000.2], ["heard", "ing to run all", 1000.4],
+   ["heard", " three today", 1000.6000000000001], ["heard", " all the way through.", 1000.8], ["boundary"],
+   ["is_echo", "So I'm going to I'm going to run all 3 today all the way through.", 1002.0, false, null, null],
+   ["is_echo", "Tôi sẽ sửa lỗi này và deploy lên QA trong 30 phút.", 1002.0, false, null, null],
+   ["is_echo", "I need thirty minutes to fix the bug and deploy it.", 1002.0, false, null, null],
+   ["is_echo", "Through.", 1002.0, false, null, null],
+   ["is_echo", "Through.", 1008.0, false, null, null],
+   ["is_echo", "So I'm going to run all three today.", 1030.0, false, null, null],
+   ["is_echo", "", 1002.0, false, null, null],
+   ["heard", "会議を始めます。", 1040.0],
+   ["is_echo", "会議を始めます", 1041.0, false, null, null]
+  ]},
+  {"id": "from-test-echo-guard-reply-repeats-question", "ops": [
+   ["activity", 500.0], ["heard", " Is the Q3", 500.1],
+   ["activity", 500.3], ["heard", " budget report", 500.40000000000003],
+   ["activity", 500.6], ["heard", " ready for", 500.70000000000005],
+   ["activity", 500.9], ["heard", " review?", 501.0], ["boundary"],
+   ["is_echo", "Yes, the Q3 budget report is ready for review.", 504.0, false, 503.0, null],
+   ["is_echo", "Yes, the Q3 budget report is ready for review.", 504.0, true, 503.0, null],
+   ["is_echo", "Is the Q3 budget report ready for review?", 501.2, false, 500.4, null],
+   ["activity", 503.5], ["heard", " Sorry, go ahead.", 503.6],
+   ["is_echo", "I will send it to Victor tonight.", 504.0, false, 503.0, null]
+  ]},
+  {"id": "from-test-echo-guard-audio-times", "ops": [
+   ["say_timed", "Is the Q3 budget report ready for review?", 1000.0, 1002.0],
+   ["is_echo", "Yes, the Q3 budget report is ready for review.", 1005.5, false, 1003.15, [1002.15, 1004.0]],
+   ["is_echo", "Yes, the Q3 budget report is ready for review.", 1005.5, true, 1003.15, [1002.15, 1004.0]],
+   ["is_echo", "Is the Q3 budget report ready for a review?", 1009.0, false, null, [1000.1, 1002.1]],
+   ["say_timed", "Yeah.", 1006.0, 1006.3],
+   ["is_echo", "Yeah.", 1008.0, false, null, [1006.05, 1006.35]],
+   ["is_echo", "Yeah.", 1008.0, false, null, [1006.7, 1007.0]],
+   ["say_timed", "Sorry, go ahead.", 1010.0, 1011.0],
+   ["is_echo", "I will send it to Victor tonight.", 1012.0, false, null, [1010.0, 1011.5]]
+  ]},
+  {"id": "vi-pieces-and-decomposed", "ops": [
+   ["heard", " Chúng", 10.0], ["heard", " ta s", 10.2], ["heard", "ẽ làm", 10.4], ["heard", " việc đó.", 10.6], ["boundary"],
+   ["is_echo", "Chúng ta sẽ làm việc đó.", 11.0, false, null, null],
+   ["is_echo", "Chúng ta sẽ làm việc đó.", 11.0, false, null, null],
+   ["is_echo", "chúng ta", 11.0, false, null, null],
+   ["is_echo", "CHÚNG TA SẼ LÀM", 11.0, false, null, null]
+  ]},
+  {"id": "pending-word-counts", "ops": [
+   ["heard", " Let", 20.0], ["heard", " me", 20.1], ["heard", " check the", 20.2],
+   ["is_echo", "check the", 20.3, false, null, null],
+   ["is_echo", "let me check the", 20.3, false, null, null],
+   ["recently_heard", 50.0],
+   ["heard", " ", 20.4],
+   ["recently_heard", 50.0],
+   ["recently_heard", 32.4]
+  ]},
+  {"id": "pending-span-extends", "ops": [
+   ["heard", " sev", 2.0, 1.0, 1.2], ["heard", "eral", 2.1, 1.2, 1.5],
+   ["is_echo", "several", 3.0, false, null, [1.4, 1.6]],
+   ["is_echo", "several", 3.0, false, null, [3.4, 3.6]],
+   ["heard", " more", 2.2, 1.5, 1.8],
+   ["is_echo", "several more", 3.0, false, null, [1.0, 1.8]],
+   ["heard", " words", 2.3, 1.8, null],
+   ["heard", "here", 2.4, null, 2.0],
+   ["boundary"],
+   ["is_echo", "more words here", 3.0, false, null, [1.5, 2.0]],
+   ["is_echo", "more", 3.0, false, null, [1.5, 1.8]]
+  ]},
+  {"id": "keep-prunes", "ops": [
+   ["heard", " old words here", 0.0, 0.0, 1.0], ["heard_speech", 0.0, 1.0, 0.0], ["boundary"],
+   ["is_echo", "old words here", 1.5, false, null, [0.0, 1.0]],
+   ["heard", " new", 100.0, 99.5, 99.8], ["heard_speech", 99.5, 99.8, 100.0], ["boundary"],
+   ["is_echo", "old words here", 101.0, false, null, [0.0, 1.0]],
+   ["is_echo", "old words here", 100.5, false, -2.0, null],
+   ["is_echo", "new", 100.5, false, null, [99.5, 99.8]]
+  ]},
+  {"id": "activity-float-mark", "ops": [
+   ["activity", 100.0], ["activity", 100.05], ["activity", 100.1],
+   ["heard", " hello there friend", 98.0], ["boundary"],
+   ["is_echo", "hello there friend", 101.55, false, null, null],
+   ["activity", 100.2],
+   ["is_echo", "hello there friend", 101.55, false, null, null]
+  ]},
+  {"id": "counter-multiplicity", "ops": [
+   ["heard", " no", 10.0], ["boundary"],
+   ["is_echo", "no no no no no", 10.5, false, null, null],
+   ["heard", " no no no", 11.0], ["boundary"],
+   ["is_echo", "no no no no no", 11.5, false, null, null],
+   ["is_echo", "no, no", 11.5, false, null, null]
+  ]},
+  {"id": "share-edge", "ops": [
+   ["heard", " alpha beta gamma", 10.0], ["boundary"],
+   ["is_echo", "alpha beta gamma delta epsilon", 10.5, false, null, null],
+   ["is_echo", "alpha beta delta epsilon zeta", 10.5, false, null, null],
+   ["is_echo", "alpha beta gamma", 10.5, false, null, null]
+  ]},
+  {"id": "tail-and-whole", "ops": [
+   ["heard", " one two three four five six seven eight", 10.0], ["boundary"],
+   ["is_echo", "red green blue pink gray black white one two three four five six seven eight", 10.5, false, null, null],
+   ["is_echo", "red green blue pink gray black white one two three four five six seven eight", 10.5, true, null, null]
+  ]},
+  {"id": "tail-words-zero", "params": {"tail_words": 0}, "ops": [
+   ["heard", " one two three four five six seven eight", 10.0], ["boundary"],
+   ["is_echo", "red green blue pink gray black white one two three four five six seven eight", 10.5, false, null, null]
+  ]},
+  {"id": "params-tight", "params": {"window_s": 2.0, "short_window_s": 0.5, "share": 1.0, "tail_words": 3, "keep_s": 5.0, "active_margin_s": 0.2, "overlap": 0.9, "pad_s": 0.0, "near_s": 0.1}, "ops": [
+   ["heard", " we ship today", 10.0, 9.0, 9.9], ["heard_speech", 9.0, 9.9, 10.0], ["boundary"],
+   ["is_echo", "maybe we ship today", 10.1, false, null, null],
+   ["is_echo", "maybe we ship today", 10.1, true, null, null],
+   ["is_echo", "we ship today", 12.5, false, null, null],
+   ["is_echo", "we ship today", 10.1, false, null, [9.0, 9.9]],
+   ["is_echo", "we ship today", 10.1, false, null, [9.0, 10.0]],
+   ["recently_heard", 12.0], ["recently_heard", 12.1],
+   ["heard", " later", 16.0], ["boundary"],
+   ["is_echo", "we ship today", 16.0, false, null, [9.0, 9.9]]
+  ]},
+  {"id": "short-phrase-window", "ops": [
+   ["heard", " okay", 10.0], ["boundary"],
+   ["is_echo", "Okay.", 13.9, false, null, null],
+   ["activity", 14.0],
+   ["is_echo", "Okay.", 14.1, false, null, null],
+   ["is_echo", "Okay, okay.", 13.9, false, null, null],
+   ["is_echo", "Okay, sure.", 13.9, false, null, null]
+  ]},
+  {"id": "since-after-now", "ops": [
+   ["heard", " good morning everyone", 10.0], ["boundary"],
+   ["is_echo", "good morning everyone", 11.0, false, 30.0, null],
+   ["is_echo", "good morning everyone", 13.0, false, 11.0, null],
+   ["is_echo", "good morning everyone", 13.0, false, 11.4, null]
+  ]},
+  {"id": "cjk-heard", "ops": [
+   ["heard", "会議を", 40.0], ["heard", "始めます。", 40.2], ["boundary"],
+   ["is_echo", "会議を始め", 41.0, false, null, null],
+   ["heard", " 회의를 시작합니다", 42.0], ["boundary"],
+   ["is_echo", "회의를 시작", 42.5, false, null, null],
+   ["is_echo", "会議", 42.5, false, null, null]
+  ]},
+  {"id": "span-ignores-words-without-times", "ops": [
+   ["heard", " plain words only", 10.0], ["boundary"], ["heard_speech", 5.0, 6.0, 10.0],
+   ["is_echo", "plain words only", 11.0, false, null, [5.0, 6.0]],
+   ["is_echo", "plain words only", 11.0, false, null, null]
+  ]},
+  {"id": "speech-merge-and-overlap", "ops": [
+   ["heard_speech", 1.0, 2.0, 3.0], ["heard_speech", 2.04, 3.0, 3.0], ["heard_speech", 3.06, 4.0, 3.0],
+   ["heard_speech", 0.5, 1.2, 3.0],
+   ["heard", " we start now", 4.5, 3.0, 4.0], ["boundary"],
+   ["is_echo", "we start now", 5.0, false, null, [3.0, 4.0]],
+   ["is_echo", "we start now", 5.0, false, null, [4.0, 6.5]],
+   ["is_echo", "we start now", 5.0, false, null, [4.0, 6.6]],
+   ["is_echo", "we start now", 5.0, false, null, [6.0, 7.0]]
+  ]},
+  {"id": "python-whitespace-pieces", "ops": [
+   ["heard", "", 1.0], ["heard", "　alpha", 1.1], ["heard", "\u001fbeta", 1.2], ["heard", "gamma", 1.3],
+   ["recently_heard", 100.0],
+   ["boundary"],
+   ["is_echo", "alpha betagamma", 1.5, false, null, null],
+   ["is_echo", "alpha beta gamma", 1.5, false, null, null],
+   ["heard", "\u0085", 1.6],
+   ["recently_heard", 100.0],
+   ["recently_heard", 13.3]
+  ]},
+  {"id": "nothing-heard", "ops": [
+   ["recently_heard", 0.0],
+   ["is_echo", "anything at all here", 0.0, false, null, null],
+   ["is_echo", "anything at all here", 0.0, false, null, [0.0, 1.0]],
+   ["boundary"],
+   ["heard_speech", 0.0, 1.0, 0.5],
+   ["is_echo", "anything at all here", 0.5, false, null, [0.0, 1.0]],
+   ["recently_heard", 0.5]
+  ]}
+ ],
+ "gate": [
+  {"id": "from-test-echo-gate-captions", "guard": {"real": {}}, "hold_s": 1.0, "ops": [
+   ["feed", "src", "Tôi đồng ý.", 100.0], ["feed", "dst", "I agree.", 100.0], ["feed", "endpoint", "", 100.0],
+   ["heard", " So I'm going to run all three today.", 100.2],
+   ["poll", 100.3], ["feed", "same", "So I'm going to run all 3 today.", 100.3],
+   ["poll", 101.4], ["feed", "endpoint", "", 101.4],
+   ["poll", 102.0], ["feed", "src", "Tôi cần 30 phút để sửa lỗi.", 102.0], ["feed", "dst", "I need 30 minutes to fix the bug.", 102.0],
+   ["poll", 102.5], ["poll", 103.1], ["feed", "endpoint", "", 103.1],
+   ["heard", " Let me know when I can run the tests.", 104.0],
+   ["poll", 104.1], ["feed", "same", "Let me know when I can run the test.", 104.1],
+   ["poll", 105.2],
+   ["feed", "same", " Sure,", 105.2], ["feed", "same", " I", 105.2], ["feed", "same", " will", 105.2],
+   ["feed", "same", " send", 105.2], ["feed", "same", " you", 105.2], ["feed", "same", " an", 105.2],
+   ["feed", "same", " email", 105.2], ["feed", "same", " after", 105.2], ["feed", "same", " the", 105.2],
+   ["feed", "same", " deploy", 105.2], ["feed", "same", " to", 105.2], ["feed", "same", " QA.", 105.2],
+   ["feed", "endpoint", "", 105.2]
+  ]},
+  {"id": "from-test-echo-gate-and-transcript-audio-times", "guard": {"real": {}}, "hold_s": 0.0, "ops": [
+   ["say_timed", "Is the Q3 budget report ready for review?", 994.0, 996.0],
+   ["feed", "span", [994.1, 996.1], 1000.0], ["poll", 1000.0],
+   ["feed", "same", "Is the Q3 budget report ready for a review?", 1000.0], ["poll", 1000.0],
+   ["feed", "endpoint", "", 1000.0], ["poll", 1000.0],
+   ["feed", "span", [996.15, 998.0], 1000.0], ["poll", 1000.0],
+   ["feed", "same", "Yes, the Q3 budget report is ready for review.", 1000.0], ["poll", 1000.0],
+   ["feed", "endpoint", "", 1000.0], ["poll", 1000.0]
+  ]},
+  {"id": "from-test-echo-gate-separate-endpoints-during-hold", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "src", "echo from speaker", 100.0], ["feed", "endpoint", "", 100.2],
+   ["feed", "src", "real reply", 100.4], ["feed", "endpoint", "", 100.6],
+   ["poll", 101.0], ["poll", 101.4]
+  ]},
+  {"id": "from-test-echo-gate-waits-hold-after-early-endpoint", "guard": {"fake": {"heard": true, "contains": "Okay", "from": 100.7}}, "hold_s": 1.0, "ops": [
+   ["feed", "src", "Okay, thanks", 100.0], ["feed", "endpoint", "", 100.3], ["poll", 101.0]
+  ]},
+  {"id": "from-test-echo-gate-after-endpoint-is-its-own-utterance", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "span", [99.0, 99.5], 100.0], ["feed", "src", "echo one", 100.0], ["feed", "endpoint", "", 100.2],
+   ["feed", "span", [99.8, 100.1], 100.2], ["feed", "src_partial", "real", 100.2], ["feed", "src", "real two", 100.2],
+   ["feed", "endpoint", "", 100.2], ["poll", 101.0], ["poll", 101.2],
+   ["feed", "src", "echo three", 200.0], ["feed", "endpoint", "", 200.0], ["set_heard", false],
+   ["feed", "src", "mine", 200.0], ["feed", "endpoint", "", 200.0], ["poll", 201.0],
+   ["set_heard", true],
+   ["feed", "src", "first", 300.0], ["feed", "endpoint", "", 300.0], ["feed", "src", "echo second", 300.0],
+   ["feed", "endpoint", "", 300.0], ["feed", "src", "third", 300.0], ["flush", 300.0]
+  ]},
+  {"id": "judge-again-pass-drop-pass", "guard": {"real": {}}, "hold_s": 1.0, "ops": [
+   ["heard", " hello everyone", 0.5], ["boundary"],
+   ["feed", "src", "Tôi nghĩ", 1.0], ["feed", "same", " my own words are here", 1.2], ["poll", 1.9], ["poll", 2.0],
+   ["heard", " the build is green again today", 2.5], ["boundary"],
+   ["feed", "same", " the build", 2.6], ["feed", "same", " is green", 2.7], ["feed", "same", " again", 2.8],
+   ["feed", "same", " today", 2.9], ["feed", "same", "s", 3.0],
+   ["feed", "dst_partial", "and", 3.05],
+   ["feed", "same", " now I am talking about something else entirely", 3.1],
+   ["feed", "same", " okay", 3.2], ["feed", "speaker", "1", 3.25], ["feed", "endpoint", "", 3.3]
+  ]},
+  {"id": "judge-again-same-verdict-keeps-since", "guard": {"fake": {"heard": true, "contains": "echo"}}, "hold_s": 1.0, "switch_words": 2, "ops": [
+   ["feed", "src", "mine", 0.0], ["poll", 1.0],
+   ["feed", "same", " still mine", 1.1], ["feed", "same", " and more", 1.2], ["feed", "same", " echo here", 1.3],
+   ["feed", "same", " tail", 1.4], ["feed", "same", " back", 1.5], ["feed", "same", " again", 1.6],
+   ["feed", "endpoint", "", 1.7]
+  ]},
+  {"id": "span-unions", "guard": {"real": {}}, "hold_s": 0.5, "switch_words": 3, "ops": [
+   ["say_timed", "the release notes are ready to read now", 10.0, 12.0],
+   ["feed", "span", [10.1, 10.6], 13.0], ["feed", "same", "The release", 13.0],
+   ["feed", "span", [10.6, 11.4], 13.1], ["feed", "same", " notes are ready", 13.1],
+   ["poll", 13.5],
+   ["feed", "span", [11.4, 12.1], 13.6], ["feed", "same", " to read now", 13.6],
+   ["feed", "span", [12.5, 14.0], 13.7], ["feed", "same", " and I agree with that", 13.7],
+   ["feed", "same", " fully", 13.8],
+   ["feed", "endpoint", "", 13.9],
+   ["feed", "span", [14.5, 15.0], 14.0], ["feed", "same", "Thanks.", 14.0], ["poll", 14.6], ["feed", "endpoint", "", 14.7]
+  ]},
+  {"id": "nested-holds", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "src", "echo a", 0.0], ["feed", "endpoint", "", 0.1],
+   ["feed", "src", "b", 0.2], ["feed", "endpoint", "", 0.3],
+   ["feed", "dst", "echo c", 0.4], ["feed", "dst_partial", "d", 0.45], ["feed", "endpoint", "", 0.5],
+   ["feed", "src_partial", "e", 0.6],
+   ["poll", 0.99], ["poll", 1.0], ["poll", 1.2], ["poll", 1.3], ["poll", 1.4], ["poll", 2.0]
+  ]},
+  {"id": "nested-holds-decided-at-once", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "src", "echo a", 0.0], ["feed", "endpoint", "", 0.1],
+   ["feed", "src", "b", 0.2], ["feed", "endpoint", "", 0.3],
+   ["feed", "src", "echo c", 1.25], ["feed", "endpoint", "", 1.3],
+   ["poll", 5.0]
+  ]},
+  {"id": "flush-cases", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["flush", 0.0],
+   ["feed", "src", "echo held", 1.0], ["feed", "dst", "echo too", 1.1],
+   ["flush", 1.5],
+   ["feed", "src", "after", 1.6], ["feed", "endpoint", "", 1.7],
+   ["feed", "src", "late", 3.0], ["feed", "endpoint", "", 3.1], ["feed", "src", "echo next", 3.2],
+   ["flush", 9.0],
+   ["feed", "endpoint", "", 9.1]
+  ]},
+  {"id": "drop-keeps-endpoints-only", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "src_partial", "ec", 0.0], ["feed", "src", "echo x", 0.1], ["feed", "dst_partial", "y", 0.2],
+   ["feed", "dst", "echo y", 0.3], ["poll", 1.1],
+   ["feed", "dst_partial", "z", 1.3], ["feed", "speaker", "2", 1.35], ["feed", "same", "zz", 1.4],
+   ["feed", "endpoint", "", 1.5], ["feed", "endpoint", "", 1.6]
+  ]},
+  {"id": "quiet-meeting-passes", "guard": {"real": {}}, "hold_s": 1.0, "ops": [
+   ["feed", "speaker", "1", 0.0], ["feed", "src", "Xin chào", 0.0], ["poll", 2.0], ["feed", "dst", "Hello", 0.1],
+   ["feed", "endpoint", "", 0.2],
+   ["heard", " hello", 0.3], ["boundary"],
+   ["feed", "dst", "Hello", 0.4], ["poll", 1.0], ["poll", 1.4], ["feed", "endpoint", "", 1.5],
+   ["recently_heard", 1.5]
+  ]},
+  {"id": "other-kinds-through-hold", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "src", "echo a", 0.0], ["feed", "pause", 1, 0.1], ["feed", "fin", "", 0.2], ["feed", "language", "en", 0.3],
+   ["feed", "same_echo", "x", 0.35], ["feed", "level", 0.5, 0.4], ["poll", 1.0],
+   ["feed", "dst_speaker", "1", 1.1], ["feed", "pause", 2.5, 1.2], ["feed", "fin", "", 1.25], ["feed", "error", "oops", 1.27],
+   ["feed", "endpoint", "", 1.3],
+   ["feed", "connect", "", 1.9], ["feed", "src", "mine", 2.0], ["feed", "fin", "", 2.1], ["feed", "pause", 3, 2.2],
+   ["feed", "level", 0.25, 2.3], ["feed", "error", "e", 2.4], ["feed", "warning", "w", 2.5], ["poll", 3.0],
+   ["feed", "finalize", "", 3.1], ["feed", "endpoint", "", 3.2], ["feed", "stopped", "", 3.3]
+  ]},
+  {"id": "partial-first-then-text", "guard": {"fake": {"heard": true, "prefix": "echo"}}, "hold_s": 1.0, "ops": [
+   ["feed", "same_partial", "ec", 0.0], ["feed", "dst_partial", "ec", 0.05], ["feed", "same", "echo z", 0.1],
+   ["feed", "same_partial", "more", 0.2], ["poll", 1.1], ["feed", "endpoint", "", 1.2]
+  ]}
+ ]
+}

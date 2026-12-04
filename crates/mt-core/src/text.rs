@@ -11,7 +11,7 @@ use regex::Regex;
 /// Python's `\s` inside a character class.
 pub(crate) const SPACE: &str = r"\s\x1C-\x1F";
 /// Kana, CJK ideographs and Hangul syllables: each character is one word.
-const CJK: &str = r"\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{AC00}-\x{D7AF}";
+pub(crate) const CJK: &str = r"\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{AC00}-\x{D7AF}";
 
 static TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"[{SPACE}]*(?:[{CJK}]|[^{SPACE}{CJK}]+)")).unwrap());
