@@ -6,3 +6,4 @@ pub mod fillers;
 pub mod pace;
 pub mod text;
 pub mod transcript;
+pub mod voices;

@@ -1496,8 +1496,147 @@ def test_player_stays_small_and_write_keeps_the_budget():
     check_tier4_stays_small_and_write_keeps_the_budget("player")
 
 
+def test_voices_golden_matches_python():
+    from golden.voices_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_voices_drifted_golden_names_the_case():
+    from golden.voices_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["voices"] if len(c["ops"]) > 3)
+    case["ops"][2]["out"] = "Somebody"
+    problems = diff(drifted, got)
+    assert problems and case["id"] in problems[0] and "step 2" in problems[0], problems
+    moved = json.loads(json.dumps(got))
+    moved["tables"][0]["voice_gender"][0][1] = "f"
+    assert any("tables tables" in p for p in diff(moved, got))
+    gone = json.loads(json.dumps(got))
+    lost = gone["check_voice"].pop()
+    assert f"check_voice {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_voices_regenerating_only_adds_cases():
+    from golden import voices_golden
+    corpus = json.loads(voices_golden.CASES.read_text(encoding="utf-8"))
+    current = voices_golden.regenerate(None, "b1", corpus)
+    corpus["voices"].append({"id": "added-later", "voices": "Emma", "pool": None, "ops": [["get", "1", None]]})
+    grown = voices_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["voices"])
+    changed = json.loads(json.dumps(current))
+    changed["check_voice"][0]["out"] = "stale"
+    try:
+        voices_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded voices output moved without a new baseline")
+    assert voices_golden.regenerate(changed, "b2", corpus)["check_voice"][0]["out"] != "stale"
+
+
+def test_voices_bad_corpus_is_refused():
+    from golden import voices_golden
+    corpus = json.loads(voices_golden.CASES.read_text(encoding="utf-8"))
+    base = {"id": "bad", "voices": "Maya", "pool": None, "ops": [["get", "1", None]]}
+    for bad in (dict(base, ops=[]), dict(base, ops=[["get", "1"]]), dict(base, ops=[["pick", "1", None]]),
+                dict(base, ops=[["get", 1, None]]), dict(base, ops=[["get", "1", "?"]]),
+                dict(base, ops=[["other_kind", "1", None]]), dict(base, ops=["get"]), dict(base, voices=None),
+                dict(base, pool="Maya"), dict(base, pool=[1])):
+        try:
+            voices_golden.build(dict(corpus, voices=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a voices script {bad} was accepted")
+    for kind in ("voice_list", "check_voice"):
+        try:
+            voices_golden.build(dict(corpus, **{kind: [{"id": "bad", "in": None}]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a {kind} case with no text was accepted")
+
+
+def test_voices_corpus_covers_the_python_tests_and_edges():
+    from golden import voices_golden
+    got = voices_golden.build()
+    scripts = {c["id"]: c for c in got["voices"]}
+    tree = ast.parse((HERE / "app_test.py").read_text(encoding="utf-8"))
+    for test, ids in (("test_voice_per_speaker", ["from-test-voice-per-speaker-maya",
+                                                   "from-test-voice-per-speaker-empty-pool",
+                                                   "from-test-voice-per-speaker-list",
+                                                   "from-test-voice-per-speaker-speak"]),
+                      ("test_speaker_names_by_gender", ["from-test-speaker-names-by-gender"])):
+        assert any(isinstance(n, ast.FunctionDef) and n.name == test for n in tree.body), f"app_test.py has no {test}"
+        for cid in ids:
+            assert cid in scripts, f"{test}'s case {cid} is not in the corpus"
+    for kind, cid in (("voice_list", "from-test-voice-per-speaker"), ("check_voice", "from-test-lower"),
+                      ("check_voice", "from-test-misspelt"), ("check_voice", "from-test-uuid-mixed-case")):
+        assert any(c["id"] == cid for c in got[kind]), f"test_voice_per_speaker's {kind} case {cid} is missing"
+
+    def speakers(c):
+        return {op["op"][1] for op in c["ops"] if op["op"][0] == "get" and op["op"][1] is not None}
+
+    def gets(c):
+        """(connection number, speaker, gender, voice before, voice after) of each `get` of a speaker."""
+        conn, prev, out = 0, {}, []
+        for op in c["ops"]:
+            if op["op"] == ["reset"]:
+                conn, prev = conn + 1, {}
+            elif op["op"][0] == "get" and op["op"][1] is not None:
+                spk = op["op"][1]
+                out.append((conn, spk, op["op"][2], prev.get(spk), op["out"]))
+                prev[spk] = op["out"]
+        return out
+
+    def first_given_without_gender_then_moved(c):
+        unknown = set()
+        for conn, spk, g, before, after in gets(c):
+            if g is None and before is None:
+                unknown.add((conn, spk))
+            elif g is not None and (conn, spk) in unknown and before is not None and before != after:
+                return True
+        return False
+
+    def kind_size(c, g):
+        return len(set(voices_golden.GENDER_VOICES[g]) | {v for v in c["order"] if voices_golden.VOICE_GENDER.get(v) == g})
+
+    def some(what, test):
+        assert any(test(c) for c in scripts.values()), f"no case where {what}"
+    some("more speakers than voices", lambda c: len(speakers(c)) > len(c["order"]))
+    some("more speakers of one gender than voices of it", lambda c: any(
+        len({(conn, spk) for conn, spk, gg, _, _ in gets(c) if gg == g}) > kind_size(c, g) for g in ("m", "f")))
+    some("a speaker's voice changes once their gender is known", first_given_without_gender_then_moved)
+    some("the user's voice is also in the pool", lambda c: c["pool"] is None and c["order"][0] in
+         voices_golden.SPEAKER_VOICES)
+    some("the user's voice is a pool voice in another case", lambda c: c["pool"] is None and any(
+         v not in voices_golden.SPEAKER_VOICES and v.lower() in {p.lower() for p in voices_golden.SPEAKER_VOICES}
+         for v in c["order"]))
+    some("a new connection resets, then a speaker of the old one is heard again", lambda c: any(
+        op["op"] == ["reset"] and not op["of"] and not op["alt"] for op in c["ops"]) and any(
+        a[0] < b[0] and a[1] == b[1] for a in gets(c) for b in gets(c)))
+
+    def other_kind_reuses(c):
+        before = []
+        for op in c["ops"]:
+            if op["op"][0] == "other_kind" and len(op["alt"]) > len(before) and op["out"] in [v for _, v in before]:
+                return True
+            before = op["alt"]
+        return False
+    some("other_kind runs out of free voices", other_kind_reuses)
+    some("a voice of unknown gender is kept for a known gender", lambda c: any(
+        g is not None and before == after and after not in voices_golden.VOICE_GENDER
+        for _, _, g, before, after in gets(c)))
+    some("an empty pool", lambda c: c["pool"] == [])
+    assert any(c["out"] is None for c in got["check_voice"]) and any(c["out"] and c["out"] != c["in"]
+                                                                    for c in got["check_voice"])
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels", "player")
+                  "resample", "levels", "player", "voices")
 
 
 def write_golden(args: list[str]) -> Path:

@@ -1,0 +1,4083 @@
+{
+ "source": "mt/soniox.py",
+ "baseline": "python-baseline-2026-12-03",
+ "tables": [
+  {
+   "id": "tables",
+   "speaker_voices": [
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "builtin_voices": [
+    "Maya",
+    "Daniel",
+    "Noah",
+    "Nina",
+    "Emma",
+    "Jack",
+    "Adrian",
+    "Claire",
+    "Grace",
+    "Owen",
+    "Mina",
+    "Kenji",
+    "Rafael",
+    "Mateo",
+    "Lucia",
+    "Sofia",
+    "Oliver",
+    "Arthur",
+    "Isla",
+    "Victoria",
+    "Cooper",
+    "Mason",
+    "Ruby",
+    "Elise",
+    "Arjun",
+    "Rohan",
+    "Priya",
+    "Meera"
+   ],
+   "voice_gender": [
+    [
+     "Daniel",
+     "m"
+    ],
+    [
+     "Noah",
+     "m"
+    ],
+    [
+     "Jack",
+     "m"
+    ],
+    [
+     "Adrian",
+     "m"
+    ],
+    [
+     "Owen",
+     "m"
+    ],
+    [
+     "Kenji",
+     "m"
+    ],
+    [
+     "Rafael",
+     "m"
+    ],
+    [
+     "Mateo",
+     "m"
+    ],
+    [
+     "Oliver",
+     "m"
+    ],
+    [
+     "Arthur",
+     "m"
+    ],
+    [
+     "Cooper",
+     "m"
+    ],
+    [
+     "Mason",
+     "m"
+    ],
+    [
+     "Arjun",
+     "m"
+    ],
+    [
+     "Rohan",
+     "m"
+    ],
+    [
+     "Maya",
+     "f"
+    ],
+    [
+     "Nina",
+     "f"
+    ],
+    [
+     "Emma",
+     "f"
+    ],
+    [
+     "Claire",
+     "f"
+    ],
+    [
+     "Grace",
+     "f"
+    ],
+    [
+     "Mina",
+     "f"
+    ],
+    [
+     "Lucia",
+     "f"
+    ],
+    [
+     "Sofia",
+     "f"
+    ],
+    [
+     "Isla",
+     "f"
+    ],
+    [
+     "Victoria",
+     "f"
+    ],
+    [
+     "Ruby",
+     "f"
+    ],
+    [
+     "Elise",
+     "f"
+    ],
+    [
+     "Priya",
+     "f"
+    ],
+    [
+     "Meera",
+     "f"
+    ]
+   ],
+   "gender_voices": [
+    [
+     "m",
+     [
+      "Daniel",
+      "Owen",
+      "Noah",
+      "Jack",
+      "Adrian",
+      "Oliver",
+      "Arthur",
+      "Mason"
+     ]
+    ],
+    [
+     "f",
+     [
+      "Maya",
+      "Nina",
+      "Grace",
+      "Claire",
+      "Emma",
+      "Isla",
+      "Ruby",
+      "Victoria"
+     ]
+    ]
+   ]
+  }
+ ],
+ "voice_list": [
+  {
+   "id": "from-test-voice-per-speaker",
+   "in": " Daniel ,, maya; ",
+   "out": [
+    "Daniel",
+    "maya"
+   ]
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "out": []
+  },
+  {
+   "id": "one",
+   "in": "Maya",
+   "out": [
+    "Maya"
+   ]
+  },
+  {
+   "id": "only-separators",
+   "in": " , ; ,;",
+   "out": []
+  },
+  {
+   "id": "py-space",
+   "in": "\u001fDaniel\u001c,  Maya ;Noah\u001e",
+   "out": [
+    "Daniel",
+    "Maya",
+    "Noah"
+   ]
+  },
+  {
+   "id": "newline-tab",
+   "in": "Daniel\n,Maya\t;Noah\r\n",
+   "out": [
+    "Daniel",
+    "Maya",
+    "Noah"
+   ]
+  },
+  {
+   "id": "uuid-and-name",
+   "in": "0b6c1f0e-1234-4abc-9def-000000000001; Grace",
+   "out": [
+    "0b6c1f0e-1234-4abc-9def-000000000001",
+    "Grace"
+   ]
+  },
+  {
+   "id": "other-separators-kept",
+   "in": "Daniel / Maya, Nina|Owen",
+   "out": [
+    "Daniel / Maya",
+    "Nina|Owen"
+   ]
+  },
+  {
+   "id": "fullwidth-comma-kept",
+   "in": "Daniel，Maya；Noah",
+   "out": [
+    "Daniel，Maya；Noah"
+   ]
+  },
+  {
+   "id": "multibyte",
+   "in": "Ngọc Ánh , Minh;ΟΔΟΣ",
+   "out": [
+    "Ngọc Ánh",
+    "Minh",
+    "ΟΔΟΣ"
+   ]
+  }
+ ],
+ "check_voice": [
+  {
+   "id": "from-test-lower",
+   "in": "maya",
+   "out": "Maya"
+  },
+  {
+   "id": "from-test-misspelt",
+   "in": "Adiran",
+   "out": null
+  },
+  {
+   "id": "from-test-uuid-mixed-case",
+   "in": "0B6C1F0E-1234-4abc-9def-000000000001",
+   "out": "0B6C1F0E-1234-4abc-9def-000000000001"
+  },
+  {
+   "id": "exact",
+   "in": "Adrian",
+   "out": "Adrian"
+  },
+  {
+   "id": "last-builtin",
+   "in": "Meera",
+   "out": "Meera"
+  },
+  {
+   "id": "upper",
+   "in": "MAYA",
+   "out": "Maya"
+  },
+  {
+   "id": "mixed",
+   "in": "mAyA",
+   "out": "Maya"
+  },
+  {
+   "id": "leading-space",
+   "in": " Maya",
+   "out": null
+  },
+  {
+   "id": "trailing-newline",
+   "in": "Maya\n",
+   "out": null
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "out": null
+  },
+  {
+   "id": "kelvin-sign",
+   "in": "Kenji",
+   "out": "Kenji"
+  },
+  {
+   "id": "dotted-capital-i",
+   "in": "İsla",
+   "out": null
+  },
+  {
+   "id": "capital-i",
+   "in": "ISLA",
+   "out": "Isla"
+  },
+  {
+   "id": "not-builtin",
+   "in": "Ngoc",
+   "out": null
+  },
+  {
+   "id": "uuid-lower",
+   "in": "0b6c1f0e-1234-4abc-9def-000000000001",
+   "out": "0b6c1f0e-1234-4abc-9def-000000000001"
+  },
+  {
+   "id": "uuid-upper",
+   "in": "0B6C1F0E-1234-4ABC-9DEF-00000000000F",
+   "out": "0B6C1F0E-1234-4ABC-9DEF-00000000000F"
+  },
+  {
+   "id": "uuid-trailing-newline",
+   "in": "0b6c1f0e-1234-4abc-9def-000000000001\n",
+   "out": null
+  },
+  {
+   "id": "uuid-no-hyphens",
+   "in": "0b6c1f0e12344abc9def000000000001",
+   "out": null
+  },
+  {
+   "id": "uuid-too-long",
+   "in": "0b6c1f0e-1234-4abc-9def-0000000000011",
+   "out": null
+  },
+  {
+   "id": "uuid-too-short",
+   "in": "0b6c1f0e-1234-4abc-9def-00000000001",
+   "out": null
+  },
+  {
+   "id": "uuid-not-hex",
+   "in": "0b6c1f0e-1234-4abc-9def-00000000000g",
+   "out": null
+  },
+  {
+   "id": "uuid-fullwidth-digit",
+   "in": "0b6c1f0e-1234-4abc-9def-00000000000１",
+   "out": null
+  },
+  {
+   "id": "uuid-arabic-digit",
+   "in": "0b6c1f0e-1234-4abc-9def-00000000000١",
+   "out": null
+  },
+  {
+   "id": "uuid-braces",
+   "in": "{0b6c1f0e-1234-4abc-9def-000000000001}",
+   "out": null
+  },
+  {
+   "id": "uuid-hyphen-moved",
+   "in": "0b6c1f0e1-234-4abc-9def-000000000001",
+   "out": null
+  }
+ ],
+ "voices": [
+  {
+   "id": "from-test-voice-per-speaker-maya",
+   "voices": "Maya",
+   "pool": null,
+   "order": [
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Maya",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "3",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "3",
+       "Maya"
+      ],
+      [
+       "1",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "3",
+       "Maya"
+      ],
+      [
+       "1",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "3",
+       "Maya"
+      ],
+      [
+       "1",
+       "Daniel"
+      ],
+      [
+       "2",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      null,
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "3",
+       "Maya"
+      ],
+      [
+       "1",
+       "Daniel"
+      ],
+      [
+       "2",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "from-test-voice-per-speaker-empty-pool",
+   "voices": "x",
+   "pool": [],
+   "order": [
+    "x"
+   ],
+   "main": "x",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "x",
+     "of": [
+      [
+       "2",
+       "x"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "from-test-voice-per-speaker-list",
+   "voices": "Daniel, Adrian",
+   "pool": null,
+   "order": [
+    "Daniel",
+    "Adrian",
+    "Maya",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Daniel",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Daniel"
+      ],
+      [
+       "2",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Daniel"
+      ],
+      [
+       "2",
+       "Adrian"
+      ],
+      [
+       "3",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      null
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Daniel"
+      ],
+      [
+       "2",
+       "Adrian"
+      ],
+      [
+       "3",
+       "Maya"
+      ],
+      [
+       "4",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "from-test-voice-per-speaker-speak",
+   "voices": "Adrian",
+   "pool": null,
+   "order": [
+    "Adrian",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Adrian",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "from-test-speaker-names-by-gender",
+   "voices": "Adrian",
+   "pool": null,
+   "order": [
+    "Adrian",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Adrian",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "reset"
+     ],
+     "out": null,
+     "of": [],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "2",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "2",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "more-speakers-than-voices",
+   "voices": "Maya",
+   "pool": null,
+   "order": [
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Maya",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      null
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "5",
+      null
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "6",
+      null
+     ],
+     "out": "Noah",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "7",
+      null
+     ],
+     "out": "Claire",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "8",
+      null
+     ],
+     "out": "Jack",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "9",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ],
+      [
+       "9",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "10",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ],
+      [
+       "9",
+       "Maya"
+      ],
+      [
+       "10",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "11",
+      null
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ],
+      [
+       "9",
+       "Maya"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "12",
+      null
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ],
+      [
+       "9",
+       "Maya"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Nina"
+      ],
+      [
+       "12",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ],
+      [
+       "9",
+       "Maya"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Nina"
+      ],
+      [
+       "12",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "9",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Nina"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ],
+      [
+       "6",
+       "Noah"
+      ],
+      [
+       "7",
+       "Claire"
+      ],
+      [
+       "8",
+       "Jack"
+      ],
+      [
+       "9",
+       "Maya"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Nina"
+      ],
+      [
+       "12",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "more-speakers-than-voices-by-gender",
+   "voices": "Adrian",
+   "pool": null,
+   "order": [
+    "Adrian",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Adrian",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      "m"
+     ],
+     "out": "Noah",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "5",
+      "m"
+     ],
+     "out": "Jack",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "6",
+      "m"
+     ],
+     "out": "Oliver",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "7",
+      "m"
+     ],
+     "out": "Arthur",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "8",
+      "m"
+     ],
+     "out": "Mason",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ],
+      [
+       "8",
+       "Mason"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "9",
+      "m"
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ],
+      [
+       "8",
+       "Mason"
+      ],
+      [
+       "9",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "10",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ],
+      [
+       "8",
+       "Mason"
+      ],
+      [
+       "9",
+       "Adrian"
+      ],
+      [
+       "10",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "11",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ],
+      [
+       "8",
+       "Mason"
+      ],
+      [
+       "9",
+       "Adrian"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "12",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ],
+      [
+       "8",
+       "Mason"
+      ],
+      [
+       "9",
+       "Adrian"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Owen"
+      ],
+      [
+       "12",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "13",
+      null
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Owen"
+      ],
+      [
+       "4",
+       "Noah"
+      ],
+      [
+       "5",
+       "Jack"
+      ],
+      [
+       "6",
+       "Oliver"
+      ],
+      [
+       "7",
+       "Arthur"
+      ],
+      [
+       "8",
+       "Mason"
+      ],
+      [
+       "9",
+       "Adrian"
+      ],
+      [
+       "10",
+       "Daniel"
+      ],
+      [
+       "11",
+       "Owen"
+      ],
+      [
+       "12",
+       "Maya"
+      ],
+      [
+       "13",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "gender-change-after-assigned",
+   "voices": "Maya",
+   "pool": null,
+   "order": [
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Maya",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "f"
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "gender-known-first-then-unknown",
+   "voices": "Daniel",
+   "pool": null,
+   "order": [
+    "Daniel",
+    "Maya",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Daniel",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "f"
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "user-voice-in-pool",
+   "voices": "Nina",
+   "pool": null,
+   "order": [
+    "Nina",
+    "Maya",
+    "Daniel",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Nina",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Nina"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Nina"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Nina"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      null
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Nina"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ],
+      [
+       "4",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "5",
+      "f"
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "1",
+       "Nina"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ],
+      [
+       "4",
+       "Owen"
+      ],
+      [
+       "5",
+       "Grace"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "user-voices-other-case-in-pool",
+   "voices": "nina, DANIEL",
+   "pool": null,
+   "order": [
+    "nina",
+    "DANIEL",
+    "Maya",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "nina",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "m"
+     ],
+     "out": "Noah",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Noah"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      null
+     ],
+     "out": "nina",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Noah"
+      ],
+      [
+       "4",
+       "nina"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "other_kind",
+      "1",
+      "f"
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Noah"
+      ],
+      [
+       "4",
+       "nina"
+      ]
+     ],
+     "alt": [
+      [
+       "1:f",
+       "Grace"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "user-voices-repeat",
+   "voices": "Owen, owen; Maya, OWEN",
+   "pool": null,
+   "order": [
+    "Owen",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Owen",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Owen"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "reset-forgets",
+   "voices": "Grace",
+   "pool": null,
+   "order": [
+    "Grace",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Grace",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "1",
+       "Grace"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Grace"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "other_kind",
+      "1",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Grace"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "reset"
+     ],
+     "out": null,
+     "of": [],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "2",
+       "Grace"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "other_kind",
+      "2",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "2",
+       "Grace"
+      ]
+     ],
+     "alt": [
+      [
+       "2:f",
+       "Maya"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "2",
+       "Grace"
+      ],
+      [
+       "1",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "2:f",
+       "Maya"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "other-kind",
+   "voices": "Maya",
+   "pool": null,
+   "order": [
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Maya",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "other_kind",
+      "1",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "1",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "2",
+      "f"
+     ],
+     "out": "Nina",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      null,
+      "f"
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "None:f",
+       "Grace"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "None",
+      "f"
+     ],
+     "out": "Grace",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "None:f",
+       "Grace"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      null,
+      "m"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "None:f",
+       "Grace"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "m"
+     ],
+     "out": "Noah",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Noah"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "None:f",
+       "Grace"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      "f"
+     ],
+     "out": "Claire",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Daniel"
+      ],
+      [
+       "3",
+       "Noah"
+      ],
+      [
+       "4",
+       "Claire"
+      ]
+     ],
+     "alt": [
+      [
+       "1:m",
+       "Owen"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "None:f",
+       "Grace"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "other-kind-exhausted",
+   "voices": "Adrian",
+   "pool": null,
+   "order": [
+    "Adrian",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Adrian",
+   "ops": [
+    {
+     "op": [
+      "other_kind",
+      "1",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "2",
+      "f"
+     ],
+     "out": "Nina",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "3",
+      "f"
+     ],
+     "out": "Grace",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "4",
+      "f"
+     ],
+     "out": "Claire",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "5",
+      "f"
+     ],
+     "out": "Emma",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "6",
+      "f"
+     ],
+     "out": "Isla",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "7",
+      "f"
+     ],
+     "out": "Ruby",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ],
+      [
+       "7:f",
+       "Ruby"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "8",
+      "f"
+     ],
+     "out": "Victoria",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ],
+      [
+       "7:f",
+       "Ruby"
+      ],
+      [
+       "8:f",
+       "Victoria"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "9",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ],
+      [
+       "7:f",
+       "Ruby"
+      ],
+      [
+       "8:f",
+       "Victoria"
+      ],
+      [
+       "9:f",
+       "Maya"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "other_kind",
+      "10",
+      "f"
+     ],
+     "out": "Nina",
+     "of": [],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ],
+      [
+       "7:f",
+       "Ruby"
+      ],
+      [
+       "8:f",
+       "Victoria"
+      ],
+      [
+       "9:f",
+       "Maya"
+      ],
+      [
+       "10:f",
+       "Nina"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ]
+     ],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ],
+      [
+       "7:f",
+       "Ruby"
+      ],
+      [
+       "8:f",
+       "Victoria"
+      ],
+      [
+       "9:f",
+       "Maya"
+      ],
+      [
+       "10:f",
+       "Nina"
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Maya"
+      ],
+      [
+       "2",
+       "Adrian"
+      ]
+     ],
+     "alt": [
+      [
+       "1:f",
+       "Maya"
+      ],
+      [
+       "2:f",
+       "Nina"
+      ],
+      [
+       "3:f",
+       "Grace"
+      ],
+      [
+       "4:f",
+       "Claire"
+      ],
+      [
+       "5:f",
+       "Emma"
+      ],
+      [
+       "6:f",
+       "Isla"
+      ],
+      [
+       "7:f",
+       "Ruby"
+      ],
+      [
+       "8:f",
+       "Victoria"
+      ],
+      [
+       "9:f",
+       "Maya"
+      ],
+      [
+       "10:f",
+       "Nina"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloned-voice-fits-either",
+   "voices": "0b6c1f0e-1234-4abc-9def-000000000001, Maya",
+   "pool": null,
+   "order": [
+    "0b6c1f0e-1234-4abc-9def-000000000001",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "0b6c1f0e-1234-4abc-9def-000000000001",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "0b6c1f0e-1234-4abc-9def-000000000001",
+     "of": [
+      [
+       "1",
+       "0b6c1f0e-1234-4abc-9def-000000000001"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "0b6c1f0e-1234-4abc-9def-000000000001",
+     "of": [
+      [
+       "1",
+       "0b6c1f0e-1234-4abc-9def-000000000001"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "0b6c1f0e-1234-4abc-9def-000000000001"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "0b6c1f0e-1234-4abc-9def-000000000001"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      "f"
+     ],
+     "out": "0b6c1f0e-1234-4abc-9def-000000000001",
+     "of": [
+      [
+       "1",
+       "0b6c1f0e-1234-4abc-9def-000000000001"
+      ],
+      [
+       "2",
+       "Maya"
+      ],
+      [
+       "3",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "empty-voices",
+   "voices": "",
+   "pool": null,
+   "order": [
+    "Adrian",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Adrian",
+   "ops": [
+    {
+     "op": [
+      "get",
+      null,
+      null
+     ],
+     "out": "Adrian",
+     "of": [],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "only-separators",
+   "voices": " ;, ",
+   "pool": [],
+   "order": [
+    "Adrian"
+   ],
+   "main": "Adrian",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "Adrian",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Adrian"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "Adrian"
+      ],
+      [
+       "2",
+       "Adrian"
+      ],
+      [
+       "3",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "kelvin-sign-dedupe",
+   "voices": "Kenji, Kenji, KENJI",
+   "pool": null,
+   "order": [
+    "Kenji",
+    "Maya",
+    "Daniel",
+    "Nina",
+    "Owen",
+    "Grace",
+    "Noah",
+    "Claire",
+    "Jack"
+   ],
+   "main": "Kenji",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Daniel"
+      ],
+      [
+       "2",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "final-sigma-dedupe",
+   "voices": "ΟΔΟΣ, οδος, οδοσ",
+   "pool": [],
+   "order": [
+    "ΟΔΟΣ",
+    "οδοσ"
+   ],
+   "main": "ΟΔΟΣ",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "ΟΔΟΣ",
+     "of": [
+      [
+       "1",
+       "ΟΔΟΣ"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "οδοσ",
+     "of": [
+      [
+       "1",
+       "ΟΔΟΣ"
+      ],
+      [
+       "2",
+       "οδοσ"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "ΟΔΟΣ",
+     "of": [
+      [
+       "1",
+       "ΟΔΟΣ"
+      ],
+      [
+       "2",
+       "οδοσ"
+      ],
+      [
+       "3",
+       "ΟΔΟΣ"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "dotted-capital-i-dedupe",
+   "voices": "İsla, isla, Isla",
+   "pool": [],
+   "order": [
+    "İsla",
+    "isla"
+   ],
+   "main": "İsla",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      null
+     ],
+     "out": "İsla",
+     "of": [
+      [
+       "1",
+       "İsla"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      null
+     ],
+     "out": "isla",
+     "of": [
+      [
+       "1",
+       "İsla"
+      ],
+      [
+       "2",
+       "isla"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      null
+     ],
+     "out": "İsla",
+     "of": [
+      [
+       "1",
+       "İsla"
+      ],
+      [
+       "2",
+       "isla"
+      ],
+      [
+       "3",
+       "İsla"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      "f"
+     ],
+     "out": "Maya",
+     "of": [
+      [
+       "1",
+       "İsla"
+      ],
+      [
+       "2",
+       "isla"
+      ],
+      [
+       "3",
+       "İsla"
+      ],
+      [
+       "4",
+       "Maya"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  },
+  {
+   "id": "small-pool-all-taken",
+   "voices": "Noah",
+   "pool": [
+    "Owen"
+   ],
+   "order": [
+    "Noah",
+    "Owen"
+   ],
+   "main": "Noah",
+   "ops": [
+    {
+     "op": [
+      "get",
+      "1",
+      "m"
+     ],
+     "out": "Noah",
+     "of": [
+      [
+       "1",
+       "Noah"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "2",
+      "m"
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Noah"
+      ],
+      [
+       "2",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "3",
+      "m"
+     ],
+     "out": "Daniel",
+     "of": [
+      [
+       "1",
+       "Noah"
+      ],
+      [
+       "2",
+       "Owen"
+      ],
+      [
+       "3",
+       "Daniel"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "4",
+      "m"
+     ],
+     "out": "Jack",
+     "of": [
+      [
+       "1",
+       "Noah"
+      ],
+      [
+       "2",
+       "Owen"
+      ],
+      [
+       "3",
+       "Daniel"
+      ],
+      [
+       "4",
+       "Jack"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "5",
+      null
+     ],
+     "out": "Noah",
+     "of": [
+      [
+       "1",
+       "Noah"
+      ],
+      [
+       "2",
+       "Owen"
+      ],
+      [
+       "3",
+       "Daniel"
+      ],
+      [
+       "4",
+       "Jack"
+      ],
+      [
+       "5",
+       "Noah"
+      ]
+     ],
+     "alt": []
+    },
+    {
+     "op": [
+      "get",
+      "6",
+      null
+     ],
+     "out": "Owen",
+     "of": [
+      [
+       "1",
+       "Noah"
+      ],
+      [
+       "2",
+       "Owen"
+      ],
+      [
+       "3",
+       "Daniel"
+      ],
+      [
+       "4",
+       "Jack"
+      ],
+      [
+       "5",
+       "Noah"
+      ],
+      [
+       "6",
+       "Owen"
+      ]
+     ],
+     "alt": []
+    }
+   ]
+  }
+ ]
+}
