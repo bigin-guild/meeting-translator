@@ -2180,9 +2180,136 @@ def test_echoguard_corpus_covers_hard_cases_and_the_python_tests():
     some("gate", "a scripted guard", lambda c: "fake" in c["guard"])
 
 
+def test_pitch_golden_matches_python():
+    check_tier4_golden_matches_python("pitch")
+
+
+def test_pitch_drift_and_files_are_reported():
+    check_tier4_drift_and_files_are_reported("pitch")
+
+
+def test_pitch_drifted_script_names_the_case_and_step():
+    g = tier4_module("pitch")
+    got = g.build()
+    for kind in ("tape", "genders"):
+        drifted = json.loads(json.dumps(got))
+        case = drifted[kind][0]
+        case["ops"][1]["op"] = ["flush", "stale"]
+        problems = g.diff(drifted, got)
+        assert problems and f"{kind} {case['id']}: step 1" in problems[0], problems
+
+
+def test_pitch_regenerating_only_adds_cases():
+    check_tier4_regenerating_only_adds("pitch", lambda c: c["signal"] == "voice-120",
+                                       {"id": "added-later", "signal": "voice-210"})
+
+
+PITCH_BAD_SIGNALS = RESAMPLE_BAD_SIGNALS[:2] + [
+    {"id": "bad-voice", "kind": "voice", "rate": 16000, "seconds": 0.1},
+    {"id": "bad-voice-f0", "kind": "voice", "rate": 16000, "seconds": 0.1, "f0": "120"},
+    {"id": "bad-rumble", "kind": "rumble", "rate": 16000, "seconds": 0.1},
+    {"id": "bad-voice-length", "kind": "voice", "rate": 16000, "f0": 120.0},
+]
+
+
+def test_pitch_bad_corpus_is_refused():
+    g = tier4_module("pitch")
+    base = {"id": "base", "signal": "voice-120"}
+    check_tier4_refuses("pitch", base, [dict(base, signal="nowhere"), {"id": "no-signal"},
+                                        dict(base, rate=8000)], PITCH_BAD_SIGNALS)
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    tape = {"id": "t", "keep_s": 1.0, "rate": 1000, "ops": [["write", 0, 10], ["get", 0, 5]]}
+    genders = {"id": "g", "f0": [[0, 1000, 120.0]], "ops": [["speech", "1", 0, 500], ["flush"]]}
+    g.build(dict(corpus, frames=[base], tape=[tape], genders=[genders]))
+    bad = {"tape": [dict(tape, ops=[]), dict(tape, ops=[["seek", 0]]), dict(tape, ops=[["write", 0]]),
+                    dict(tape, ops=[["write", 0, -1]]), dict(tape, ops=[["get", "0", 5]]), dict(tape, keep_s=0.0001),
+                    dict(tape, rate=0), dict(tape, extra=1), dict(tape, ops=[["write", 0.5, 10]])],
+           "genders": [dict(genders, ops=[]), dict(genders, ops=[["speak", "1", 0, 1]]),
+                       dict(genders, ops=[["speech", 1, 0, 500]]), dict(genders, ops=[["speech", "1", 0]]),
+                       dict(genders, f0=[[0, 1000]]), dict(genders, f0=[[0, "x", 120.0]]),
+                       dict(genders, ops=[["words", "1", 0, 1000, 0]]), dict(genders, ops=[["gender", 1]]),
+                       dict(genders, extra=1)]}
+    for kind, cases in bad.items():
+        for c in cases:
+            try:
+                g.build(dict(corpus, frames=[base], **{kind: [c]}))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"a {kind} case {c} was accepted")
+        twice = [tape, tape] if kind == "tape" else [genders, genders]
+        try:
+            g.build(dict(corpus, frames=[base], **{kind: twice}))
+        except ValueError as e:
+            assert "repeats" in str(e), e
+        else:
+            raise AssertionError(f"a repeated {kind} case id was accepted")
+
+
+def test_pitch_corpus_covers_the_python_tests_and_edges():
+    from golden import pitch_golden
+    from mt import pitch
+    app_test_function("test_pitch_gender")
+    got = pitch_golden.build()
+    frames = {c["id"]: c for c in got["frames"]}
+    for cid in ("from-test-pitch-gender-voice-100", "from-test-pitch-gender-voice-120",
+                "from-test-pitch-gender-voice-140", "from-test-pitch-gender-voice-190",
+                "from-test-pitch-gender-voice-210", "from-test-pitch-gender-voice-240",
+                "from-test-pitch-gender-silence", "from-test-pitch-gender-rumble",
+                "from-test-pitch-gender-between", "from-test-pitch-gender-yes", "from-test-pitch-gender-short-man",
+                "from-test-pitch-gender-short-woman", "from-test-pitch-gender-short-between",
+                "from-test-pitch-gender-empty"):
+        assert cid in frames, f"test_pitch_gender's case {cid} is not in the corpus"
+    assert frames["from-test-pitch-gender-rumble"]["out_len"] == 0
+    assert frames["from-test-pitch-gender-silence"]["out_len"] == 0
+    assert any(c["id"].startswith("from-test-pitch-gender") for c in got["tape"])
+    assert any(c["id"].startswith("from-test-pitch-gender") for c in got["genders"])
+
+    def some(kind, what, test):
+        assert any(test(c) for c in got[kind]), f"no {kind} case where {what}"
+    verdicts = {c["sentence"][0] for c in got["frames"]}
+    assert verdicts == {"m", "f", None}, verdicts
+    for edge in (pitch.THRESHOLD_HZ, pitch.SENTENCE_MALE_HZ, pitch.SENTENCE_FEMALE_HZ):
+        for side in (-1, 1):
+            some("frames", f"a sentence median within 3 Hz {'below' if side < 0 else 'above'} {edge}",
+                 lambda c, e=edge, s=side: c["sentence"][1] is not None and 0 < (c["sentence"][1] - e) * s <= 3
+                 and c["sentence"][2] >= pitch.MIN_FRAMES)
+    for edge in (pitch.SHORT_MALE_HZ, pitch.SHORT_FEMALE_HZ):
+        some("frames", f"a short sentence within 3 Hz of {edge}", lambda c, e=edge: c["sentence"][1] is not None
+             and abs(c["sentence"][1] - e) <= 3 and pitch.SHORT_FRAMES <= c["sentence"][2] < pitch.MIN_FRAMES)
+    some("frames", "fewer voiced frames than SHORT_FRAMES", lambda c: 0 < c["sentence"][2] < pitch.SHORT_FRAMES)
+    some("frames", "a rate other than 16 kHz", lambda c: c["rate"] != pitch.RATE)
+    some("frames", "a signal shorter than a frame", lambda c: 0 < c["in_len"] < pitch.FRAME)
+    some("tape", "a chunk longer than the ring", lambda c: any(
+        o["op"][0] == "write" and o["op"][2] > c["keep_s"] * c["rate"] for o in c["ops"]))
+    some("tape", "an empty get", lambda c: any(o["op"][0] == "get" and o["out"] == [] for o in c["ops"]))
+    some("tape", "a get across the ring's wrap", lambda c: any(
+        o["op"][0] == "get" and len(o["out"]) > 1 for o in c["ops"]))
+    some("tape", "fractional ms", lambda c: any(
+        o["op"][0] == "get" and any(isinstance(t, float) and t != int(t) for t in o["op"][1:]) for o in c["ops"]))
+
+    def stats(c):
+        return [(spk, st) for o in c["ops"] for spk, st in o.get("stats", {}).items()]
+    some("genders", "a verdict that flips past the hysteresis", lambda c: any(
+        len({st[2] for s, st in stats(c) if s == spk and st[2]}) == 2 for spk in {s for s, _ in stats(c)}))
+    some("genders", "a verdict kept within the hysteresis", lambda c: c["id"] == "hysteresis-keeps")
+    some("genders", "a settled speaker", lambda c: any(st[3] for _, st in stats(c)))
+    some("genders", "the KEEP_FRAMES window full", lambda c: any(st[1] == pitch.KEEP_FRAMES for _, st in stats(c)))
+    some("genders", "a flush that measures no voiced frame",
+         lambda c: any(o["op"] == ["flush"] and not o["out"] for o in c["ops"][1:]))
+    some("genders", "a stretch measured once MEASURE_MS long", lambda c: any(
+        o["op"][0] == "speech" and o["out"] == [o["op"][1]] for o in c["ops"]))
+    some("genders", "gender and settled of no speaker", lambda c: {o["op"][1] for o in c["ops"]
+                                                                   if o["op"][0] in ("gender", "settled")} >= {None, ""})
+
+
+def test_pitch_stays_small_and_write_keeps_the_budget():
+    check_tier4_stays_small_and_write_keeps_the_budget("pitch")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard")
+                  "echoguard", "pitch")
 
 
 def write_golden(args: list[str]) -> Path:

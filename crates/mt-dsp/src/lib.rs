@@ -1,6 +1,7 @@
 //! Audio signal processing, ported from the Python `mt` modules.
 
 mod levels;
+pub mod pitch;
 mod player;
 mod resample;
 mod wsola;

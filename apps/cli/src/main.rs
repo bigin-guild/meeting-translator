@@ -12,12 +12,9 @@ use std::time::Instant;
 use clap::{Parser, Subcommand};
 use mt_core::events::Event;
 use mt_core::text::strip;
-use mt_core::voices::Gender;
 use mt_engine::soniox::Output;
 use mt_engine::soniox::client::{self, Count, IN_RATE, Meter, Options, Server};
-use mt_engine::soniox::speak::{
-    self, Flush, GenderSource, Live, PitchStats, Replayers, SentencePitch, Speak,
-};
+use mt_engine::soniox::speak::{self, Flush, Live, PitchSource, Replayers, Speak};
 use mt_engine::soniox::tts::TtsServer;
 
 use crate::sink::Sink;
@@ -94,40 +91,6 @@ struct NoMeter;
 impl Meter for NoMeter {
     fn add(&mut self, _count: Count) {}
     fn flush(&mut self, _error: Option<&str>) {}
-}
-
-/// No pitch is measured: the CLI reads one voice, never one per speaker or by gender.
-struct NoPitch;
-
-impl GenderSource for NoPitch {
-    fn write(&mut self, _pcm: &[u8]) {}
-    fn speech(&mut self, _speaker: &str, _start_ms: f64, _end_ms: f64) -> Vec<String> {
-        Vec::new()
-    }
-    fn flush(&mut self) -> Vec<String> {
-        Vec::new()
-    }
-    fn gender(&self, _speaker: Option<&str>) -> Option<Gender> {
-        None
-    }
-    fn settled(&self, _speaker: Option<&str>) -> bool {
-        false
-    }
-    fn stats(&self, _speaker: &str) -> PitchStats {
-        PitchStats {
-            hz: None,
-            frames: 0,
-            gender: None,
-        }
-    }
-    fn sentence(&self, _start_ms: f64, _end_ms: f64) -> SentencePitch {
-        SentencePitch {
-            gender: None,
-            hz: None,
-            frames: 0,
-        }
-    }
-    fn restart(&mut self) {}
 }
 
 /// What one run needs once its arguments are checked.
@@ -290,7 +253,7 @@ impl Run {
                 speak::speak(
                     cfg,
                     audio,
-                    Box::new(NoPitch),
+                    Box::new(PitchSource::default()),
                     &mut || Box::new(NoMeter),
                     Box::new(|| Box::new(NoMeter)),
                     Arc::new(to_sink),

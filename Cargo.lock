@@ -423,6 +423,7 @@ dependencies = [
  "base64",
  "futures-util",
  "mt-core",
+ "mt-dsp",
  "serde_json",
  "tokio",
  "tokio-tungstenite",
