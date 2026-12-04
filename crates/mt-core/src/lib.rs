@@ -4,6 +4,7 @@ pub mod captions;
 pub mod echoguard;
 pub mod events;
 pub mod fillers;
+pub mod hotkeys;
 pub mod pace;
 pub mod text;
 pub mod transcript;

@@ -2023,6 +2023,124 @@ def test_voices_corpus_covers_the_python_tests_and_edges():
                                                                     for c in got["check_voice"])
 
 
+def test_hotkeys_golden_matches_python():
+    from golden.hotkeys_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_hotkeys_drifted_golden_names_the_case():
+    from golden.hotkeys_golden import build, diff
+    got = build()
+    for kind, field, value in (("parse", "out", {"mods": 0, "vk": 1}), ("parse", "problem", "moved"),
+                               ("parse", "spec", "Moved"), ("spec", "out", "Moved")):
+        drifted = json.loads(json.dumps(got))
+        case = drifted[kind][0]
+        case[field] = value
+        problems = diff(drifted, got)
+        assert problems and f"{kind} {case['id']}" in problems[0], (kind, field, problems)
+    failing = json.loads(json.dumps(got))
+    case = next(c for c in failing["parse"] if "error" in c["out"])
+    case["out"]["error"] = "another message"
+    assert any(case["id"] in p for p in diff(failing, got))
+    gone = json.loads(json.dumps(got))
+    lost = gone["spec"].pop()
+    assert f"spec {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+    assert f"spec {lost['id']}: not in the golden file" in diff(gone, got)
+
+
+def test_hotkeys_regenerating_only_adds_cases():
+    from golden import hotkeys_golden
+    corpus = json.loads(hotkeys_golden.CASES.read_text(encoding="utf-8"))
+    current = hotkeys_golden.regenerate(None, "b1", corpus)
+    corpus["parse"].append({"id": "added-later", "in": "Ctrl+Alt+F7"})
+    grown = hotkeys_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["parse"])
+    changed = json.loads(json.dumps(current))
+    changed["spec"][0]["out"] = "stale"
+    try:
+        hotkeys_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded hotkeys output moved without a new baseline")
+    assert hotkeys_golden.regenerate(changed, "b2", corpus)["spec"][0]["out"] != "stale"
+
+
+def test_hotkeys_bad_corpus_is_refused():
+    from golden import hotkeys_golden
+    corpus = json.loads(hotkeys_golden.CASES.read_text(encoding="utf-8"))
+    for bad in (None, 1, ["Ctrl+Y"], {"spec": "Ctrl+Y"}):
+        try:
+            hotkeys_golden.build(dict(corpus, parse=[{"id": "bad", "in": bad}]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a parse case {bad!r} was accepted")
+    for bad in (None, "3,89", [3], [3, 89, 0], [True, 89], [3, False], [-1, 89], [3, -1], [1 << 32, 89],
+                [3, 1 << 32], [3.0, 89], [3, "89"]):
+        try:
+            hotkeys_golden.build(dict(corpus, spec=[{"id": "bad", "in": bad}]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a spec case {bad!r} was accepted")
+    corpus["spec"].append(dict(corpus["spec"][0]))
+    try:
+        hotkeys_golden.build(corpus)
+    except ValueError as e:
+        assert corpus["spec"][0]["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated case id was accepted")
+
+
+def test_hotkeys_corpus_covers_the_python_test_and_edges():
+    from golden import hotkeys_golden
+    from mt import winutil as w
+    got = hotkeys_golden.build()
+    tree = ast.parse((HERE / "app_test.py").read_text(encoding="utf-8"))
+    assert any(isinstance(n, ast.FunctionDef) and n.name == "test_hotkey_specs" for n in tree.body), \
+        "app_test.py has no test_hotkey_specs"
+    parsed = {c["in"]: c for c in got["parse"]}
+    labels = {tuple(c["in"]): c["out"] for c in got["spec"]}
+    for spec in ("Ctrl+Alt+Y", "ctrl + shift + f8", "Ctrl+Alt+Up", "F8", "Pause", "Insert", "Shift+F9", "Win+Q",
+                 "Alt+1", "Y", "Shift+A", "Space", "Ctrl+Nope", "Hyper+Y", "", "Ctrl+Alt+Shift+F24"):
+        assert spec in parsed, f"test_hotkey_specs's {spec!r} is not a parse case"
+    for pair in ((w.MOD_CONTROL | w.MOD_ALT, ord("Y")), (w.MOD_WIN | w.MOD_SHIFT, 0x13), (0, 0x91), (0, 0xFF)):
+        assert pair in labels, f"test_hotkey_specs's hotkey_spec{pair} is not a spec case"
+    keys = {(c["in"].split("+")[-1].strip().upper()) for c in got["parse"] if "vk" in c["out"]}
+    assert set(w.VK) <= keys, f"key names never parsed: {sorted(set(w.VK) - keys)}"
+    codes = {pair[1] for pair in labels}
+    assert set(w.VK_NAME) <= codes, f"key codes never labelled: {sorted(set(w.VK_NAME) - codes)}"
+
+    def some(what, test, cases):
+        assert any(test(c) for c in cases), f"no case where {what}"
+    p = got["parse"]
+    some("the spec is empty after stripping", lambda c: c["out"] == {"error": "empty hotkey"} and c["in"], p)
+    some("an empty part is dropped", lambda c: "++" in c["in"] and "vk" in c["out"], p)
+    some("a modifier repeats", lambda c: any(c["in"].lower().count(m.lower() + "+") > 1
+                                             for m, _ in w.MOD_NAMES), p)
+    some("a modifier is unknown", lambda c: c["out"].get("error", "").startswith("unknown modifier"), p)
+    some("a key is unknown", lambda c: c["out"].get("error", "").startswith("unknown key"), p)
+    some("a modifier is the key", lambda c: c["out"].get("error", "").lower() in {
+        f"unknown key: {m.lower()}" for m, _ in w.MOD_NAMES}, p)
+    some("Python-only whitespace is stripped", lambda c: any("\x1c" <= ch <= "\x1f" for ch in c["in"])
+         and "vk" in c["out"], p)
+    some("a non-ASCII letter upper-cases to a key", lambda c: "vk" in c["out"] and not c["in"].isascii(), p)
+    some("a non-ASCII letter lower-cases to no modifier", lambda c: not c["in"].split("+")[0].isascii()
+         and "error" in c["out"], p)
+    some("an F-number is at or past the u32 limit", lambda c: c["out"].get("error", "").startswith("unknown key: F")
+         and c["out"]["error"][len("unknown key: F"):].isdigit()
+         and int(c["out"]["error"][len("unknown key: F"):]) >= 0xFFFFFFFF, p)
+    some("a hotkey needs a modifier", lambda c: c["problem"] and "vk" in c["out"], p)
+    some("a spec is not a key", lambda c: c["problem"] and "error" in c["out"], p)
+    some("a single key nobody types with", lambda c: c["problem"] is None and c["out"].get("mods") == 0, p)
+    s = got["spec"]
+    some("mods carries bits that are no modifier", lambda c: c["in"][0] & ~0xF and c["out"], s)
+    some("a key code has no name", lambda c: c["out"] == "" and c["in"][0], s)
+
+
 def test_echoguard_golden_matches_python():
     from golden.echoguard_golden import EXPECTED, build, diff
     expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
@@ -2516,7 +2634,7 @@ def test_devices_bad_corpus_is_refused():
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch", "echo", "devices")
+                  "echoguard", "pitch", "echo", "devices", "hotkeys")
 
 
 def write_golden(args: list[str]) -> Path:
