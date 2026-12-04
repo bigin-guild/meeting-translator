@@ -97,6 +97,16 @@ impl Platform {
             }),
         }
     }
+
+    pub(super) fn passthrough(
+        &self,
+        mic: Option<&str>,
+        out: &str,
+        own: Arc<Mutex<OwnVoice>>,
+        clock: Clock,
+    ) -> mt_platform::Result<Passthrough> {
+        (self.open_passthrough)(mic, Some(out), Arc::new(|| false), own, clock)
+    }
 }
 
 struct Ctx {
