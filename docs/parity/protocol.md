@@ -61,3 +61,18 @@ The fourth is `speak()` across connections: `_Relay` (new languages move the aud
 A connection's audio frames are checked in both harnesses (every frame goes to exactly one connection, from its switch on), but recorded only when the script fixes both ends by frame number; a count that rests on timing (the end of the audio, or a switch that waits for `after_said`) is recorded as `"checked"`.
 
 `python tests/golden_test.py --write soniox_relay <baseline>` regenerates the golden; under the recorded label it may only add sessions.
+
+## `mt-cli` from a WAV file
+
+The fifth is the command line: `main.py listen|speak --file` against `mt-cli listen|speak --file` (`apps/cli`), each run as a process, as `tests/mock_test.py` runs `main.py`. It covers what the engines above do not: the WAV read at real-time pace with its 2 s silent tail (`wav_source`), the `.env` and key lookup, `Sink`'s log filter and line, the saved WAV and `Display`'s permanent caption lines.
+
+| File | What it holds |
+|---|---|
+| `tests/golden/cli_cases.json` | Fictional sessions: the command, its arguments (the harness adds `--file`, `--log`, and for `speak` `--out none --save-wav`), the input WAV (rate, channels, length, one frame repeated) and the STT script (`{"after_bytes": n, "send": [messages]}`: once more than n bytes of audio came). `tests/mock_test.py`'s two Soniox runs are in it verbatim |
+| `tests/golden/cli_golden.py` | Runs an unchanged copy of `main.py` in a temporary folder (so the repo's own `.env` beside `main.py` is never read; `PYTHONPATH` points at the repo) as a process against two `websockets` servers on 127.0.0.1 (`SONIOX_STT_URL`, `SONIOX_TTS_URL`, a test key, `MT_USAGE_PATH` in a temporary folder); the TTS server answers every stream with 200 ms of PCM |
+| `tests/golden/cli.json` | Per session: the Authorization header, the STT configuration, the bytes of audio sent, each TTS stream's configuration and text (without the stream id), the caption lines (each printed line as it stands after `Display`'s last wipe), the log as `[kind, text]` without `audio_start`, the number of `audio_start` lines, the saved WAV's format and frames, and the exit code |
+| `apps/cli/tests/file_runs.rs` | Runs a copy of `mt-cli` in a temporary folder (away from any `.env` beside the built one) against fake servers written in Rust on the same scripts and compares every field; each log line must also read back through `mt_core::events::LogRecord::parse` (byte-exact with Python's writer) and the run must take real time |
+
+`audio_start` lines are counted, not placed: where they fall among the STT events depends on timing in both versions. Audio bytes and WAV frames are compared exactly (both resample with libsoxr).
+
+`python tests/golden_test.py --write cli <baseline>` regenerates the golden; under the recorded label it may only add sessions.
