@@ -1,0 +1,2161 @@
+{
+ "source": "mt/winutil.py",
+ "baseline": "python-baseline-2026-12-03",
+ "parse": [
+  {
+   "id": "from-test-ctrl-alt-y",
+   "in": "Ctrl+Alt+Y",
+   "out": {
+    "mods": 3,
+    "vk": 89
+   },
+   "spec": "Ctrl+Alt+Y",
+   "problem": null
+  },
+  {
+   "id": "from-test-lower-spaced-f8",
+   "in": "ctrl + shift + f8",
+   "out": {
+    "mods": 6,
+    "vk": 119
+   },
+   "spec": "Ctrl+Shift+F8",
+   "problem": null
+  },
+  {
+   "id": "from-test-ctrl-alt-up",
+   "in": "Ctrl+Alt+Up",
+   "out": {
+    "mods": 3,
+    "vk": 38
+   },
+   "spec": "Ctrl+Alt+Up",
+   "problem": null
+  },
+  {
+   "id": "from-test-ok-f8",
+   "in": "F8",
+   "out": {
+    "mods": 0,
+    "vk": 119
+   },
+   "spec": "F8",
+   "problem": null
+  },
+  {
+   "id": "from-test-ok-pause",
+   "in": "Pause",
+   "out": {
+    "mods": 0,
+    "vk": 19
+   },
+   "spec": "Pause",
+   "problem": null
+  },
+  {
+   "id": "from-test-ok-insert",
+   "in": "Insert",
+   "out": {
+    "mods": 0,
+    "vk": 45
+   },
+   "spec": "Insert",
+   "problem": null
+  },
+  {
+   "id": "from-test-ok-shift-f9",
+   "in": "Shift+F9",
+   "out": {
+    "mods": 4,
+    "vk": 120
+   },
+   "spec": "Shift+F9",
+   "problem": null
+  },
+  {
+   "id": "from-test-ok-win-q",
+   "in": "Win+Q",
+   "out": {
+    "mods": 8,
+    "vk": 81
+   },
+   "spec": "Win+Q",
+   "problem": null
+  },
+  {
+   "id": "from-test-ok-alt-1",
+   "in": "Alt+1",
+   "out": {
+    "mods": 1,
+    "vk": 49
+   },
+   "spec": "Alt+1",
+   "problem": null
+  },
+  {
+   "id": "from-test-bad-y",
+   "in": "Y",
+   "out": {
+    "mods": 0,
+    "vk": 89
+   },
+   "spec": "Y",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "from-test-bad-shift-a",
+   "in": "Shift+A",
+   "out": {
+    "mods": 4,
+    "vk": 65
+   },
+   "spec": "Shift+A",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "from-test-bad-space",
+   "in": "Space",
+   "out": {
+    "mods": 0,
+    "vk": 32
+   },
+   "spec": "Space",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "from-test-bad-ctrl-nope",
+   "in": "Ctrl+Nope",
+   "out": {
+    "error": "unknown key: Nope"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "from-test-bad-hyper-y",
+   "in": "Hyper+Y",
+   "out": {
+    "error": "unknown modifier: Hyper"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "from-test-bad-empty",
+   "in": "",
+   "out": {
+    "error": "empty hotkey"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "from-test-register",
+   "in": "Ctrl+Alt+Shift+F24",
+   "out": {
+    "mods": 7,
+    "vk": 135
+   },
+   "spec": "Ctrl+Alt+Shift+F24",
+   "problem": null
+  },
+  {
+   "id": "only-plus",
+   "in": "+",
+   "out": {
+    "error": "empty hotkey"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "plus-and-spaces",
+   "in": " + ",
+   "out": {
+    "error": "empty hotkey"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "only-spaces",
+   "in": "   ",
+   "out": {
+    "error": "empty hotkey"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "trailing-plus",
+   "in": "Ctrl+",
+   "out": {
+    "error": "unknown key: Ctrl"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "leading-plus",
+   "in": "+Y",
+   "out": {
+    "mods": 0,
+    "vk": 89
+   },
+   "spec": "Y",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "double-plus",
+   "in": "Ctrl++Y",
+   "out": {
+    "mods": 2,
+    "vk": 89
+   },
+   "spec": "Ctrl+Y",
+   "problem": null
+  },
+  {
+   "id": "repeated-modifier",
+   "in": "Ctrl+Ctrl+Y",
+   "out": {
+    "mods": 2,
+    "vk": 89
+   },
+   "spec": "Ctrl+Y",
+   "problem": null
+  },
+  {
+   "id": "modifier-as-key",
+   "in": "Y+Ctrl",
+   "out": {
+    "error": "unknown modifier: Y"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "modifier-alone",
+   "in": "Ctrl",
+   "out": {
+    "error": "unknown key: Ctrl"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "key-as-modifier",
+   "in": "Ctrl+Alt+Y+Z",
+   "out": {
+    "error": "unknown modifier: Y"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "all-modifiers",
+   "in": "Alt+Shift+Ctrl+Win+F24",
+   "out": {
+    "mods": 15,
+    "vk": 135
+   },
+   "spec": "Ctrl+Alt+Shift+Win+F24",
+   "problem": null
+  },
+  {
+   "id": "win-before-ctrl",
+   "in": "Win+Ctrl+Y",
+   "out": {
+    "mods": 10,
+    "vk": 89
+   },
+   "spec": "Ctrl+Win+Y",
+   "problem": null
+  },
+  {
+   "id": "upper-modifiers",
+   "in": "CTRL+ALT+Y",
+   "out": {
+    "mods": 3,
+    "vk": 89
+   },
+   "spec": "Ctrl+Alt+Y",
+   "problem": null
+  },
+  {
+   "id": "mixed-case-modifier",
+   "in": "cTrL+y",
+   "out": {
+    "mods": 2,
+    "vk": 89
+   },
+   "spec": "Ctrl+Y",
+   "problem": null
+  },
+  {
+   "id": "control-not-a-modifier",
+   "in": "Control+Y",
+   "out": {
+    "error": "unknown modifier: Control"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "esc-not-a-key",
+   "in": "Ctrl+Alt+Esc",
+   "out": {
+    "error": "unknown key: Esc"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "scroll-lock-with-space",
+   "in": "Scroll Lock",
+   "out": {
+    "error": "unknown key: Scroll Lock"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "scrolllock-lower",
+   "in": "scrolllock",
+   "out": {
+    "mods": 0,
+    "vk": 145
+   },
+   "spec": "ScrollLock",
+   "problem": null
+  },
+  {
+   "id": "f0",
+   "in": "F0",
+   "out": {
+    "error": "unknown key: F0"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f25",
+   "in": "F25",
+   "out": {
+    "error": "unknown key: F25"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f01",
+   "in": "F01",
+   "out": {
+    "error": "unknown key: F01"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f-u32-max",
+   "in": "F4294967295",
+   "out": {
+    "error": "unknown key: F4294967295"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f-past-u32",
+   "in": "F4294967296",
+   "out": {
+    "error": "unknown key: F4294967296"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f-near-u32-max",
+   "in": "Ctrl+Alt+F4294967200",
+   "out": {
+    "error": "unknown key: F4294967200"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f-first-overflow",
+   "in": "F4294967185",
+   "out": {
+    "error": "unknown key: F4294967185"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f-plus-sign",
+   "in": "F＋1",
+   "out": {
+    "error": "unknown key: F＋1"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "f1-lower",
+   "in": "f1",
+   "out": {
+    "mods": 0,
+    "vk": 112
+   },
+   "spec": "F1",
+   "problem": null
+  },
+  {
+   "id": "f24-alone",
+   "in": "F24",
+   "out": {
+    "mods": 0,
+    "vk": 135
+   },
+   "spec": "F24",
+   "problem": null
+  },
+  {
+   "id": "pagedown-lower",
+   "in": "pagedown",
+   "out": {
+    "mods": 0,
+    "vk": 34
+   },
+   "spec": "PageDown",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "ctrl-alt-pageup",
+   "in": "Ctrl+Alt+PageUp",
+   "out": {
+    "mods": 3,
+    "vk": 33
+   },
+   "spec": "Ctrl+Alt+PageUp",
+   "problem": null
+  },
+  {
+   "id": "digit-alone",
+   "in": "9",
+   "out": {
+    "mods": 0,
+    "vk": 57
+   },
+   "spec": "9",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "ctrl-alt-0",
+   "in": "Ctrl+Alt+0",
+   "out": {
+    "mods": 3,
+    "vk": 48
+   },
+   "spec": "Ctrl+Alt+0",
+   "problem": null
+  },
+  {
+   "id": "shift-digit",
+   "in": "Shift+1",
+   "out": {
+    "mods": 4,
+    "vk": 49
+   },
+   "spec": "Shift+1",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "ctrl-up",
+   "in": "Ctrl+Up",
+   "out": {
+    "mods": 2,
+    "vk": 38
+   },
+   "spec": "Ctrl+Up",
+   "problem": null
+  },
+  {
+   "id": "alt-up",
+   "in": "Alt+Up",
+   "out": {
+    "mods": 1,
+    "vk": 38
+   },
+   "spec": "Alt+Up",
+   "problem": null
+  },
+  {
+   "id": "up-alone",
+   "in": "Up",
+   "out": {
+    "mods": 0,
+    "vk": 38
+   },
+   "spec": "Up",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "home-alone",
+   "in": "Home",
+   "out": {
+    "mods": 0,
+    "vk": 36
+   },
+   "spec": "Home",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "shift-home",
+   "in": "Shift+Home",
+   "out": {
+    "mods": 4,
+    "vk": 36
+   },
+   "spec": "Shift+Home",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "shift-pause",
+   "in": "Shift+Pause",
+   "out": {
+    "mods": 4,
+    "vk": 19
+   },
+   "spec": "Shift+Pause",
+   "problem": null
+  },
+  {
+   "id": "shift-insert",
+   "in": "Shift+Insert",
+   "out": {
+    "mods": 4,
+    "vk": 45
+   },
+   "spec": "Shift+Insert",
+   "problem": null
+  },
+  {
+   "id": "shift-win-a",
+   "in": "Shift+Win+A",
+   "out": {
+    "mods": 12,
+    "vk": 65
+   },
+   "spec": "Shift+Win+A",
+   "problem": null
+  },
+  {
+   "id": "win-space",
+   "in": "Win+Space",
+   "out": {
+    "mods": 8,
+    "vk": 32
+   },
+   "spec": "Win+Space",
+   "problem": null
+  },
+  {
+   "id": "scrolllock-label",
+   "in": "ScrollLock",
+   "out": {
+    "mods": 0,
+    "vk": 145
+   },
+   "spec": "ScrollLock",
+   "problem": null
+  },
+  {
+   "id": "py-space-unit-sep",
+   "in": "\u001fCtrl\u001c+Y　",
+   "out": {
+    "mods": 2,
+    "vk": 89
+   },
+   "spec": "Ctrl+Y",
+   "problem": null
+  },
+  {
+   "id": "py-space-record-sep",
+   "in": "Ctrl\u001e+\u001dAlt+F8",
+   "out": {
+    "mods": 3,
+    "vk": 119
+   },
+   "spec": "Ctrl+Alt+F8",
+   "problem": null
+  },
+  {
+   "id": "trailing-newline",
+   "in": "Ctrl+Alt+Y\n",
+   "out": {
+    "mods": 3,
+    "vk": 89
+   },
+   "spec": "Ctrl+Alt+Y",
+   "problem": null
+  },
+  {
+   "id": "tabs",
+   "in": "Ctrl\t+\tY",
+   "out": {
+    "mods": 2,
+    "vk": 89
+   },
+   "spec": "Ctrl+Y",
+   "problem": null
+  },
+  {
+   "id": "nbsp",
+   "in": " Ctrl + Y ",
+   "out": {
+    "mods": 2,
+    "vk": 89
+   },
+   "spec": "Ctrl+Y",
+   "problem": null
+  },
+  {
+   "id": "zero-width-space-kept",
+   "in": "Ctrl+​Y",
+   "out": {
+    "error": "unknown key: ​Y"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "dotless-i-upper",
+   "in": "Ctrl+Alt+ı",
+   "out": {
+    "mods": 3,
+    "vk": 73
+   },
+   "spec": "Ctrl+Alt+I",
+   "problem": null
+  },
+  {
+   "id": "long-s-upper",
+   "in": "Ctrl+Alt+ſ",
+   "out": {
+    "mods": 3,
+    "vk": 83
+   },
+   "spec": "Ctrl+Alt+S",
+   "problem": null
+  },
+  {
+   "id": "ff-ligature-upper",
+   "in": "Ctrl+Alt+ﬀ",
+   "out": {
+    "error": "unknown key: ﬀ"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "sharp-s-upper",
+   "in": "Ctrl+Alt+ß",
+   "out": {
+    "error": "unknown key: ß"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "dotted-capital-i",
+   "in": "Ctrl+Alt+İ",
+   "out": {
+    "error": "unknown key: İ"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "kelvin-sign-key",
+   "in": "Ctrl+Alt+K",
+   "out": {
+    "error": "unknown key: K"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "fullwidth-y",
+   "in": "Ctrl+Alt+ｙ",
+   "out": {
+    "error": "unknown key: ｙ"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "vietnamese-key",
+   "in": "Ctrl+Alt+Đ",
+   "out": {
+    "error": "unknown key: Đ"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "long-s-modifier",
+   "in": "ſhift+F8",
+   "out": {
+    "error": "unknown modifier: ſhift"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "dotted-capital-i-modifier",
+   "in": "Wİn+Y",
+   "out": {
+    "error": "unknown modifier: Wİn"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "kelvin-in-unknown-modifier",
+   "in": "Ktrl+Y",
+   "out": {
+    "error": "unknown modifier: Ktrl"
+   },
+   "spec": null,
+   "problem": "Không dùng được phím này làm phím tắt."
+  },
+  {
+   "id": "key-up",
+   "in": "Up",
+   "out": {
+    "mods": 0,
+    "vk": 38
+   },
+   "spec": "Up",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-down",
+   "in": "Ctrl+Alt+down",
+   "out": {
+    "mods": 3,
+    "vk": 40
+   },
+   "spec": "Ctrl+Alt+Down",
+   "problem": null
+  },
+  {
+   "id": "key-left",
+   "in": "Shift+LEFT",
+   "out": {
+    "mods": 4,
+    "vk": 37
+   },
+   "spec": "Shift+Left",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-right",
+   "in": "Right",
+   "out": {
+    "mods": 0,
+    "vk": 39
+   },
+   "spec": "Right",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-space",
+   "in": "Ctrl+Alt+space",
+   "out": {
+    "mods": 3,
+    "vk": 32
+   },
+   "spec": "Ctrl+Alt+Space",
+   "problem": null
+  },
+  {
+   "id": "key-pause",
+   "in": "Shift+PAUSE",
+   "out": {
+    "mods": 4,
+    "vk": 19
+   },
+   "spec": "Shift+Pause",
+   "problem": null
+  },
+  {
+   "id": "key-scrolllock",
+   "in": "ScrollLock",
+   "out": {
+    "mods": 0,
+    "vk": 145
+   },
+   "spec": "ScrollLock",
+   "problem": null
+  },
+  {
+   "id": "key-insert",
+   "in": "Ctrl+Alt+insert",
+   "out": {
+    "mods": 3,
+    "vk": 45
+   },
+   "spec": "Ctrl+Alt+Insert",
+   "problem": null
+  },
+  {
+   "id": "key-home",
+   "in": "Shift+HOME",
+   "out": {
+    "mods": 4,
+    "vk": 36
+   },
+   "spec": "Shift+Home",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-end",
+   "in": "End",
+   "out": {
+    "mods": 0,
+    "vk": 35
+   },
+   "spec": "End",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-pageup",
+   "in": "Ctrl+Alt+pageup",
+   "out": {
+    "mods": 3,
+    "vk": 33
+   },
+   "spec": "Ctrl+Alt+PageUp",
+   "problem": null
+  },
+  {
+   "id": "key-pagedown",
+   "in": "Shift+PAGEDOWN",
+   "out": {
+    "mods": 4,
+    "vk": 34
+   },
+   "spec": "Shift+PageDown",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-a",
+   "in": "A",
+   "out": {
+    "mods": 0,
+    "vk": 65
+   },
+   "spec": "A",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-b",
+   "in": "Ctrl+Alt+b",
+   "out": {
+    "mods": 3,
+    "vk": 66
+   },
+   "spec": "Ctrl+Alt+B",
+   "problem": null
+  },
+  {
+   "id": "key-c",
+   "in": "Shift+C",
+   "out": {
+    "mods": 4,
+    "vk": 67
+   },
+   "spec": "Shift+C",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-d",
+   "in": "D",
+   "out": {
+    "mods": 0,
+    "vk": 68
+   },
+   "spec": "D",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-e",
+   "in": "Ctrl+Alt+e",
+   "out": {
+    "mods": 3,
+    "vk": 69
+   },
+   "spec": "Ctrl+Alt+E",
+   "problem": null
+  },
+  {
+   "id": "key-f",
+   "in": "Shift+F",
+   "out": {
+    "mods": 4,
+    "vk": 70
+   },
+   "spec": "Shift+F",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-g",
+   "in": "G",
+   "out": {
+    "mods": 0,
+    "vk": 71
+   },
+   "spec": "G",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-h",
+   "in": "Ctrl+Alt+h",
+   "out": {
+    "mods": 3,
+    "vk": 72
+   },
+   "spec": "Ctrl+Alt+H",
+   "problem": null
+  },
+  {
+   "id": "key-i",
+   "in": "Shift+I",
+   "out": {
+    "mods": 4,
+    "vk": 73
+   },
+   "spec": "Shift+I",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-j",
+   "in": "J",
+   "out": {
+    "mods": 0,
+    "vk": 74
+   },
+   "spec": "J",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-k",
+   "in": "Ctrl+Alt+k",
+   "out": {
+    "mods": 3,
+    "vk": 75
+   },
+   "spec": "Ctrl+Alt+K",
+   "problem": null
+  },
+  {
+   "id": "key-l",
+   "in": "Shift+L",
+   "out": {
+    "mods": 4,
+    "vk": 76
+   },
+   "spec": "Shift+L",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-m",
+   "in": "M",
+   "out": {
+    "mods": 0,
+    "vk": 77
+   },
+   "spec": "M",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-n",
+   "in": "Ctrl+Alt+n",
+   "out": {
+    "mods": 3,
+    "vk": 78
+   },
+   "spec": "Ctrl+Alt+N",
+   "problem": null
+  },
+  {
+   "id": "key-o",
+   "in": "Shift+O",
+   "out": {
+    "mods": 4,
+    "vk": 79
+   },
+   "spec": "Shift+O",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-p",
+   "in": "P",
+   "out": {
+    "mods": 0,
+    "vk": 80
+   },
+   "spec": "P",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-q",
+   "in": "Ctrl+Alt+q",
+   "out": {
+    "mods": 3,
+    "vk": 81
+   },
+   "spec": "Ctrl+Alt+Q",
+   "problem": null
+  },
+  {
+   "id": "key-r",
+   "in": "Shift+R",
+   "out": {
+    "mods": 4,
+    "vk": 82
+   },
+   "spec": "Shift+R",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-s",
+   "in": "S",
+   "out": {
+    "mods": 0,
+    "vk": 83
+   },
+   "spec": "S",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-t",
+   "in": "Ctrl+Alt+t",
+   "out": {
+    "mods": 3,
+    "vk": 84
+   },
+   "spec": "Ctrl+Alt+T",
+   "problem": null
+  },
+  {
+   "id": "key-u",
+   "in": "Shift+U",
+   "out": {
+    "mods": 4,
+    "vk": 85
+   },
+   "spec": "Shift+U",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-v",
+   "in": "V",
+   "out": {
+    "mods": 0,
+    "vk": 86
+   },
+   "spec": "V",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-w",
+   "in": "Ctrl+Alt+w",
+   "out": {
+    "mods": 3,
+    "vk": 87
+   },
+   "spec": "Ctrl+Alt+W",
+   "problem": null
+  },
+  {
+   "id": "key-x",
+   "in": "Shift+X",
+   "out": {
+    "mods": 4,
+    "vk": 88
+   },
+   "spec": "Shift+X",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-y",
+   "in": "Y",
+   "out": {
+    "mods": 0,
+    "vk": 89
+   },
+   "spec": "Y",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-z",
+   "in": "Ctrl+Alt+z",
+   "out": {
+    "mods": 3,
+    "vk": 90
+   },
+   "spec": "Ctrl+Alt+Z",
+   "problem": null
+  },
+  {
+   "id": "key-0",
+   "in": "Shift+0",
+   "out": {
+    "mods": 4,
+    "vk": 48
+   },
+   "spec": "Shift+0",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-1",
+   "in": "1",
+   "out": {
+    "mods": 0,
+    "vk": 49
+   },
+   "spec": "1",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-2",
+   "in": "Ctrl+Alt+2",
+   "out": {
+    "mods": 3,
+    "vk": 50
+   },
+   "spec": "Ctrl+Alt+2",
+   "problem": null
+  },
+  {
+   "id": "key-3",
+   "in": "Shift+3",
+   "out": {
+    "mods": 4,
+    "vk": 51
+   },
+   "spec": "Shift+3",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-4",
+   "in": "4",
+   "out": {
+    "mods": 0,
+    "vk": 52
+   },
+   "spec": "4",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-5",
+   "in": "Ctrl+Alt+5",
+   "out": {
+    "mods": 3,
+    "vk": 53
+   },
+   "spec": "Ctrl+Alt+5",
+   "problem": null
+  },
+  {
+   "id": "key-6",
+   "in": "Shift+6",
+   "out": {
+    "mods": 4,
+    "vk": 54
+   },
+   "spec": "Shift+6",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-7",
+   "in": "7",
+   "out": {
+    "mods": 0,
+    "vk": 55
+   },
+   "spec": "7",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-8",
+   "in": "Ctrl+Alt+8",
+   "out": {
+    "mods": 3,
+    "vk": 56
+   },
+   "spec": "Ctrl+Alt+8",
+   "problem": null
+  },
+  {
+   "id": "key-9",
+   "in": "Shift+9",
+   "out": {
+    "mods": 4,
+    "vk": 57
+   },
+   "spec": "Shift+9",
+   "problem": "Cần thêm Ctrl, Alt hoặc Win. Phím đơn chỉ dùng được F1–F24, Pause, Scroll Lock, Insert, nếu không sẽ không gõ được phím đó ở app khác."
+  },
+  {
+   "id": "key-f1",
+   "in": "F1",
+   "out": {
+    "mods": 0,
+    "vk": 112
+   },
+   "spec": "F1",
+   "problem": null
+  },
+  {
+   "id": "key-f2",
+   "in": "Ctrl+Alt+f2",
+   "out": {
+    "mods": 3,
+    "vk": 113
+   },
+   "spec": "Ctrl+Alt+F2",
+   "problem": null
+  },
+  {
+   "id": "key-f3",
+   "in": "Shift+F3",
+   "out": {
+    "mods": 4,
+    "vk": 114
+   },
+   "spec": "Shift+F3",
+   "problem": null
+  },
+  {
+   "id": "key-f4",
+   "in": "F4",
+   "out": {
+    "mods": 0,
+    "vk": 115
+   },
+   "spec": "F4",
+   "problem": null
+  },
+  {
+   "id": "key-f5",
+   "in": "Ctrl+Alt+f5",
+   "out": {
+    "mods": 3,
+    "vk": 116
+   },
+   "spec": "Ctrl+Alt+F5",
+   "problem": null
+  },
+  {
+   "id": "key-f6",
+   "in": "Shift+F6",
+   "out": {
+    "mods": 4,
+    "vk": 117
+   },
+   "spec": "Shift+F6",
+   "problem": null
+  },
+  {
+   "id": "key-f7",
+   "in": "F7",
+   "out": {
+    "mods": 0,
+    "vk": 118
+   },
+   "spec": "F7",
+   "problem": null
+  },
+  {
+   "id": "key-f8",
+   "in": "Ctrl+Alt+f8",
+   "out": {
+    "mods": 3,
+    "vk": 119
+   },
+   "spec": "Ctrl+Alt+F8",
+   "problem": null
+  },
+  {
+   "id": "key-f9",
+   "in": "Shift+F9",
+   "out": {
+    "mods": 4,
+    "vk": 120
+   },
+   "spec": "Shift+F9",
+   "problem": null
+  },
+  {
+   "id": "key-f10",
+   "in": "F10",
+   "out": {
+    "mods": 0,
+    "vk": 121
+   },
+   "spec": "F10",
+   "problem": null
+  },
+  {
+   "id": "key-f11",
+   "in": "Ctrl+Alt+f11",
+   "out": {
+    "mods": 3,
+    "vk": 122
+   },
+   "spec": "Ctrl+Alt+F11",
+   "problem": null
+  },
+  {
+   "id": "key-f12",
+   "in": "Shift+F12",
+   "out": {
+    "mods": 4,
+    "vk": 123
+   },
+   "spec": "Shift+F12",
+   "problem": null
+  },
+  {
+   "id": "key-f13",
+   "in": "F13",
+   "out": {
+    "mods": 0,
+    "vk": 124
+   },
+   "spec": "F13",
+   "problem": null
+  },
+  {
+   "id": "key-f14",
+   "in": "Ctrl+Alt+f14",
+   "out": {
+    "mods": 3,
+    "vk": 125
+   },
+   "spec": "Ctrl+Alt+F14",
+   "problem": null
+  },
+  {
+   "id": "key-f15",
+   "in": "Shift+F15",
+   "out": {
+    "mods": 4,
+    "vk": 126
+   },
+   "spec": "Shift+F15",
+   "problem": null
+  },
+  {
+   "id": "key-f16",
+   "in": "F16",
+   "out": {
+    "mods": 0,
+    "vk": 127
+   },
+   "spec": "F16",
+   "problem": null
+  },
+  {
+   "id": "key-f17",
+   "in": "Ctrl+Alt+f17",
+   "out": {
+    "mods": 3,
+    "vk": 128
+   },
+   "spec": "Ctrl+Alt+F17",
+   "problem": null
+  },
+  {
+   "id": "key-f18",
+   "in": "Shift+F18",
+   "out": {
+    "mods": 4,
+    "vk": 129
+   },
+   "spec": "Shift+F18",
+   "problem": null
+  },
+  {
+   "id": "key-f19",
+   "in": "F19",
+   "out": {
+    "mods": 0,
+    "vk": 130
+   },
+   "spec": "F19",
+   "problem": null
+  },
+  {
+   "id": "key-f20",
+   "in": "Ctrl+Alt+f20",
+   "out": {
+    "mods": 3,
+    "vk": 131
+   },
+   "spec": "Ctrl+Alt+F20",
+   "problem": null
+  },
+  {
+   "id": "key-f21",
+   "in": "Shift+F21",
+   "out": {
+    "mods": 4,
+    "vk": 132
+   },
+   "spec": "Shift+F21",
+   "problem": null
+  },
+  {
+   "id": "key-f22",
+   "in": "F22",
+   "out": {
+    "mods": 0,
+    "vk": 133
+   },
+   "spec": "F22",
+   "problem": null
+  },
+  {
+   "id": "key-f23",
+   "in": "Ctrl+Alt+f23",
+   "out": {
+    "mods": 3,
+    "vk": 134
+   },
+   "spec": "Ctrl+Alt+F23",
+   "problem": null
+  },
+  {
+   "id": "key-f24",
+   "in": "Shift+F24",
+   "out": {
+    "mods": 4,
+    "vk": 135
+   },
+   "spec": "Shift+F24",
+   "problem": null
+  }
+ ],
+ "spec": [
+  {
+   "id": "from-test-ctrl-alt-y",
+   "in": [
+    3,
+    89
+   ],
+   "out": "Ctrl+Alt+Y"
+  },
+  {
+   "id": "from-test-shift-win-pause",
+   "in": [
+    12,
+    19
+   ],
+   "out": "Shift+Win+Pause"
+  },
+  {
+   "id": "from-test-scrolllock",
+   "in": [
+    0,
+    145
+   ],
+   "out": "ScrollLock"
+  },
+  {
+   "id": "from-test-unknown-vk",
+   "in": [
+    0,
+    255
+   ],
+   "out": ""
+  },
+  {
+   "id": "norepeat-bit-ignored",
+   "in": [
+    16387,
+    65
+   ],
+   "out": "Ctrl+Alt+A"
+  },
+  {
+   "id": "all-modifiers",
+   "in": [
+    15,
+    135
+   ],
+   "out": "Ctrl+Alt+Shift+Win+F24"
+  },
+  {
+   "id": "unknown-bit-ignored",
+   "in": [
+    16,
+    65
+   ],
+   "out": "A"
+  },
+  {
+   "id": "every-bit",
+   "in": [
+    4294967295,
+    65
+   ],
+   "out": "Ctrl+Alt+Shift+Win+A"
+  },
+  {
+   "id": "vk-zero",
+   "in": [
+    0,
+    0
+   ],
+   "out": ""
+  },
+  {
+   "id": "left-win-vk",
+   "in": [
+    2,
+    91
+   ],
+   "out": ""
+  },
+  {
+   "id": "shift-vk",
+   "in": [
+    2,
+    16
+   ],
+   "out": ""
+  },
+  {
+   "id": "rctrl-vk",
+   "in": [
+    0,
+    163
+   ],
+   "out": ""
+  },
+  {
+   "id": "divide-vk",
+   "in": [
+    0,
+    111
+   ],
+   "out": ""
+  },
+  {
+   "id": "f25-vk",
+   "in": [
+    0,
+    136
+   ],
+   "out": ""
+  },
+  {
+   "id": "past-a-byte",
+   "in": [
+    0,
+    321
+   ],
+   "out": ""
+  },
+  {
+   "id": "largest-vk",
+   "in": [
+    4,
+    4294967295
+   ],
+   "out": ""
+  },
+  {
+   "id": "vk-13",
+   "in": [
+    4,
+    19
+   ],
+   "out": "Shift+Pause"
+  },
+  {
+   "id": "vk-20",
+   "in": [
+    10,
+    32
+   ],
+   "out": "Ctrl+Win+Space"
+  },
+  {
+   "id": "vk-21",
+   "in": [
+    0,
+    33
+   ],
+   "out": "PageUp"
+  },
+  {
+   "id": "vk-22",
+   "in": [
+    4,
+    34
+   ],
+   "out": "Shift+PageDown"
+  },
+  {
+   "id": "vk-23",
+   "in": [
+    10,
+    35
+   ],
+   "out": "Ctrl+Win+End"
+  },
+  {
+   "id": "vk-24",
+   "in": [
+    0,
+    36
+   ],
+   "out": "Home"
+  },
+  {
+   "id": "vk-25",
+   "in": [
+    4,
+    37
+   ],
+   "out": "Shift+Left"
+  },
+  {
+   "id": "vk-26",
+   "in": [
+    10,
+    38
+   ],
+   "out": "Ctrl+Win+Up"
+  },
+  {
+   "id": "vk-27",
+   "in": [
+    0,
+    39
+   ],
+   "out": "Right"
+  },
+  {
+   "id": "vk-28",
+   "in": [
+    4,
+    40
+   ],
+   "out": "Shift+Down"
+  },
+  {
+   "id": "vk-2d",
+   "in": [
+    0,
+    45
+   ],
+   "out": "Insert"
+  },
+  {
+   "id": "vk-30",
+   "in": [
+    0,
+    48
+   ],
+   "out": "0"
+  },
+  {
+   "id": "vk-31",
+   "in": [
+    4,
+    49
+   ],
+   "out": "Shift+1"
+  },
+  {
+   "id": "vk-32",
+   "in": [
+    10,
+    50
+   ],
+   "out": "Ctrl+Win+2"
+  },
+  {
+   "id": "vk-33",
+   "in": [
+    0,
+    51
+   ],
+   "out": "3"
+  },
+  {
+   "id": "vk-34",
+   "in": [
+    4,
+    52
+   ],
+   "out": "Shift+4"
+  },
+  {
+   "id": "vk-35",
+   "in": [
+    10,
+    53
+   ],
+   "out": "Ctrl+Win+5"
+  },
+  {
+   "id": "vk-36",
+   "in": [
+    0,
+    54
+   ],
+   "out": "6"
+  },
+  {
+   "id": "vk-37",
+   "in": [
+    4,
+    55
+   ],
+   "out": "Shift+7"
+  },
+  {
+   "id": "vk-38",
+   "in": [
+    10,
+    56
+   ],
+   "out": "Ctrl+Win+8"
+  },
+  {
+   "id": "vk-39",
+   "in": [
+    0,
+    57
+   ],
+   "out": "9"
+  },
+  {
+   "id": "vk-41",
+   "in": [
+    10,
+    65
+   ],
+   "out": "Ctrl+Win+A"
+  },
+  {
+   "id": "vk-42",
+   "in": [
+    0,
+    66
+   ],
+   "out": "B"
+  },
+  {
+   "id": "vk-43",
+   "in": [
+    4,
+    67
+   ],
+   "out": "Shift+C"
+  },
+  {
+   "id": "vk-44",
+   "in": [
+    10,
+    68
+   ],
+   "out": "Ctrl+Win+D"
+  },
+  {
+   "id": "vk-45",
+   "in": [
+    0,
+    69
+   ],
+   "out": "E"
+  },
+  {
+   "id": "vk-46",
+   "in": [
+    4,
+    70
+   ],
+   "out": "Shift+F"
+  },
+  {
+   "id": "vk-47",
+   "in": [
+    10,
+    71
+   ],
+   "out": "Ctrl+Win+G"
+  },
+  {
+   "id": "vk-48",
+   "in": [
+    0,
+    72
+   ],
+   "out": "H"
+  },
+  {
+   "id": "vk-49",
+   "in": [
+    4,
+    73
+   ],
+   "out": "Shift+I"
+  },
+  {
+   "id": "vk-4a",
+   "in": [
+    10,
+    74
+   ],
+   "out": "Ctrl+Win+J"
+  },
+  {
+   "id": "vk-4b",
+   "in": [
+    0,
+    75
+   ],
+   "out": "K"
+  },
+  {
+   "id": "vk-4c",
+   "in": [
+    4,
+    76
+   ],
+   "out": "Shift+L"
+  },
+  {
+   "id": "vk-4d",
+   "in": [
+    10,
+    77
+   ],
+   "out": "Ctrl+Win+M"
+  },
+  {
+   "id": "vk-4e",
+   "in": [
+    0,
+    78
+   ],
+   "out": "N"
+  },
+  {
+   "id": "vk-4f",
+   "in": [
+    4,
+    79
+   ],
+   "out": "Shift+O"
+  },
+  {
+   "id": "vk-50",
+   "in": [
+    10,
+    80
+   ],
+   "out": "Ctrl+Win+P"
+  },
+  {
+   "id": "vk-51",
+   "in": [
+    0,
+    81
+   ],
+   "out": "Q"
+  },
+  {
+   "id": "vk-52",
+   "in": [
+    4,
+    82
+   ],
+   "out": "Shift+R"
+  },
+  {
+   "id": "vk-53",
+   "in": [
+    10,
+    83
+   ],
+   "out": "Ctrl+Win+S"
+  },
+  {
+   "id": "vk-54",
+   "in": [
+    0,
+    84
+   ],
+   "out": "T"
+  },
+  {
+   "id": "vk-55",
+   "in": [
+    4,
+    85
+   ],
+   "out": "Shift+U"
+  },
+  {
+   "id": "vk-56",
+   "in": [
+    10,
+    86
+   ],
+   "out": "Ctrl+Win+V"
+  },
+  {
+   "id": "vk-57",
+   "in": [
+    0,
+    87
+   ],
+   "out": "W"
+  },
+  {
+   "id": "vk-58",
+   "in": [
+    4,
+    88
+   ],
+   "out": "Shift+X"
+  },
+  {
+   "id": "vk-59",
+   "in": [
+    10,
+    89
+   ],
+   "out": "Ctrl+Win+Y"
+  },
+  {
+   "id": "vk-5a",
+   "in": [
+    0,
+    90
+   ],
+   "out": "Z"
+  },
+  {
+   "id": "vk-70",
+   "in": [
+    4,
+    112
+   ],
+   "out": "Shift+F1"
+  },
+  {
+   "id": "vk-71",
+   "in": [
+    10,
+    113
+   ],
+   "out": "Ctrl+Win+F2"
+  },
+  {
+   "id": "vk-72",
+   "in": [
+    0,
+    114
+   ],
+   "out": "F3"
+  },
+  {
+   "id": "vk-73",
+   "in": [
+    4,
+    115
+   ],
+   "out": "Shift+F4"
+  },
+  {
+   "id": "vk-74",
+   "in": [
+    10,
+    116
+   ],
+   "out": "Ctrl+Win+F5"
+  },
+  {
+   "id": "vk-75",
+   "in": [
+    0,
+    117
+   ],
+   "out": "F6"
+  },
+  {
+   "id": "vk-76",
+   "in": [
+    4,
+    118
+   ],
+   "out": "Shift+F7"
+  },
+  {
+   "id": "vk-77",
+   "in": [
+    10,
+    119
+   ],
+   "out": "Ctrl+Win+F8"
+  },
+  {
+   "id": "vk-78",
+   "in": [
+    0,
+    120
+   ],
+   "out": "F9"
+  },
+  {
+   "id": "vk-79",
+   "in": [
+    4,
+    121
+   ],
+   "out": "Shift+F10"
+  },
+  {
+   "id": "vk-7a",
+   "in": [
+    10,
+    122
+   ],
+   "out": "Ctrl+Win+F11"
+  },
+  {
+   "id": "vk-7b",
+   "in": [
+    0,
+    123
+   ],
+   "out": "F12"
+  },
+  {
+   "id": "vk-7c",
+   "in": [
+    4,
+    124
+   ],
+   "out": "Shift+F13"
+  },
+  {
+   "id": "vk-7d",
+   "in": [
+    10,
+    125
+   ],
+   "out": "Ctrl+Win+F14"
+  },
+  {
+   "id": "vk-7e",
+   "in": [
+    0,
+    126
+   ],
+   "out": "F15"
+  },
+  {
+   "id": "vk-7f",
+   "in": [
+    4,
+    127
+   ],
+   "out": "Shift+F16"
+  },
+  {
+   "id": "vk-80",
+   "in": [
+    10,
+    128
+   ],
+   "out": "Ctrl+Win+F17"
+  },
+  {
+   "id": "vk-81",
+   "in": [
+    0,
+    129
+   ],
+   "out": "F18"
+  },
+  {
+   "id": "vk-82",
+   "in": [
+    4,
+    130
+   ],
+   "out": "Shift+F19"
+  },
+  {
+   "id": "vk-83",
+   "in": [
+    10,
+    131
+   ],
+   "out": "Ctrl+Win+F20"
+  },
+  {
+   "id": "vk-84",
+   "in": [
+    0,
+    132
+   ],
+   "out": "F21"
+  },
+  {
+   "id": "vk-85",
+   "in": [
+    4,
+    133
+   ],
+   "out": "Shift+F22"
+  },
+  {
+   "id": "vk-86",
+   "in": [
+    10,
+    134
+   ],
+   "out": "Ctrl+Win+F23"
+  },
+  {
+   "id": "vk-87",
+   "in": [
+    0,
+    135
+   ],
+   "out": "F24"
+  },
+  {
+   "id": "vk-91",
+   "in": [
+    4,
+    145
+   ],
+   "out": "Shift+ScrollLock"
+  }
+ ]
+}
