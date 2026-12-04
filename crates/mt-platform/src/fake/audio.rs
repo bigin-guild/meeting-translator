@@ -62,6 +62,11 @@ impl FakeAudio {
         fake
     }
 
+    /// The devices from now on, as when one is plugged in or the default changes.
+    pub fn set_devices(&self, devices: Devices) {
+        lock(&self.state).devices = devices;
+    }
+
     pub fn set_running_apps(&self, apps: &[&str]) {
         lock(&self.state).apps = apps.iter().map(|a| a.to_string()).collect();
     }
@@ -166,6 +171,15 @@ impl AudioOutput for FakeAudio {
             rate,
             channels,
         }))
+    }
+
+    fn default_output(&self) -> Result<String> {
+        Ok(lock(&self.state)
+            .devices
+            .out
+            .first()
+            .cloned()
+            .unwrap_or_default())
     }
 }
 

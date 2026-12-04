@@ -99,4 +99,6 @@ pub trait OutputStream: Send {
 pub trait AudioOutput: Send + Sync {
     /// `None` is the default output device.
     fn output(&self, spec: Option<&str>) -> Result<Box<dyn OutputStream>>;
+    /// The name of the system's default output device now, "" when there is none (`approute.default_device`).
+    fn default_output(&self) -> Result<String>;
 }

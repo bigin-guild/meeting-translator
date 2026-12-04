@@ -2462,9 +2462,61 @@ def test_echo_corpus_covers_the_python_test_and_situations():
     some("a get at a negative index", lambda c: any(o["op"][1] < 0 for o in gets(c)), "reference")
 
 
+def test_devices_golden_matches_python():
+    from golden.devices_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_devices_drifted_golden_names_the_case_and_step():
+    from golden.devices_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    table = drifted["tables"][0]
+    table["ops"][3]["out"] = {"index": 11, "name": "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)"}
+    problems = diff(drifted, got)
+    assert problems and table["id"] in problems[0] and "step 3" in problems[0], problems
+    moved = json.loads(json.dumps(got))
+    moved["cable_key"][0]["out"] = "stale"
+    assert any(f"cable_key {got['cable_key'][0]['id']}" in p for p in diff(moved, got))
+
+
+def test_devices_regenerating_only_adds_cases():
+    from golden import devices_golden
+    corpus = json.loads(devices_golden.CASES.read_text(encoding="utf-8"))
+    current = devices_golden.regenerate(None, "b1", corpus)
+    corpus["same_device"].append({"id": "added-later", "loopback": "A [Loopback]", "out_name": "A"})
+    grown = devices_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["same_device"])
+    changed = json.loads(json.dumps(current))
+    changed["best_match"][0]["out"] = 7
+    try:
+        devices_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded devices output moved without a new baseline")
+
+
+def test_devices_bad_corpus_is_refused():
+    from golden import devices_golden
+    corpus = json.loads(devices_golden.CASES.read_text(encoding="utf-8"))
+    table = corpus["tables"][0]
+    for bad in (dict(table, ops=[["find_device", "speaker", None]]), dict(table, ops=[["open", "mic", None]]),
+                dict(table, ops=[["find_device", "mic", 3]]), dict(table, default_in=99),
+                dict(table, devices=table["devices"] + [dict(table["devices"][0], name="again")])):
+        try:
+            devices_golden.build(dict(corpus, tables=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a bad table was accepted: {bad['ops'][:1]}")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch", "echo")
+                  "echoguard", "pitch", "echo", "devices")
 
 
 def write_golden(args: list[str]) -> Path:

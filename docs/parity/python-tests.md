@@ -115,7 +115,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_echo_guard` | `EchoGuard`: speech heard through the speakers is an echo even when recognized a little differently | F-16 | rust | mt-core | 1 | C20 |
 | `tests/app_test.py › test_language_hints` | `language_hints` for `auto` and fixed source languages | F-02 | rust | mt-engine | 1 | C10 |
 | `tests/app_test.py › test_metered` | `metered` reports the level of the audio passing through: silence 0, loud near 1 | F-08 | rust | mt-engine | test | C33 |
-| `tests/app_test.py › test_hidden_stream_fallback` | Teams audio invisible to per-app capture: switch to the speaker loopback; real sound or a quiet app stays | F-04 | rust | mt-engine | test | C24, C33 |
+| `tests/app_test.py › test_hidden_stream_fallback` | Teams audio invisible to per-app capture: switch to the speaker loopback; real sound or a quiet app stays | F-04 | rust | mt-engine | test | C24, C33 (C24: the device it falls back to, the default speakers' loopback; C33: `with_fallback` and the rest) |
 | `tests/app_test.py › test_cable_relay` | "Qua cáp ảo": the original from the cable to the speakers, stereo, ramped, cable ends paired by name | F-07 | rust | mt-platform | test, manual | C30 |
 | `tests/app_test.py › test_app_router` | Playing programs and meeting apps sent into the cable, backup before the change, restore, crash recovery | F-06 | rust | mt-platform | test | C28 |
 | `tests/app_test.py › test_relay_follows_default` | The relay follows a new Windows default device, never the cable; an unknown device said once | F-07 | rust | mt-platform | test | C30 |

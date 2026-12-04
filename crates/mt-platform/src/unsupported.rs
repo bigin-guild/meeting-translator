@@ -36,6 +36,9 @@ impl AudioOutput for NotSupported {
     fn output(&self, _: Option<&str>) -> Result<Box<dyn OutputStream>> {
         no("AudioOutput")
     }
+    fn default_output(&self) -> Result<String> {
+        no("AudioOutput")
+    }
 }
 
 impl AppRouter for NotSupported {
