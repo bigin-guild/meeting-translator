@@ -74,6 +74,15 @@ pub trait Capture: Send {
     fn read(&mut self) -> Result<Vec<u8>>;
 }
 
+/// An open input device at its own rate and channels; dropping it closes the device.
+pub trait InputStream: Send {
+    fn name(&self) -> &str;
+    fn rate(&self) -> u32;
+    fn channels(&self) -> u16;
+    /// Blocks for the next ~10 ms of interleaved int16 frames; empty when nothing came for about 50 ms.
+    fn read(&mut self) -> Result<Vec<i16>>;
+}
+
 /// Audio input: `audio.capture`, `proc_capture.capture`, `audio.devices`, `audio.device_name`.
 pub trait AudioCapture: Send + Sync {
     /// Whether this platform can capture this kind at all (`proc_capture.supported()` for system and app).
@@ -84,6 +93,8 @@ pub trait AudioCapture: Send + Sync {
     /// Exe names of the known meeting apps running now.
     fn running_apps(&self) -> Result<Vec<String>>;
     fn capture(&self, source: &CaptureSource, rate: u32) -> Result<Box<dyn Capture>>;
+    /// An input device (`Mic` kind) as it is, for the pipes that keep its format (`Passthrough`, `Relay`).
+    fn input(&self, spec: Option<&str>) -> Result<Box<dyn InputStream>>;
 }
 
 /// An open output device; dropping it closes the device.
@@ -99,6 +110,11 @@ pub trait OutputStream: Send {
 pub trait AudioOutput: Send + Sync {
     /// `None` is the default output device.
     fn output(&self, spec: Option<&str>) -> Result<Box<dyn OutputStream>>;
+    /// An output for a live pipe (`Passthrough`, `Relay`): a short device buffer, PortAudio's low latency, so what is
+    /// written plays at once.
+    fn live_output(&self, spec: Option<&str>) -> Result<Box<dyn OutputStream>> {
+        self.output(spec)
+    }
     /// The name of the system's default output device now, "" when there is none (`approute.default_device`).
     fn default_output(&self) -> Result<String>;
 }

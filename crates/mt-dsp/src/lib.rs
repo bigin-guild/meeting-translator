@@ -14,5 +14,5 @@ pub use levels::{
 pub use player::{
     BLOCK_S, DUCK, EchoRef, Monotonic, OnPlayed, PAN, Pacing, Playback, Player, Recorder, Sink,
 };
-pub use resample::{ResampleError, Resampler};
+pub use resample::{FloatStream, ResampleError, Resampler};
 pub use wsola::stretch;

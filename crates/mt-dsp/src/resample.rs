@@ -64,16 +64,16 @@ impl Resampler {
     }
 }
 
-// Python's `soxr.ResampleStream(in_rate, out_rate, 1, dtype="float32")`: mono float32 in and out, never rounded.
-pub(crate) struct FloatStream(Soxr);
+/// Python's `soxr.ResampleStream(in_rate, out_rate, 1, dtype="float32")`: mono float32 in and out, never rounded.
+pub struct FloatStream(Soxr);
 
 impl FloatStream {
-    pub(crate) fn new(in_rate: u32, out_rate: u32) -> Result<Self, ResampleError> {
+    pub fn new(in_rate: u32, out_rate: u32) -> Result<Self, ResampleError> {
         Soxr::new(in_rate, out_rate, true).map(FloatStream)
     }
 
-    // `resample_chunk(x)`, not the last one: an empty chunk gives nothing.
-    pub(crate) fn process(&mut self, x: &[f32]) -> Result<Vec<f32>, ResampleError> {
+    /// `resample_chunk(x)`, not the last one: an empty chunk gives nothing.
+    pub fn process(&mut self, x: &[f32]) -> Result<Vec<f32>, ResampleError> {
         Ok(self.0.process(Some(x))?.concat())
     }
 }
