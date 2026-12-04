@@ -1,0 +1,6477 @@
+{
+ "source": "mt/echoguard.py",
+ "baseline": "python-baseline-2026-12-03",
+ "words": [
+  {
+   "id": "from-test-echo-guard",
+   "in": "So I'm going to I'm going to run all 3 today all the way through.",
+   "out": [
+    "so",
+    "i'm",
+    "going",
+    "to",
+    "i'm",
+    "going",
+    "to",
+    "run",
+    "all",
+    "3",
+    "today",
+    "all",
+    "the",
+    "way",
+    "through"
+   ]
+  },
+  {
+   "id": "vi-precomposed",
+   "in": "Tôi đồng ý, chúng ta sẽ làm việc đó.",
+   "out": [
+    "tôi",
+    "đồng",
+    "ý",
+    "chúng",
+    "ta",
+    "sẽ",
+    "làm",
+    "việc",
+    "đó"
+   ]
+  },
+  {
+   "id": "vi-decomposed",
+   "in": "Tôi đồng ý, chúng ta sẽ làm việc đó.",
+   "out": [
+    "to",
+    "i",
+    "đo",
+    "ng",
+    "y",
+    "chu",
+    "ng",
+    "ta",
+    "se",
+    "la",
+    "m",
+    "vie",
+    "c",
+    "đo"
+   ]
+  },
+  {
+   "id": "vi-upper",
+   "in": "ĐỒNG Ý VỚI ANH, CẢM ƠN NHÉ",
+   "out": [
+    "đồng",
+    "ý",
+    "với",
+    "anh",
+    "cảm",
+    "ơn",
+    "nhé"
+   ]
+  },
+  {
+   "id": "cjk-japanese",
+   "in": "会議を始めます。",
+   "out": [
+    "会",
+    "議",
+    "を",
+    "始",
+    "め",
+    "ま",
+    "す"
+   ]
+  },
+  {
+   "id": "cjk-korean",
+   "in": "회의를 시작합니다",
+   "out": [
+    "회",
+    "의",
+    "를",
+    "시",
+    "작",
+    "합",
+    "니",
+    "다"
+   ]
+  },
+  {
+   "id": "cjk-chinese-mixed-latin",
+   "in": "Q3会议abc开始, ok",
+   "out": [
+    "会",
+    "议",
+    "开",
+    "始",
+    "ok"
+   ]
+  },
+  {
+   "id": "cjk-katakana-long-mark",
+   "in": "テスト・データー",
+   "out": [
+    "テ",
+    "ス",
+    "ト",
+    "デ",
+    "ー",
+    "タ",
+    "ー"
+   ]
+  },
+  {
+   "id": "cjk-range-edges",
+   "in": "぀ぁヿ㄀㏿㐀鿿ꀀ꯿가힣힯ힰ",
+   "out": [
+    "ぁ",
+    "ヿ",
+    "㐀",
+    "鿿",
+    "가",
+    "힣",
+    "ힰ"
+   ]
+  },
+  {
+   "id": "cjk-halfwidth-katakana",
+   "in": "ｶﾀｶﾅ ﾃｽﾄ",
+   "out": [
+    "ｶﾀｶﾅ",
+    "ﾃｽﾄ"
+   ]
+  },
+  {
+   "id": "apostrophe-in-words",
+   "in": "I'm sure it's rock'n'roll, isn't it?",
+   "out": [
+    "i'm",
+    "sure",
+    "it's",
+    "rock'n'roll",
+    "isn't",
+    "it"
+   ]
+  },
+  {
+   "id": "apostrophe-edges",
+   "in": "'quoted' don''t o' 'tis x'y' ''",
+   "out": [
+    "quoted",
+    "don",
+    "t",
+    "o",
+    "tis",
+    "x'y"
+   ]
+  },
+  {
+   "id": "apostrophe-curly",
+   "in": "I’m sure it’s fine",
+   "out": [
+    "i",
+    "m",
+    "sure",
+    "it",
+    "s",
+    "fine"
+   ]
+  },
+  {
+   "id": "apostrophe-cjk",
+   "in": "会'議 a'会",
+   "out": [
+    "会",
+    "議",
+    "会"
+   ]
+  },
+  {
+   "id": "numbers-ascii",
+   "in": "Run 3 tests at 3.5 GHz, 30% of Q3 on 2026-12-04.",
+   "out": [
+    "run",
+    "3",
+    "tests",
+    "at",
+    "3",
+    "5",
+    "ghz",
+    "30",
+    "of",
+    "q3",
+    "on",
+    "2026",
+    "12",
+    "04"
+   ]
+  },
+  {
+   "id": "numbers-unicode",
+   "in": "½ x² ٣ ① Ⅻ 10¹⁰",
+   "out": [
+    "½",
+    "x²",
+    "٣",
+    "①",
+    "ⅻ",
+    "10¹⁰"
+   ]
+  },
+  {
+   "id": "underscore",
+   "in": "snake_case __init__ a_b _",
+   "out": [
+    "snake",
+    "case",
+    "init",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "dotted-capital-i",
+   "in": "İstanbul ISLA",
+   "out": [
+    "i",
+    "stanbul",
+    "isla"
+   ]
+  },
+  {
+   "id": "final-sigma",
+   "in": "ΟΔΟΣ ΣΑΣ. Σ",
+   "out": [
+    "οδος",
+    "σας",
+    "σ"
+   ]
+  },
+  {
+   "id": "kelvin-sign",
+   "in": "KK and Ångstrom",
+   "out": [
+    "kk",
+    "and",
+    "ångstrom"
+   ]
+  },
+  {
+   "id": "newer-than-unicode-15",
+   "in": "aᲉb cꟋd ᲊ",
+   "out": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ]
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "out": []
+  },
+  {
+   "id": "punctuation-only",
+   "in": "... — !? ' ’ - _",
+   "out": []
+  },
+  {
+   "id": "python-whitespace",
+   "in": "\u001fone\u001ctwothree　four",
+   "out": [
+    "one",
+    "two",
+    "three",
+    "four"
+   ]
+  },
+  {
+   "id": "emoji-and-zwj",
+   "in": "ok👍good a‍b",
+   "out": [
+    "ok",
+    "good",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "hyphen",
+   "in": "e-mail well-known",
+   "out": [
+    "e",
+    "mail",
+    "well",
+    "known"
+   ]
+  },
+  {
+   "id": "mixed-case",
+   "in": "Hello WORLD hElLo",
+   "out": [
+    "hello",
+    "world",
+    "hello"
+   ]
+  }
+ ],
+ "covered": [
+  {
+   "id": "no-intervals",
+   "span": [
+    10.0,
+    12.0
+   ],
+   "intervals": [],
+   "pad": 0.25,
+   "out": 0.0
+  },
+  {
+   "id": "full",
+   "span": [
+    10.0,
+    12.0
+   ],
+   "intervals": [
+    [
+     9.0,
+     13.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 1.0
+  },
+  {
+   "id": "partial",
+   "span": [
+    10.0,
+    12.0
+   ],
+   "intervals": [
+    [
+     10.5,
+     11.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 0.25
+  },
+  {
+   "id": "partial-padded",
+   "span": [
+    10.0,
+    12.0
+   ],
+   "intervals": [
+    [
+     10.5,
+     11.0
+    ]
+   ],
+   "pad": 0.25,
+   "out": 0.5
+  },
+  {
+   "id": "unsorted-overlapping",
+   "span": [
+    1000.0,
+    1004.0
+   ],
+   "intervals": [
+    [
+     1002.5,
+     1003.1
+    ],
+    [
+     1000.2,
+     1001.0
+    ],
+    [
+     1000.9,
+     1001.7
+    ],
+    [
+     1002.0,
+     1002.6
+    ]
+   ],
+   "pad": 0.1,
+   "out": 0.7500000000000284
+  },
+  {
+   "id": "nested",
+   "span": [
+    0.0,
+    10.0
+   ],
+   "intervals": [
+    [
+     1.0,
+     9.0
+    ],
+    [
+     2.0,
+     3.0
+    ],
+    [
+     4.0,
+     5.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 0.8
+  },
+  {
+   "id": "touching",
+   "span": [
+    0.0,
+    3.0
+   ],
+   "intervals": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 0.6666666666666666
+  },
+  {
+   "id": "same-start-different-end",
+   "span": [
+    0.0,
+    3.0
+   ],
+   "intervals": [
+    [
+     1.0,
+     1.5
+    ],
+    [
+     1.0,
+     2.5
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 0.5
+  },
+  {
+   "id": "short-span",
+   "span": [
+    1006.05,
+    1006.35
+   ],
+   "intervals": [
+    [
+     1006.0,
+     1006.1
+    ]
+   ],
+   "pad": 0.25,
+   "out": 1.0
+  },
+  {
+   "id": "short-span-just-under",
+   "span": [
+    5.0,
+    5.29
+   ],
+   "intervals": [
+    [
+     5.2,
+     6.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 0.3166666666666651
+  },
+  {
+   "id": "zero-span",
+   "span": [
+    5.0,
+    5.0
+   ],
+   "intervals": [
+    [
+     4.9,
+     5.05
+    ]
+   ],
+   "pad": 0.0,
+   "out": 0.49999999999999706
+  },
+  {
+   "id": "negative-span",
+   "span": [
+    6.0,
+    5.0
+   ],
+   "intervals": [
+    [
+     5.0,
+     6.0
+    ]
+   ],
+   "pad": 0.0,
+   "out": 1.0
+  },
+  {
+   "id": "outside-even-padded",
+   "span": [
+    10.0,
+    11.0
+   ],
+   "intervals": [
+    [
+     5.0,
+     9.5
+    ],
+    [
+     11.6,
+     12.0
+    ]
+   ],
+   "pad": 0.25,
+   "out": 0.0
+  },
+  {
+   "id": "edge-exactly-at-pad",
+   "span": [
+    10.0,
+    11.0
+   ],
+   "intervals": [
+    [
+     9.0,
+     9.75
+    ],
+    [
+     11.25,
+     12.0
+    ]
+   ],
+   "pad": 0.25,
+   "out": 0.0
+  },
+  {
+   "id": "edge-just-inside-pad",
+   "span": [
+    10.0,
+    11.0
+   ],
+   "intervals": [
+    [
+     9.0,
+     9.76
+    ],
+    [
+     11.24,
+     12.0
+    ]
+   ],
+   "pad": 0.25,
+   "out": 0.019999999999999574
+  },
+  {
+   "id": "from-test-audio-times-reply",
+   "span": [
+    1002.15,
+    1004.0
+   ],
+   "intervals": [
+    [
+     1000.0,
+     1002.0
+    ]
+   ],
+   "pad": 0.25,
+   "out": 0.05405405405406568
+  },
+  {
+   "id": "from-test-audio-times-echo",
+   "span": [
+    1000.1,
+    1002.1
+   ],
+   "intervals": [
+    [
+     1000.0,
+     1002.0
+    ]
+   ],
+   "pad": 0.25,
+   "out": 1.0
+  }
+ ],
+ "guard": [
+  {
+   "id": "from-test-echo-guard",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " So I'm",
+      1000.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " go",
+      1000.2,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "ing to run all",
+      1000.4,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " three today",
+      1000.6000000000001,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " all the way through.",
+      1000.8,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "So I'm going to I'm going to run all 3 today all the way through.",
+      1002.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "Tôi sẽ sửa lỗi này và deploy lên QA trong 30 phút.",
+      1002.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "I need thirty minutes to fix the bug and deploy it.",
+      1002.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "Through.",
+      1002.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "Through.",
+      1008.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "So I'm going to run all three today.",
+      1030.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "",
+      1002.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "heard",
+      "会議を始めます。",
+      1040.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "会議を始めます",
+      1041.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "from-test-echo-guard-reply-repeats-question",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "activity",
+      500.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " Is the Q3",
+      500.1,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "activity",
+      500.3
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " budget report",
+      500.40000000000003,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "activity",
+      500.6
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " ready for",
+      500.70000000000005,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "activity",
+      500.9
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " review?",
+      501.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "Yes, the Q3 budget report is ready for review.",
+      504.0,
+      false,
+      503.0,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "Yes, the Q3 budget report is ready for review.",
+      504.0,
+      true,
+      503.0,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "Is the Q3 budget report ready for review?",
+      501.2,
+      false,
+      500.4,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "activity",
+      503.5
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " Sorry, go ahead.",
+      503.6,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "I will send it to Victor tonight.",
+      504.0,
+      false,
+      503.0,
+      null
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "from-test-echo-guard-audio-times",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      "Is",
+      1003.0,
+      1000.0,
+      1000.25
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1000.0,
+      1000.25,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " the",
+      1003.0,
+      1000.25,
+      1000.5
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1000.25,
+      1000.5,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " Q3",
+      1003.0,
+      1000.5,
+      1000.75
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1000.5,
+      1000.75,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " budget",
+      1003.0,
+      1000.75,
+      1001.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1000.75,
+      1001.0,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " report",
+      1003.0,
+      1001.0,
+      1001.25
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1001.0,
+      1001.25,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " ready",
+      1003.0,
+      1001.25,
+      1001.5
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1001.25,
+      1001.5,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " for",
+      1003.0,
+      1001.5,
+      1001.75
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1001.5,
+      1001.75,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " review?",
+      1003.0,
+      1001.75,
+      1002.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1001.75,
+      1002.0,
+      1003.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "Yes, the Q3 budget report is ready for review.",
+      1005.5,
+      false,
+      1003.15,
+      [
+       1002.15,
+       1004.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "Yes, the Q3 budget report is ready for review.",
+      1005.5,
+      true,
+      1003.15,
+      [
+       1002.15,
+       1004.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "Is the Q3 budget report ready for a review?",
+      1009.0,
+      false,
+      null,
+      [
+       1000.1,
+       1002.1
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "heard",
+      "Yeah.",
+      1007.3,
+      1006.0,
+      1006.3
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1006.0,
+      1006.3,
+      1007.3
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "Yeah.",
+      1008.0,
+      false,
+      null,
+      [
+       1006.05,
+       1006.35
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "Yeah.",
+      1008.0,
+      false,
+      null,
+      [
+       1006.7,
+       1007.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "heard",
+      "Sorry,",
+      1012.0,
+      1010.0,
+      1010.3333333333334
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1010.0,
+      1010.3333333333334,
+      1012.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " go",
+      1012.0,
+      1010.3333333333334,
+      1010.6666666666666
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1010.3333333333334,
+      1010.6666666666666,
+      1012.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " ahead.",
+      1012.0,
+      1010.6666666666666,
+      1011.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      1010.6666666666666,
+      1011.0,
+      1012.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "I will send it to Victor tonight.",
+      1012.0,
+      false,
+      null,
+      [
+       1010.0,
+       1011.5
+      ]
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "vi-pieces-and-decomposed",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " Chúng",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " ta s",
+      10.2,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "ẽ làm",
+      10.4,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " việc đó.",
+      10.6,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "Chúng ta sẽ làm việc đó.",
+      11.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "Chúng ta sẽ làm việc đó.",
+      11.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "chúng ta",
+      11.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "CHÚNG TA SẼ LÀM",
+      11.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "pending-word-counts",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " Let",
+      20.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " me",
+      20.1,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " check the",
+      20.2,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "check the",
+      20.3,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "let me check the",
+      20.3,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "recently_heard",
+      50.0
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "heard",
+      " ",
+      20.4,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "recently_heard",
+      50.0
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "recently_heard",
+      32.4
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "pending-span-extends",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " sev",
+      2.0,
+      1.0,
+      1.2
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "eral",
+      2.1,
+      1.2,
+      1.5
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "several",
+      3.0,
+      false,
+      null,
+      [
+       1.4,
+       1.6
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "several",
+      3.0,
+      false,
+      null,
+      [
+       3.4,
+       3.6
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "heard",
+      " more",
+      2.2,
+      1.5,
+      1.8
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "several more",
+      3.0,
+      false,
+      null,
+      [
+       1.0,
+       1.8
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "heard",
+      " words",
+      2.3,
+      1.8,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "here",
+      2.4,
+      null,
+      2.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "more words here",
+      3.0,
+      false,
+      null,
+      [
+       1.5,
+       2.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "more",
+      3.0,
+      false,
+      null,
+      [
+       1.5,
+       1.8
+      ]
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "keep-prunes",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " old words here",
+      0.0,
+      0.0,
+      1.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      0.0,
+      1.0,
+      0.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "old words here",
+      1.5,
+      false,
+      null,
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "heard",
+      " new",
+      100.0,
+      99.5,
+      99.8
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      99.5,
+      99.8,
+      100.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "old words here",
+      101.0,
+      false,
+      null,
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "old words here",
+      100.5,
+      false,
+      -2.0,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "new",
+      100.5,
+      false,
+      null,
+      [
+       99.5,
+       99.8
+      ]
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "activity-float-mark",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "activity",
+      100.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "activity",
+      100.05
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "activity",
+      100.1
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " hello there friend",
+      98.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "hello there friend",
+      101.55,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "activity",
+      100.2
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "hello there friend",
+      101.55,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "counter-multiplicity",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " no",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "no no no no no",
+      10.5,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "heard",
+      " no no no",
+      11.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "no no no no no",
+      11.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "no, no",
+      11.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "share-edge",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " alpha beta gamma",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "alpha beta gamma delta epsilon",
+      10.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "alpha beta delta epsilon zeta",
+      10.5,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "alpha beta gamma",
+      10.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "tail-and-whole",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " one two three four five six seven eight",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "red green blue pink gray black white one two three four five six seven eight",
+      10.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "red green blue pink gray black white one two three four five six seven eight",
+      10.5,
+      true,
+      null,
+      null
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "tail-words-zero",
+   "params": {
+    "tail_words": 0
+   },
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " one two three four five six seven eight",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "red green blue pink gray black white one two three four five six seven eight",
+      10.5,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "params-tight",
+   "params": {
+    "window_s": 2.0,
+    "short_window_s": 0.5,
+    "share": 1.0,
+    "tail_words": 3,
+    "keep_s": 5.0,
+    "active_margin_s": 0.2,
+    "overlap": 0.9,
+    "pad_s": 0.0,
+    "near_s": 0.1
+   },
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " we ship today",
+      10.0,
+      9.0,
+      9.9
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      9.0,
+      9.9,
+      10.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "maybe we ship today",
+      10.1,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "maybe we ship today",
+      10.1,
+      true,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "we ship today",
+      12.5,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "we ship today",
+      10.1,
+      false,
+      null,
+      [
+       9.0,
+       9.9
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "we ship today",
+      10.1,
+      false,
+      null,
+      [
+       9.0,
+       10.0
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "recently_heard",
+      12.0
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "recently_heard",
+      12.1
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "heard",
+      " later",
+      16.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "we ship today",
+      16.0,
+      false,
+      null,
+      [
+       9.0,
+       9.9
+      ]
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "short-phrase-window",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " okay",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "Okay.",
+      13.9,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "activity",
+      14.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "Okay.",
+      14.1,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "Okay, okay.",
+      13.9,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "Okay, sure.",
+      13.9,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "since-after-now",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " good morning everyone",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "good morning everyone",
+      11.0,
+      false,
+      30.0,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "good morning everyone",
+      13.0,
+      false,
+      11.0,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "good morning everyone",
+      13.0,
+      false,
+      11.4,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "cjk-heard",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      "会議を",
+      40.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "始めます。",
+      40.2,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "会議を始め",
+      41.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "heard",
+      " 회의를 시작합니다",
+      42.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "회의를 시작",
+      42.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "会議",
+      42.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "span-ignores-words-without-times",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " plain words only",
+      10.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      5.0,
+      6.0,
+      10.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "plain words only",
+      11.0,
+      false,
+      null,
+      [
+       5.0,
+       6.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "plain words only",
+      11.0,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    }
+   ]
+  },
+  {
+   "id": "speech-merge-and-overlap",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard_speech",
+      1.0,
+      2.0,
+      3.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      2.04,
+      3.0,
+      3.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      3.06,
+      4.0,
+      3.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      0.5,
+      1.2,
+      3.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      " we start now",
+      4.5,
+      3.0,
+      4.0
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "we start now",
+      5.0,
+      false,
+      null,
+      [
+       3.0,
+       4.0
+      ]
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "we start now",
+      5.0,
+      false,
+      null,
+      [
+       4.0,
+       6.5
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "we start now",
+      5.0,
+      false,
+      null,
+      [
+       4.0,
+       6.6
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "we start now",
+      5.0,
+      false,
+      null,
+      [
+       6.0,
+       7.0
+      ]
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "python-whitespace-pieces",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "heard",
+      "",
+      1.0,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "　alpha",
+      1.1,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "\u001fbeta",
+      1.2,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard",
+      "gamma",
+      1.3,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "recently_heard",
+      100.0
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "alpha betagamma",
+      1.5,
+      false,
+      null,
+      null
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "is_echo",
+      "alpha beta gamma",
+      1.5,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "heard",
+      "",
+      1.6,
+      null,
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "recently_heard",
+      100.0
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "recently_heard",
+      13.3
+     ],
+     "out": false
+    }
+   ]
+  },
+  {
+   "id": "nothing-heard",
+   "params": {},
+   "ops": [
+    {
+     "op": [
+      "recently_heard",
+      0.0
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "anything at all here",
+      0.0,
+      false,
+      null,
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "is_echo",
+      "anything at all here",
+      0.0,
+      false,
+      null,
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "heard_speech",
+      0.0,
+      1.0,
+      0.5
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "is_echo",
+      "anything at all here",
+      0.5,
+      false,
+      null,
+      [
+       0.0,
+       1.0
+      ]
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "recently_heard",
+      0.5
+     ],
+     "out": false
+    }
+   ]
+  }
+ ],
+ "gate": [
+  {
+   "id": "from-test-echo-gate-captions",
+   "guard": {
+    "real": {}
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "Tôi đồng ý.",
+      100.0
+     ],
+     "out": [
+      [
+       "src",
+       "Tôi đồng ý."
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"src\", \"text\": \"Tôi đồng ý.\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "I agree.",
+      100.0
+     ],
+     "out": [
+      [
+       "dst",
+       "I agree."
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"dst\", \"text\": \"I agree.\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      100.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "heard",
+      " So I'm going to run all three today.",
+      100.2,
+      null,
+      null
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      100.3
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "So I'm going to run all 3 today.",
+      100.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.3, \"kind\": \"same\", \"text\": \"So I'm going to run all 3 today.\"}"
+    },
+    {
+     "op": [
+      "poll",
+      101.4
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "So I'm going to run all 3 today.",
+       101.4,
+       100.3,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      101.4
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 101.4, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      102.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "Tôi cần 30 phút để sửa lỗi.",
+      102.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 102.0, \"kind\": \"src\", \"text\": \"Tôi cần 30 phút để sửa lỗi.\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "I need 30 minutes to fix the bug.",
+      102.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 102.0, \"kind\": \"dst\", \"text\": \"I need 30 minutes to fix the bug.\"}"
+    },
+    {
+     "op": [
+      "poll",
+      102.5
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      103.1
+     ],
+     "out": [
+      [
+       "src",
+       "Tôi cần 30 phút để sửa lỗi."
+      ],
+      [
+       "dst",
+       "I need 30 minutes to fix the bug."
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       "Tôi cần 30 phút để sửa lỗi.",
+       103.1,
+       102.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      103.1
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 103.1, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "heard",
+      " Let me know when I can run the tests.",
+      104.0,
+      null,
+      null
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      104.1
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "Let me know when I can run the test.",
+      104.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 104.1, \"kind\": \"same\", \"text\": \"Let me know when I can run the test.\"}"
+    },
+    {
+     "op": [
+      "poll",
+      105.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [
+      [
+       "Let me know when I can run the test.",
+       105.2,
+       104.1,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " Sure,",
+      105.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" Sure,\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " I",
+      105.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" I\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " will",
+      105.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" will\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " send",
+      105.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" send\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " you",
+      105.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" you\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " an",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " an"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [
+      [
+       " Sure, I will send you",
+       105.2,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" an\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " email",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " email"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" email\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " after",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " after"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" after\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " the",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " the"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" the\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " deploy",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " deploy"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" deploy\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " to",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " to"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [
+      [
+       " an email after the deploy",
+       105.2,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" to\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " QA.",
+      105.2
+     ],
+     "out": [
+      [
+       "same",
+       " QA."
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 2,
+     "judged": [
+      [
+       " an email after the deploy to",
+       105.2,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 105.2, \"kind\": \"same\", \"text\": \" QA.\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      105.2
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 105.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "from-test-echo-gate-and-transcript-audio-times",
+   "guard": {
+    "real": {}
+   },
+   "hold_s": 0.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "heard",
+      "Is",
+      997.0,
+      994.0,
+      994.25
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      994.0,
+      994.25,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " the",
+      997.0,
+      994.25,
+      994.5
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      994.25,
+      994.5,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " Q3",
+      997.0,
+      994.5,
+      994.75
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      994.5,
+      994.75,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " budget",
+      997.0,
+      994.75,
+      995.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      994.75,
+      995.0,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " report",
+      997.0,
+      995.0,
+      995.25
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      995.0,
+      995.25,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " ready",
+      997.0,
+      995.25,
+      995.5
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      995.25,
+      995.5,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " for",
+      997.0,
+      995.5,
+      995.75
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      995.5,
+      995.75,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " review?",
+      997.0,
+      995.75,
+      996.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      995.75,
+      996.0,
+      997.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       994.1,
+       996.1
+      ],
+      1000.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1000.0, \"kind\": \"span\", \"text\": [994.1, 996.1]}"
+    },
+    {
+     "op": [
+      "poll",
+      1000.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "Is the Q3 budget report ready for a review?",
+      1000.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1000.0, \"kind\": \"same\", \"text\": \"Is the Q3 budget report ready for a review?\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1000.0
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "Is the Q3 budget report ready for a review?",
+       1000.0,
+       1000.0,
+       [
+        994.1,
+        996.1
+       ]
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1000.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1000.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1000.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       996.15,
+       998.0
+      ],
+      1000.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1000.0, \"kind\": \"span\", \"text\": [996.15, 998.0]}"
+    },
+    {
+     "op": [
+      "poll",
+      1000.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "Yes, the Q3 budget report is ready for review.",
+      1000.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1000.0, \"kind\": \"same\", \"text\": \"Yes, the Q3 budget report is ready for review.\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1000.0
+     ],
+     "out": [
+      [
+       "same",
+       "Yes, the Q3 budget report is ready for review."
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       "Yes, the Q3 budget report is ready for review.",
+       1000.0,
+       1000.0,
+       [
+        996.15,
+        998.0
+       ]
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1000.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1000.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1000.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    }
+   ]
+  },
+  {
+   "id": "from-test-echo-gate-separate-endpoints-during-hold",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo from speaker",
+      100.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"src\", \"text\": \"echo from speaker\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      100.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "real reply",
+      100.4
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.4, \"kind\": \"src\", \"text\": \"real reply\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      100.6
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.6, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      101.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo from speaker",
+       101.0,
+       100.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "poll",
+      101.4
+     ],
+     "out": [
+      [
+       "src",
+       "real reply"
+      ],
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [
+      [
+       "real reply",
+       101.4,
+       100.4,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "from-test-echo-gate-waits-hold-after-early-endpoint",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "contains": "Okay",
+     "from": 100.7
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "Okay, thanks",
+      100.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"src\", \"text\": \"Okay, thanks\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      100.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.3, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      101.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [
+      [
+       "Okay, thanks",
+       101.0,
+       100.0,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "from-test-echo-gate-after-endpoint-is-its-own-utterance",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       99.0,
+       99.5
+      ],
+      100.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"span\", \"text\": [99.0, 99.5]}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo one",
+      100.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.0, \"kind\": \"src\", \"text\": \"echo one\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      100.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       99.8,
+       100.1
+      ],
+      100.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.2, \"kind\": \"span\", \"text\": [99.8, 100.1]}"
+    },
+    {
+     "op": [
+      "feed",
+      "src_partial",
+      "real",
+      100.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.2, \"kind\": \"src_partial\", \"text\": \"real\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "real two",
+      100.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.2, \"kind\": \"src\", \"text\": \"real two\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      100.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 100.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      101.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ],
+      [
+       "src_partial",
+       "real"
+      ]
+     ],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo one",
+       101.0,
+       100.0,
+       [
+        99.0,
+        99.5
+       ]
+      ]
+     ]
+    },
+    {
+     "op": [
+      "poll",
+      101.2
+     ],
+     "out": [
+      [
+       "src",
+       "real two"
+      ],
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [
+      [
+       "real two",
+       101.2,
+       100.2,
+       [
+        99.8,
+        100.1
+       ]
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo three",
+      200.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 200.0, \"kind\": \"src\", \"text\": \"echo three\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      200.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 200.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "set_heard",
+      false
+     ],
+     "out": null,
+     "mode": "hold",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "mine",
+      200.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 200.0, \"kind\": \"src\", \"text\": \"mine\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      200.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 200.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      201.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ],
+      [
+       "src",
+       "mine"
+      ],
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 2,
+     "judged": [
+      [
+       "echo three",
+       201.0,
+       200.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "set_heard",
+      true
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 2,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "first",
+      300.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 300.0, \"kind\": \"src\", \"text\": \"first\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      300.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 300.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo second",
+      300.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 300.0, \"kind\": \"src\", \"text\": \"echo second\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      300.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 300.0, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "third",
+      300.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 300.0, \"kind\": \"src\", \"text\": \"third\"}"
+    },
+    {
+     "op": [
+      "flush",
+      300.0
+     ],
+     "out": [
+      [
+       "src",
+       "first"
+      ],
+      [
+       "endpoint",
+       ""
+      ],
+      [
+       "endpoint",
+       ""
+      ],
+      [
+       "src",
+       "third"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 3,
+     "judged": [
+      [
+       "first",
+       301.0,
+       300.0,
+       null
+      ],
+      [
+       "echo second",
+       301.0,
+       300.0,
+       null
+      ],
+      [
+       "third",
+       301.0,
+       300.0,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "judge-again-pass-drop-pass",
+   "guard": {
+    "real": {}
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "heard",
+      " hello everyone",
+      0.5,
+      null,
+      null
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "Tôi nghĩ",
+      1.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1.0, \"kind\": \"src\", \"text\": \"Tôi nghĩ\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " my own words are here",
+      1.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1.2, \"kind\": \"same\", \"text\": \" my own words are here\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1.9
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      2.0
+     ],
+     "out": [
+      [
+       "src",
+       "Tôi nghĩ"
+      ],
+      [
+       "same",
+       " my own words are here"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [
+      [
+       "Tôi nghĩ my own words are here",
+       2.0,
+       1.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "heard",
+      " the build is green again today",
+      2.5,
+      null,
+      null
+     ],
+     "out": null,
+     "mode": "pass",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null,
+     "mode": "pass",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " the build",
+      2.6
+     ],
+     "out": [
+      [
+       "same",
+       " the build"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 2.6, \"kind\": \"same\", \"text\": \" the build\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " is green",
+      2.7
+     ],
+     "out": [
+      [
+       "same",
+       " is green"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 2.7, \"kind\": \"same\", \"text\": \" is green\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " again",
+      2.8
+     ],
+     "out": [
+      [
+       "same",
+       " again"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 2.8, \"kind\": \"same\", \"text\": \" again\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " today",
+      2.9
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       " the build is green again",
+       2.9,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 2.9, \"kind\": \"same\", \"text\": \" today\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "s",
+      3.0
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.0, \"kind\": \"same\", \"text\": \"s\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst_partial",
+      "and",
+      3.05
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.05, \"kind\": \"dst_partial\", \"text\": \"and\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " now I am talking about something else entirely",
+      3.1
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.1, \"kind\": \"same\", \"text\": \" now I am talking about something else entirely\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " okay",
+      3.2
+     ],
+     "out": [
+      [
+       "same",
+       " okay"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       " todays now I am talking about something else entirely",
+       3.2,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 3.2, \"kind\": \"same\", \"text\": \" okay\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "speaker",
+      "1",
+      3.25
+     ],
+     "out": [
+      [
+       "speaker",
+       "1"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.25, \"kind\": \"speaker\", \"text\": \"1\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      3.3
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.3, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "judge-again-same-verdict-keeps-since",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "contains": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 2,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "mine",
+      0.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"mine\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1.0
+     ],
+     "out": [
+      [
+       "src",
+       "mine"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [
+      [
+       "mine",
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " still mine",
+      1.1
+     ],
+     "out": [
+      [
+       "same",
+       " still mine"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1.1, \"kind\": \"same\", \"text\": \" still mine\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " and more",
+      1.2
+     ],
+     "out": [
+      [
+       "same",
+       " and more"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [
+      [
+       " still mine",
+       1.2,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 1.2, \"kind\": \"same\", \"text\": \" and more\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " echo here",
+      1.3
+     ],
+     "out": [
+      [
+       "same",
+       " echo here"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [
+      [
+       " still mine and more",
+       1.3,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 1.3, \"kind\": \"same\", \"text\": \" echo here\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " tail",
+      1.4
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       " still mine and more echo here",
+       1.4,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 1.4, \"kind\": \"same\", \"text\": \" tail\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " back",
+      1.5
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.5, \"kind\": \"same\", \"text\": \" back\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " again",
+      1.6
+     ],
+     "out": [
+      [
+       "same",
+       " again"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       " tail back",
+       1.6,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 1.6, \"kind\": \"same\", \"text\": \" again\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.7
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.7, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "span-unions",
+   "guard": {
+    "real": {}
+   },
+   "hold_s": 0.5,
+   "switch_words": 3,
+   "ops": [
+    {
+     "op": [
+      "heard",
+      "the",
+      13.0,
+      10.0,
+      10.25
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      10.0,
+      10.25,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " release",
+      13.0,
+      10.25,
+      10.5
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      10.25,
+      10.5,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " notes",
+      13.0,
+      10.5,
+      10.75
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      10.5,
+      10.75,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " are",
+      13.0,
+      10.75,
+      11.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      10.75,
+      11.0,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " ready",
+      13.0,
+      11.0,
+      11.25
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      11.0,
+      11.25,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " to",
+      13.0,
+      11.25,
+      11.5
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      11.25,
+      11.5,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " read",
+      13.0,
+      11.5,
+      11.75
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      11.5,
+      11.75,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard",
+      " now",
+      13.0,
+      11.75,
+      12.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "heard_speech",
+      11.75,
+      12.0,
+      13.0
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       10.1,
+       10.6
+      ],
+      13.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 13.0, \"kind\": \"span\", \"text\": [10.1, 10.6]}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "The release",
+      13.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 13.0, \"kind\": \"same\", \"text\": \"The release\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       10.6,
+       11.4
+      ],
+      13.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 13.1, \"kind\": \"span\", \"text\": [10.6, 11.4]}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " notes are ready",
+      13.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 13.1, \"kind\": \"same\", \"text\": \" notes are ready\"}"
+    },
+    {
+     "op": [
+      "poll",
+      13.5
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "The release notes are ready",
+       13.5,
+       13.0,
+       [
+        10.1,
+        11.4
+       ]
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       11.4,
+       12.1
+      ],
+      13.6
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 13.6, \"kind\": \"span\", \"text\": [11.4, 12.1]}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " to read now",
+      13.6
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 13.6, \"kind\": \"same\", \"text\": \" to read now\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       12.5,
+       14.0
+      ],
+      13.7
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 13.7, \"kind\": \"span\", \"text\": [12.5, 14.0]}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " and I agree with that",
+      13.7
+     ],
+     "out": [
+      [
+       "same",
+       " and I agree with that"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       " to read now",
+       13.7,
+       null,
+       [
+        11.4,
+        14.0
+       ]
+      ]
+     ],
+     "line": "{\"t\": 13.7, \"kind\": \"same\", \"text\": \" and I agree with that\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      " fully",
+      13.8
+     ],
+     "out": [
+      [
+       "same",
+       " fully"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       " and I agree with that",
+       13.8,
+       null,
+       null
+      ]
+     ],
+     "line": "{\"t\": 13.8, \"kind\": \"same\", \"text\": \" fully\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      13.9
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 13.9, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "span",
+      [
+       14.5,
+       15.0
+      ],
+      14.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 14.0, \"kind\": \"span\", \"text\": [14.5, 15.0]}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "Thanks.",
+      14.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 14.0, \"kind\": \"same\", \"text\": \"Thanks.\"}"
+    },
+    {
+     "op": [
+      "poll",
+      14.6
+     ],
+     "out": [
+      [
+       "same",
+       "Thanks."
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       "Thanks.",
+       14.6,
+       14.0,
+       [
+        14.5,
+        15.0
+       ]
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      14.7
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 14.7, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "nested-holds",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo a",
+      0.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"echo a\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      0.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.1, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "b",
+      0.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.2, \"kind\": \"src\", \"text\": \"b\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      0.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.3, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "echo c",
+      0.4
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.4, \"kind\": \"dst\", \"text\": \"echo c\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst_partial",
+      "d",
+      0.45
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.45, \"kind\": \"dst_partial\", \"text\": \"d\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      0.5
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.5, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src_partial",
+      "e",
+      0.6
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.6, \"kind\": \"src_partial\", \"text\": \"e\"}"
+    },
+    {
+     "op": [
+      "poll",
+      0.99
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      1.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo a",
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "poll",
+      1.2
+     ],
+     "out": [
+      [
+       "src",
+       "b"
+      ],
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [
+      [
+       "b",
+       1.2,
+       0.19999999999999996,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "poll",
+      1.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      1.4
+     ],
+     "out": [
+      [
+       "dst",
+       "echo c"
+      ],
+      [
+       "dst_partial",
+       "d"
+      ],
+      [
+       "endpoint",
+       ""
+      ],
+      [
+       "src_partial",
+       "e"
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [
+      [
+       "",
+       1.4,
+       0.3999999999999999,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "poll",
+      2.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 1,
+     "judged": []
+    }
+   ]
+  },
+  {
+   "id": "nested-holds-decided-at-once",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo a",
+      0.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"echo a\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      0.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.1, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "b",
+      0.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.2, \"kind\": \"src\", \"text\": \"b\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      0.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.3, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo c",
+      1.25
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ],
+      [
+       "src",
+       "b"
+      ],
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo a",
+       1.25,
+       0.0,
+       null
+      ],
+      [
+       "b",
+       1.25,
+       0.19999999999999996,
+       null
+      ]
+     ],
+     "line": "{\"t\": 1.25, \"kind\": \"src\", \"text\": \"echo c\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.3, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "poll",
+      5.0
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 2,
+     "judged": [
+      [
+       "echo c",
+       5.0,
+       1.25,
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flush-cases",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "flush",
+      0.0
+     ],
+     "out": [],
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo held",
+      1.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1.0, \"kind\": \"src\", \"text\": \"echo held\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "echo too",
+      1.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1.1, \"kind\": \"dst\", \"text\": \"echo too\"}"
+    },
+    {
+     "op": [
+      "flush",
+      1.5
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo held",
+       2.0,
+       1.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "after",
+      1.6
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.6, \"kind\": \"src\", \"text\": \"after\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.7
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.7, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "late",
+      3.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.0, \"kind\": \"src\", \"text\": \"late\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      3.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.1, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo next",
+      3.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.2, \"kind\": \"src\", \"text\": \"echo next\"}"
+    },
+    {
+     "op": [
+      "flush",
+      9.0
+     ],
+     "out": [
+      [
+       "src",
+       "late"
+      ],
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "drop",
+     "dropped": 2,
+     "judged": [
+      [
+       "late",
+       9.0,
+       3.0,
+       null
+      ],
+      [
+       "echo next",
+       9.0,
+       3.2,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      9.1
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 2,
+     "judged": [],
+     "line": "{\"t\": 9.1, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "drop-keeps-endpoints-only",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src_partial",
+      "ec",
+      0.0
+     ],
+     "out": [
+      [
+       "src_partial",
+       "ec"
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"src_partial\", \"text\": \"ec\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo x",
+      0.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.1, \"kind\": \"src\", \"text\": \"echo x\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst_partial",
+      "y",
+      0.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.2, \"kind\": \"dst_partial\", \"text\": \"y\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "echo y",
+      0.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.3, \"kind\": \"dst\", \"text\": \"echo y\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1.1
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo x",
+       1.1,
+       0.10000000000000009,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "dst_partial",
+      "z",
+      1.3
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.3, \"kind\": \"dst_partial\", \"text\": \"z\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "speaker",
+      "2",
+      1.35
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.35, \"kind\": \"speaker\", \"text\": \"2\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "zz",
+      1.4
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.4, \"kind\": \"same\", \"text\": \"zz\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.5
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.5, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.6
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.6, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "quiet-meeting-passes",
+   "guard": {
+    "real": {}
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "speaker",
+      "1",
+      0.0
+     ],
+     "out": [
+      [
+       "speaker",
+       "1"
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"speaker\", \"text\": \"1\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "Xin chào",
+      0.0
+     ],
+     "out": [
+      [
+       "src",
+       "Xin chào"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"Xin chào\"}"
+    },
+    {
+     "op": [
+      "poll",
+      2.0
+     ],
+     "out": [],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "Hello",
+      0.1
+     ],
+     "out": [
+      [
+       "dst",
+       "Hello"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.1, \"kind\": \"dst\", \"text\": \"Hello\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      0.2
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "heard",
+      " hello",
+      0.3,
+      null,
+      null
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "boundary"
+     ],
+     "out": null,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "feed",
+      "dst",
+      "Hello",
+      0.4
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.4, \"kind\": \"dst\", \"text\": \"Hello\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": []
+    },
+    {
+     "op": [
+      "poll",
+      1.4
+     ],
+     "out": [
+      [
+       "dst",
+       "Hello"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 0,
+     "judged": [
+      [
+       "",
+       1.4,
+       0.3999999999999999,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.5
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 1.5, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "recently_heard",
+      1.5
+     ],
+     "out": true,
+     "mode": "new",
+     "dropped": 0,
+     "judged": []
+    }
+   ]
+  },
+  {
+   "id": "other-kinds-through-hold",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "src",
+      "echo a",
+      0.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"src\", \"text\": \"echo a\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "pause",
+      1,
+      0.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.1, \"kind\": \"pause\", \"text\": 1}"
+    },
+    {
+     "op": [
+      "feed",
+      "fin",
+      "",
+      0.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.2, \"kind\": \"fin\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "language",
+      "en",
+      0.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.3, \"kind\": \"language\", \"text\": \"en\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same_echo",
+      "x",
+      0.35
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.35, \"kind\": \"same_echo\", \"text\": \"x\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "level",
+      0.5,
+      0.4
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.4, \"kind\": \"level\", \"text\": 0.5}"
+    },
+    {
+     "op": [
+      "poll",
+      1.0
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo a",
+       1.0,
+       0.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "dst_speaker",
+      "1",
+      1.1
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.1, \"kind\": \"dst_speaker\", \"text\": \"1\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "pause",
+      2.5,
+      1.2
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.2, \"kind\": \"pause\", \"text\": 2.5}"
+    },
+    {
+     "op": [
+      "feed",
+      "fin",
+      "",
+      1.25
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.25, \"kind\": \"fin\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "error",
+      "oops",
+      1.27
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.27, \"kind\": \"error\", \"text\": \"oops\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.3
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.3, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "connect",
+      "",
+      1.9
+     ],
+     "out": [
+      [
+       "connect",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.9, \"kind\": \"connect\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "src",
+      "mine",
+      2.0
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 2.0, \"kind\": \"src\", \"text\": \"mine\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "fin",
+      "",
+      2.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 2.1, \"kind\": \"fin\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "pause",
+      3,
+      2.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 2.2, \"kind\": \"pause\", \"text\": 3}"
+    },
+    {
+     "op": [
+      "feed",
+      "level",
+      0.25,
+      2.3
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 2.3, \"kind\": \"level\", \"text\": 0.25}"
+    },
+    {
+     "op": [
+      "feed",
+      "error",
+      "e",
+      2.4
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 2.4, \"kind\": \"error\", \"text\": \"e\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "warning",
+      "w",
+      2.5
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 2.5, \"kind\": \"warning\", \"text\": \"w\"}"
+    },
+    {
+     "op": [
+      "poll",
+      3.0
+     ],
+     "out": [
+      [
+       "src",
+       "mine"
+      ],
+      [
+       "fin",
+       ""
+      ],
+      [
+       "pause",
+       3
+      ],
+      [
+       "level",
+       0.25
+      ],
+      [
+       "error",
+       "e"
+      ],
+      [
+       "warning",
+       "w"
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [
+      [
+       "mine",
+       3.0,
+       2.0,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "finalize",
+      "",
+      3.1
+     ],
+     "out": [
+      [
+       "finalize",
+       ""
+      ]
+     ],
+     "mode": "pass",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.1, \"kind\": \"finalize\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      3.2
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "stopped",
+      "",
+      3.3
+     ],
+     "out": [
+      [
+       "stopped",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 3.3, \"kind\": \"stopped\", \"text\": \"\"}"
+    }
+   ]
+  },
+  {
+   "id": "partial-first-then-text",
+   "guard": {
+    "fake": {
+     "heard": true,
+     "prefix": "echo"
+    }
+   },
+   "hold_s": 1.0,
+   "switch_words": 5,
+   "ops": [
+    {
+     "op": [
+      "feed",
+      "same_partial",
+      "ec",
+      0.0
+     ],
+     "out": [
+      [
+       "same_partial",
+       "ec"
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.0, \"kind\": \"same_partial\", \"text\": \"ec\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "dst_partial",
+      "ec",
+      0.05
+     ],
+     "out": [
+      [
+       "dst_partial",
+       "ec"
+      ]
+     ],
+     "mode": "new",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.05, \"kind\": \"dst_partial\", \"text\": \"ec\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same",
+      "echo z",
+      0.1
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.1, \"kind\": \"same\", \"text\": \"echo z\"}"
+    },
+    {
+     "op": [
+      "feed",
+      "same_partial",
+      "more",
+      0.2
+     ],
+     "out": [],
+     "mode": "hold",
+     "dropped": 0,
+     "judged": [],
+     "line": "{\"t\": 0.2, \"kind\": \"same_partial\", \"text\": \"more\"}"
+    },
+    {
+     "op": [
+      "poll",
+      1.1
+     ],
+     "out": [],
+     "mode": "drop",
+     "dropped": 1,
+     "judged": [
+      [
+       "echo z",
+       1.1,
+       0.10000000000000009,
+       null
+      ]
+     ]
+    },
+    {
+     "op": [
+      "feed",
+      "endpoint",
+      "",
+      1.2
+     ],
+     "out": [
+      [
+       "endpoint",
+       ""
+      ]
+     ],
+     "mode": "new",
+     "dropped": 1,
+     "judged": [],
+     "line": "{\"t\": 1.2, \"kind\": \"endpoint\", \"text\": \"\"}"
+    }
+   ]
+  }
+ ]
+}

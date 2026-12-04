@@ -2023,8 +2023,166 @@ def test_voices_corpus_covers_the_python_tests_and_edges():
                                                                     for c in got["check_voice"])
 
 
+def test_echoguard_golden_matches_python():
+    from golden.echoguard_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_echoguard_drifted_golden_names_the_case_and_step():
+    from golden.echoguard_golden import build, diff
+    got = build()
+    for kind, field, value in (("gate", "mode", "hold?"), ("gate", "judged", [["x", 0.0, None, None]]),
+                               ("guard", "out", "maybe")):
+        drifted = json.loads(json.dumps(got))
+        case = next(c for c in drifted[kind] if len(c["ops"]) > 3)
+        case["ops"][2][field] = value
+        problems = diff(drifted, got)
+        assert len(problems) == 1 and f"{kind} {case['id']}" in problems[0] and "step 2" in problems[0], problems
+    moved = json.loads(json.dumps(got))
+    moved["covered"][0]["out"] += 1e-12
+    assert any(f"covered {got['covered'][0]['id']}" in p for p in diff(moved, got))
+    gone = json.loads(json.dumps(got))
+    lost = gone["words"].pop()
+    assert f"words {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_echoguard_regenerating_only_adds_cases():
+    from golden import echoguard_golden
+    corpus = json.loads(echoguard_golden.CASES.read_text(encoding="utf-8"))
+    current = echoguard_golden.regenerate(None, "b1", corpus)
+    corpus["guard"].append({"id": "added-later", "ops": [["recently_heard", 1.0]]})
+    grown = echoguard_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["guard"])
+    changed = json.loads(json.dumps(current))
+    changed["words"][0]["out"] = ["stale"]
+    try:
+        echoguard_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded echoguard output moved without a new baseline")
+    assert echoguard_golden.regenerate(changed, "b2", corpus)["words"][0]["out"] != ["stale"]
+
+
+def test_echoguard_bad_corpus_is_refused():
+    from golden import echoguard_golden
+    corpus = json.loads(echoguard_golden.CASES.read_text(encoding="utf-8"))
+    guard = {"id": "bad", "ops": [["boundary"]]}
+    for bad in (dict(guard, ops=[]), dict(guard, ops=[["listen"]]), dict(guard, ops=["boundary"]),
+                dict(guard, ops=[["heard", 1, 1.0]]), dict(guard, ops=[["heard", "a", "now"]]),
+                dict(guard, ops=[["heard", "a", 1.0, 0.5]]), dict(guard, ops=[["is_echo", "a", 1.0, 0, None, None]]),
+                dict(guard, ops=[["is_echo", "a", 1.0, False, None, [1.0]]]),
+                dict(guard, ops=[["is_echo", "a", True, False, None, None]]),
+                dict(guard, ops=[["say_timed", "", 1.0, 2.0]]), dict(guard, ops=[["set_heard", True]]),
+                dict(guard, params={"hold_s": 1.0}), dict(guard, params={"tail_words": -1}),
+                dict(guard, params={"tail_words": True}), dict(guard, params={"share": "0.6"})):
+        try:
+            echoguard_golden.build(dict(corpus, guard=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a guard script {bad} was accepted")
+    gate = {"id": "bad", "guard": {"fake": {"heard": True}}, "ops": [["poll", 1.0]]}
+    for bad in (dict(gate, ops=[]), dict(gate, ops=[["feed", "pause", "1", 1.0]]),
+                dict(gate, ops=[["feed", "level", 1, 1.0]]), dict(gate, ops=[["feed", "audio", "", 1.0]]),
+                dict(gate, ops=[["feed", "fin", "x", 1.0]]), dict(gate, ops=[["feed", "language", 1, 1.0]]),
+                dict(gate, ops=[["feed", "src", None, 1.0]]), dict(gate, ops=[["feed", "endpoint", "x", 1.0]]),
+                dict(gate, ops=[["feed", "span", "1-2", 1.0]]), dict(gate, ops=[["feed", "span", [1.0, 2.0, 3.0], 1.0]]),
+                dict(gate, ops=[["feed", "src", "a"]]), dict(gate, ops=[["boundary"]]),
+                dict(gate, ops=[["set_heard", "yes"]]), dict(gate, guard={"real": {}}, ops=[["set_heard", True]]),
+                dict(gate, guard={"fake": {"prefix": "echo"}}), dict(gate, guard={"fake": {"heard": True, "after": 1}}),
+                dict(gate, guard={"real": {}, "fake": {"heard": True}}), dict(gate, guard=None),
+                dict(gate, hold_s="1"), dict(gate, switch_words=2.5)):
+        try:
+            echoguard_golden.build(dict(corpus, gate=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a gate script {bad} was accepted")
+    for kind, bad in (("words", {"id": "bad", "in": None}), ("covered", {"id": "bad", "span": [1.0], "intervals": [],
+                                                                         "pad": 0.0}),
+                      ("covered", {"id": "bad", "span": [1.0, 2.0], "intervals": [[1.0, "2"]], "pad": 0.0}),
+                      ("covered", {"id": "bad", "span": [1.0, 2.0], "intervals": [], "pad": None})):
+        try:
+            echoguard_golden.build(dict(corpus, **{kind: [bad]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a {kind} case {bad} was accepted")
+    for kind in ("words", "covered", "guard", "gate"):
+        try:
+            echoguard_golden.build(dict(corpus, **{kind: corpus[kind] + corpus[kind][:1]}))
+        except ValueError as e:
+            assert corpus[kind][0]["id"] in str(e), e
+        else:
+            raise AssertionError(f"a repeated {kind} id was accepted")
+
+
+def test_echoguard_corpus_covers_hard_cases_and_the_python_tests():
+    from golden import echoguard_golden
+    got = echoguard_golden.build()
+    tree = ast.parse((HERE / "app_test.py").read_text(encoding="utf-8"))
+    tests = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)
+             and (n.name.startswith("test_echo_guard") or n.name.startswith("test_echo_gate"))]
+    assert len(tests) >= 8, tests
+    ids = {c["id"] for kind in ("guard", "gate") for c in got[kind]}
+    for test in tests:
+        assert "from-" + test.replace("_", "-") in ids, f"{test} has no case from-{test.replace('_', '-')}"
+
+    def some(kind, what, test):
+        assert any(test(c) for c in got[kind]), f"no {kind} case where {what}"
+    some("words", "decomposed Vietnamese", lambda c: any("̀" <= ch <= "ͯ" for ch in c["in"]))
+    some("words", "CJK split into characters", lambda c: any(len(w) == 1 and "㐀" <= w <= "鿿" for w in c["out"]))
+    some("words", "Hangul", lambda c: any("가" <= w[0] <= "힯" for w in c["out"]))
+    some("words", "an apostrophe inside a word", lambda c: any("'" in w for w in c["out"]))
+    some("words", "an apostrophe dropped", lambda c: "'" in c["in"] and not any("'" in w for w in c["out"]))
+    some("words", "numbers", lambda c: any(w.isdigit() for w in c["out"]))
+    some("words", "a number outside ASCII", lambda c: any(not w.isascii() and any(ch.isnumeric() for ch in w)
+                                                         for w in c["out"]))
+    some("words", "an underscore", lambda c: "_" in c["in"])
+    some("covered", "nothing covered", lambda c: c["out"] == 0.0)
+    some("covered", "all covered", lambda c: c["out"] == 1.0)
+    some("covered", "a span shorter than 0.3 s", lambda c: c["span"][1] - c["span"][0] < 0.3)
+    some("covered", "unsorted intervals", lambda c: c["intervals"] != sorted(c["intervals"]))
+
+    def answers(c, by_span):
+        return {o["out"] for o in c["ops"] if o["op"][0] == "is_echo" and (o["op"][5] is not None) == by_span}
+    for by_span in (True, False):
+        how = "audio times" if by_span else "arrival times"
+        some("guard", f"an echo by {how}", lambda c: True in answers(c, by_span))
+        some("guard", f"no echo by {how}", lambda c: False in answers(c, by_span))
+    some("guard", "a whole phrase judged", lambda c: any(o["op"][0] == "is_echo" and o["op"][3] for o in c["ops"]))
+    some("guard", "recently_heard both ways", lambda c: {o["out"] for o in c["ops"] if o["op"][0] == "recently_heard"}
+         == {True, False})
+    some("guard", "parameters given", lambda c: c["params"])
+
+    def modes(c):
+        return [o["mode"] for o in c["ops"]]
+    some("gate", "a drop", lambda c: c["ops"][-1]["dropped"] > 0)
+    some("gate", "pass, then drop, then pass in one utterance",
+         lambda c: "pass,drop,pass" in ",".join(m for i, m in enumerate(modes(c)) if i == 0 or modes(c)[i - 1] != m))
+    some("gate", "a flush releasing held events", lambda c: any(o["op"][0] == "flush" and o["out"] for o in c["ops"]))
+    def held_endpoint(o):
+        return o["op"][:2] == ["feed", "endpoint"] and o["mode"] == "hold"
+    some("gate", "several endpoints during one hold", lambda c: any(
+        held_endpoint(o) for i, p in enumerate(c["ops"]) if held_endpoint(p) for o in c["ops"][i + 1:i + 3]))
+    some("gate", "span events", lambda c: any(o["op"][:2] == ["feed", "span"] for o in c["ops"]))
+    others = ("pause", "fin", "same_echo", "language", "dst_speaker", "level", "error")
+    for mode in ("hold", "drop"):
+        some("gate", f"non-text events during {mode}", lambda c: {o["op"][1] for o in c["ops"] if o["op"][0] == "feed"
+                                                                  and o["op"][1] in others and o["mode"] == mode}
+             >= {"pause", "fin"})
+    some("gate", "non-text events released by a pass", lambda c: any(
+        o["op"][0] == "poll" and o["mode"] == "pass" and {k for k, _ in o["out"]} & set(others) for o in c["ops"]))
+    some("gate", "a real guard", lambda c: "real" in c["guard"])
+    some("gate", "a scripted guard", lambda c: "fake" in c["guard"])
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli")
+                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
+                  "echoguard")
 
 
 def write_golden(args: list[str]) -> Path:
