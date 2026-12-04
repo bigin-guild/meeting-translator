@@ -324,6 +324,8 @@ fn live(spec: &Value) -> Live {
         voice_per_speaker: flag("voice_per_speaker", false),
         voice_by_gender: flag("voice_by_gender", false),
         langs: None,
+        // the corpus was recorded with overlap off: it is the switch-off evidence
+        overlap: false,
     }
 }
 
@@ -402,7 +404,7 @@ async fn session(case: &Value) -> Vec<Value> {
             audio,
             Box::new(pitch),
             &mut no_meter,
-            Box::new(NoMeter),
+            Box::new(no_meter),
             emit,
         ),
     )
@@ -582,7 +584,7 @@ async fn a_failing_stt_connection_ends_speak_with_its_error_and_reads_nothing_mo
             silence(),
             no_pitch(),
             &mut no_meter,
-            Box::new(NoMeter),
+            Box::new(no_meter),
             Arc::new(move |e: Event| out.lock().unwrap().push(op(e))),
         ),
     )
@@ -642,7 +644,7 @@ async fn a_failing_audio_source_ends_speak_with_its_error() {
             audio,
             no_pitch(),
             &mut no_meter,
-            Box::new(NoMeter),
+            Box::new(no_meter),
             Arc::new(|_| {}),
         ),
     )

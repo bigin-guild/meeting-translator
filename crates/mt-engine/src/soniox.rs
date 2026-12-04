@@ -5,6 +5,7 @@
 
 pub mod client;
 pub mod speak;
+pub mod tracks;
 pub mod tts;
 
 use std::fmt;

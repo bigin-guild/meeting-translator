@@ -2,8 +2,9 @@
 //! (`SentenceBuffer`, flushed at sentence ends, pauses and endpoints), tidied (`fillers`), each read in its speaker's
 //! voice (`Voices`, by gender when asked) through one warm TTS connection. Only final text is read: speech cannot be
 //! taken back the way a caption can be corrected. New languages move the audio to a new STT connection without a gap
-//! (`_Relay`), and a transcript line can be read again between sentences (`_replay`, `replay_once`). Two overlapping
-//! voices (C18) and the echo check (C20) are not here.
+//! (`_Relay`), and a transcript line can be read again between sentences (`_replay`, `replay_once`). With
+//! `Live::overlap`, a new speaker's sentence is read on a second connection while the previous voice is still read
+//! ([`Tracks`]). The echo check is not here.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -25,6 +26,7 @@ use tokio::sync::{mpsc, watch};
 use super::client::{
     AudioError, Chunk, ClientError, IN_RATE, Meter, Options, Server, T0, lock, translate,
 };
+use super::tracks::{Tracks, on_track};
 use super::tts::{Tts, TtsError, TtsServer};
 use super::{Output, Repair, RepairFn};
 
@@ -58,6 +60,8 @@ pub struct Live {
     /// (source, target) now; `None`: the ones `speak` started with. Changed while running, the audio moves to a new
     /// connection without stopping the audio or the voice.
     pub langs: Option<(String, String)>,
+    /// Up to two voices at once when the speaker changes (`OVERLAP_VOICES`), each on a Player track of its own.
+    pub overlap: bool,
 }
 
 impl Default for Live {
@@ -69,6 +73,7 @@ impl Default for Live {
             voice_per_speaker: false,
             voice_by_gender: false,
             langs: None,
+            overlap: false,
         }
     }
 }
@@ -441,7 +446,9 @@ impl Tap {
 /// The voice worker: gathers what the STT side hands it into sentences and reads them one after the other, with the
 /// lines asked for again in between.
 struct Worker {
-    tts: Tts,
+    tts: Arc<Tts>,
+    /// The overlap voices; slot 0 reads on `tts`.
+    tracks: Tracks<Tts>,
     rx: mpsc::UnboundedReceiver<Item>,
     shared: Arc<Mutex<Shared>>,
     live: Arc<Mutex<Live>>,
@@ -476,8 +483,14 @@ impl Worker {
             _ = stop.wait_for(|stopped| *stopped) => Ok(Ok(())),
             r = AssertUnwindSafe(self.run()).catch_unwind() => r,
         };
+        // a track's panic is held the same way
+        let closed = AssertUnwindSafe(self.tracks.close()).catch_unwind().await;
         self.retire();
         self.tts.close().await;
+        let result = match (result, closed) {
+            (Ok(_), Err(panic)) => Err(panic),
+            (result, _) => result,
+        };
         result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
     }
 
@@ -501,6 +514,10 @@ impl Worker {
         let mut held: Option<Span> = None;
         let mut repeats = Repeats::default();
         loop {
+            if lock(&self.live).overlap {
+                // at once, or as soon as it is switched on
+                self.tracks.warm();
+            }
             let wait = if buf.at_sentence_end() {
                 self.flush.end
             } else if strip(buf.pending()).chars().count() >= self.flush.min_chunk {
@@ -522,8 +539,12 @@ impl Worker {
                 Item::Speaker(s) => {
                     // a blank label is no speaker, as Python's `if next_speaker`
                     next_speaker = Some(s).filter(|s| !s.is_empty() && speaker.as_ref() != Some(s));
-                    // what is pending was the previous speaker's: read in their voice
-                    if next_speaker.is_some() && lock(&self.live).voice_per_speaker {
+                    // what is pending was the previous speaker's: read in their voice (and on their track)
+                    let per_speaker = {
+                        let live = lock(&self.live);
+                        live.voice_per_speaker || live.overlap
+                    };
+                    if next_speaker.is_some() && per_speaker {
                         buf.flush()
                     } else {
                         Vec::new()
@@ -568,6 +589,16 @@ impl Worker {
                     if repeats.again(&sentence, (self.clock)()) {
                         continue;
                     }
+                    if lock(&self.live).overlap {
+                        // read on the speaker's own track, this loop goes on at once
+                        let voice = self.pick(speaker.as_deref(), &sentence, span);
+                        self.tracks.say(speaker.as_deref(), &sentence, voice);
+                        continue;
+                    }
+                    if self.tracks.started() {
+                        // overlap was just switched off: what the tracks hold comes first
+                        self.tracks.idle().await;
+                    }
                     let voice = self.pick(speaker.as_deref(), &sentence, span);
                     let speed = lock(&self.live).tts_speed;
                     let said = self
@@ -589,9 +620,12 @@ impl Worker {
                 speaker = next_speaker;
             }
             if let Some(lang) = next_lang {
+                // each track reads what it holds in the old language first; a connection reading nothing changes now
+                self.tracks.language(&lang);
                 self.lang = lang;
             }
             if ended {
+                self.tracks.finish().await;
                 return Ok(());
             }
         }
@@ -823,7 +857,10 @@ fn shifted(o: Output, base_ms: f64) -> Output {
 /// `translate` plus the voice: every STT event is passed to `emit`, then final translations are read through Soniox
 /// TTS, which adds `tts_start`, `audio`, `tts_end` (track 0), `voice_pick` and `pitch` (with `voice_by_gender`), and
 /// `error` for a sentence Soniox refused. `genders` hears the audio sent when diarizing (or repairing) and gives each
-/// speaker's gender. `stt_meter` gives each STT connection its meter.
+/// speaker's gender. `stt_meter` gives each STT connection its meter, `tts_meter` each TTS connection.
+///
+/// With `Live::overlap`, sentences are read on up to two TTS connections at once ([`Tracks`]): the second one's
+/// `tts_start`, `audio` and `tts_end` carry track 1. Dropping the future stops the voice as a failure does.
 ///
 /// When `Live::langs` changes, the audio from that chunk on goes to a new connection at once, and the old one is
 /// finalized and ends: what was said before is still translated and read in the old language, then `target` and the
@@ -835,7 +872,7 @@ pub async fn speak<S>(
     audio: S,
     genders: Box<dyn GenderSource>,
     stt_meter: &mut (dyn FnMut() -> Box<dyn Meter + Send> + Send),
-    tts_meter: Box<dyn Meter + Send>,
+    mut tts_meter: Box<dyn FnMut() -> Box<dyn Meter + Send> + Send>,
     emit: Emit,
 ) -> Result<(), SpeakError>
 where
@@ -858,15 +895,41 @@ where
     let given = (options.src.clone(), options.dst.clone());
     let mut langs = lock(&live).langs.clone().unwrap_or_else(|| given.clone());
     let voices = Voices::new(&voice);
+    let main_voice = voices.main().to_owned();
     let tts_emit = Arc::clone(&emit);
-    let tts = Tts::new(
-        tts,
+    let main = Arc::new(Tts::new(
+        tts.clone(),
         &api_key,
         &langs.1,
-        voices.main(),
+        &main_voice,
         Arc::clone(&clock),
-        tts_meter,
+        tts_meter(),
         Box::new(move |e| tts_emit(e)),
+    ));
+    let tracks = Tracks::new(
+        Arc::clone(&main),
+        &langs.1,
+        Box::new({
+            let (api_key, clock, emit) = (api_key.clone(), Arc::clone(&clock), Arc::clone(&emit));
+            move |k, lang| {
+                let emit = Arc::clone(&emit);
+                Arc::new(Tts::new(
+                    tts.clone(),
+                    &api_key,
+                    lang,
+                    &main_voice,
+                    Arc::clone(&clock),
+                    tts_meter(),
+                    Box::new(move |e| emit(on_track(e, k as u64))),
+                ))
+            }
+        }),
+        Arc::clone(&emit),
+        {
+            let live = Arc::clone(&live);
+            Arc::new(move || lock(&live).tts_speed)
+        },
+        Arc::clone(&clock),
     );
     let shared = Arc::new(Mutex::new(Shared {
         voices,
@@ -877,11 +940,13 @@ where
         by_dst: false,
     }));
     let (tx, rx) = mpsc::unbounded_channel();
+    // dropped with this future, `stop` stops the worker as a failure does
     let (stop, stopped) = watch::channel(false);
     let id = replayers.add(tx.clone());
     let worker = tokio::spawn(
         Worker {
-            tts,
+            tts: main,
+            tracks,
             rx,
             shared: Arc::clone(&shared),
             live: Arc::clone(&live),
