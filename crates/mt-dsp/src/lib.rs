@@ -9,7 +9,7 @@ mod wsola;
 
 pub use levels::{
     AutoLevel, Gate, OwnVoice, TRANSLATE_WAIT_S, Translating, VoiceGate, VoiceGateParams, amplify,
-    own_voice_off,
+    own_voice_off, rms,
 };
 pub use player::{
     BLOCK_S, DUCK, EchoRef, Monotonic, OnPlayed, PAN, Pacing, Playback, Player, Recorder, Sink,

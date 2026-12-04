@@ -323,8 +323,8 @@ fn steps(seconds: f64, rate: u32) -> f64 {
     ((seconds * f64::from(rate)) as i64).max(1) as f64
 }
 
-// float(np.sqrt(np.mean(x * x))) of a float32 block: float32 all the way, numpy's pairwise sum
-fn rms(x: &[f32]) -> f64 {
+/// `float(np.sqrt(np.mean(x * x)))` of a float32 block: float32 all the way, numpy's pairwise sum.
+pub fn rms(x: &[f32]) -> f64 {
     let sq: Vec<f32> = x.iter().map(|&v| v * v).collect();
     f64::from((pairwise(&sq) / x.len() as f32).sqrt())
 }

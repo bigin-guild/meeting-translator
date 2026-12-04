@@ -148,6 +148,7 @@ impl Options {
 }
 
 /// One item of the audio sent: 16 kHz mono PCM16 bytes, or a request to finalize what was said so far.
+#[derive(Clone, Debug, PartialEq)]
 pub enum Chunk {
     Audio(Vec<u8>),
     Finalize,
