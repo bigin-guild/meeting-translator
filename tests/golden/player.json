@@ -1,0 +1,1800 @@
+{
+ "source": "mt/audio.py",
+ "baseline": "python-baseline-2026-12-03",
+ "player": [
+  {
+   "id": "test-player-off",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    1600,
+    1600,
+    1600
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "a434315779284337.i16",
+   "out_len": 4800,
+   "echo": "a434315779284337.i16",
+   "echo_len": 4800,
+   "rec": "a434315779284337.i16",
+   "rec_len": 4800
+  },
+  {
+   "id": "test-player-sped",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.3",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    1230,
+    1230,
+    1230
+   ],
+   "played": [
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "e93aefd3dfec1020.i16",
+   "out_len": 3690,
+   "echo": "e93aefd3dfec1020.i16",
+   "echo_len": 3690,
+   "rec": "e93aefd3dfec1020.i16",
+   "rec_len": 3690
+  },
+  {
+   "id": "test-player-skipped",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.3",
+    "max_lag": "0.3"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    1230
+   ],
+   "played": [
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 2,
+   "out": "0b0f2862a28b2a2c.i16",
+   "out_len": 1230,
+   "echo": "0b0f2862a28b2a2c.i16",
+   "echo_len": 1230,
+   "rec": "0b0f2862a28b2a2c.i16",
+   "rec_len": 1230
+  },
+  {
+   "id": "test-player-streaming",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.3",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ]
+   ],
+   "writes": [
+    1600
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "91c3fb49713a9f87.i16",
+   "out_len": 1600,
+   "echo": "91c3fb49713a9f87.i16",
+   "echo_len": 1600,
+   "rec": "91c3fb49713a9f87.i16",
+   "rec_len": 1600
+  },
+  {
+   "id": "test-player-tracks-mix",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "75bf548f0aca1482.i16",
+     2000
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "e29b30efa2246c0d.i16",
+     1000
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    80
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "13adb084f432ff87.i16",
+   "out_len": 4000,
+   "echo": "0f982cb68d2570d2.i16",
+   "echo_len": 2000,
+   "rec": "33745e4eeccde7df.i16",
+   "rec_len": 2000
+  },
+  {
+   "id": "test-player-tracks-mix-loud",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "43e6a20b4c910987.i16",
+     400
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "43e6a20b4c910987.i16",
+     400
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    80
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "2b52847287b7df42.i16",
+   "out_len": 800,
+   "echo": "acf7f7a18fbac39c.i16",
+   "echo_len": 400,
+   "rec": "53f49937c99b08d0.i16",
+   "rec_len": 400
+  },
+  {
+   "id": "test-player-tracks-mix-mono",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "75bf548f0aca1482.i16",
+     2000
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "e29b30efa2246c0d.i16",
+     1000
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    80
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "824661e4a4e748ba.i16",
+   "out_len": 2000,
+   "echo": "824661e4a4e748ba.i16",
+   "echo_len": 2000,
+   "rec": "824661e4a4e748ba.i16",
+   "rec_len": 2000
+  },
+  {
+   "id": "test-player-one-voice",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "535e84f218969fd7.i16",
+     800
+    ],
+    [
+     "write",
+     0,
+     "7f241d43d283c70d.i16",
+     400
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "974cf1f374fd0a49.i16",
+     800
+    ],
+    [
+     "write",
+     0,
+     "76a1e86dc8fe1d72.i16",
+     400
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    800,
+    400,
+    800,
+    400
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "bc0f52315044badd.i16",
+   "out_len": 4800,
+   "echo": "4425f610f83247a3.i16",
+   "echo_len": 2400,
+   "rec": "4425f610f83247a3.i16",
+   "rec_len": 2400
+  },
+  {
+   "id": "test-voice-gain-half",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "0.5",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "write",
+     0,
+     "2620fc2b2f366d97.i16",
+     100
+    ]
+   ],
+   "writes": [
+    100
+   ],
+   "played": [],
+   "skipped": 0,
+   "out": "d1a96d159096795a.i16",
+   "out_len": 100,
+   "echo": "d1a96d159096795a.i16",
+   "echo_len": 100,
+   "rec": "2620fc2b2f366d97.i16",
+   "rec_len": 100
+  },
+  {
+   "id": "test-voice-gain-clip",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "2.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "write",
+     0,
+     "5bbea0fb00789f9d.i16",
+     100
+    ]
+   ],
+   "writes": [
+    100
+   ],
+   "played": [],
+   "skipped": 0,
+   "out": "586d5043d98b8632.i16",
+   "out_len": 100,
+   "echo": "586d5043d98b8632.i16",
+   "echo_len": 100,
+   "rec": "5bbea0fb00789f9d.i16",
+   "rec_len": 100
+  },
+  {
+   "id": "gain-within-1pct",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.005",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "8815de9cff7b09c5.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    1600
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "8815de9cff7b09c5.i16",
+   "out_len": 1600,
+   "echo": "8815de9cff7b09c5.i16",
+   "echo_len": 1600,
+   "rec": "8815de9cff7b09c5.i16",
+   "rec_len": 1600
+  },
+  {
+   "id": "pacing-three-settings",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.25",
+    "max_speed": "2.0",
+    "max_lag": "0.5"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "644cce77ed1f45b3.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "8815de9cff7b09c5.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "4606ccfffa09ce07.i16",
+     800
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    800,
+    1199,
+    800
+   ],
+   "played": [
+    [
+     0,
+     "4000000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff5555555555557",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 1,
+   "out": "e53c80f6e1d5a6d3.i16",
+   "out_len": 2799,
+   "echo": "e53c80f6e1d5a6d3.i16",
+   "echo_len": 2799,
+   "rec": "e53c80f6e1d5a6d3.i16",
+   "rec_len": 2799
+  },
+  {
+   "id": "empty-sentences-paced",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.3",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "e3b0c44298fc1c14.i16",
+     0
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "f3a2e11573947844.i16",
+     400
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    400,
+    1230
+   ],
+   "played": [
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "48e2974cd303ad6e.i16",
+   "out_len": 1630,
+   "echo": "48e2974cd303ad6e.i16",
+   "echo_len": 1630,
+   "rec": "48e2974cd303ad6e.i16",
+   "rec_len": 1630
+  },
+  {
+   "id": "empty-sentences-unpaced",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "e3b0c44298fc1c14.i16",
+     0
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "4606ccfffa09ce07.i16",
+     800
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    800
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "1abaad5de313f578.i16",
+   "out_len": 1600,
+   "echo": "4606ccfffa09ce07.i16",
+   "echo_len": 800,
+   "rec": "4606ccfffa09ce07.i16",
+   "rec_len": 800
+  },
+  {
+   "id": "mix-four-channels",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 4,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "7a2d7e628140813a.i16",
+     800
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "ac6fb7d43f9b6fc9.i16",
+   "out_len": 6400,
+   "echo": "42c7c1e1e006aa3e.i16",
+   "echo_len": 1600,
+   "rec": "e1d9b44f624ceb03.i16",
+   "rec_len": 1600
+  },
+  {
+   "id": "mix-clip-square-and-noise",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "1f37dc3dea43eabb.i16",
+     400
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "7a2d7e628140813a.i16",
+     800
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "7fdf5ee44186f8f2.i16",
+   "out_len": 1600,
+   "echo": "e9ef776c05809d53.i16",
+   "echo_len": 800,
+   "rec": "7d7100b26aad4de9.i16",
+   "rec_len": 800
+  },
+  {
+   "id": "overlap-off-two-tracks",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "644cce77ed1f45b3.i16",
+     1600
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "0ec828a925cd6737.i16",
+   "out_len": 3200,
+   "echo": "b1f1cd757ff360b5.i16",
+   "echo_len": 1600,
+   "rec": "b1f1cd757ff360b5.i16",
+   "rec_len": 1600
+  },
+  {
+   "id": "duck-and-back",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "644cce77ed1f45b3.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "4606ccfffa09ce07.i16",
+     800
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "54a765ea7a07faaf.i16",
+   "out_len": 6400,
+   "echo": "1aa970e3e7e5aefe.i16",
+   "echo_len": 3200,
+   "rec": "04c1adcf9160d1df.i16",
+   "rec_len": 3200
+  },
+  {
+   "id": "tracks-0-2-1",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     2
+    ],
+    [
+     "write",
+     2,
+     "644cce77ed1f45b3.i16",
+     1600
+    ],
+    [
+     "end",
+     2
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "4606ccfffa09ce07.i16",
+     800
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     2,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "9eec76b0677f1473.i16",
+   "out_len": 3200,
+   "echo": "8faac38165c2fed5.i16",
+   "echo_len": 1600,
+   "rec": "bb2924a2d3fb611a.i16",
+   "rec_len": 1600
+  },
+  {
+   "id": "gain-on-the-mix",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "0.7",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "8815de9cff7b09c5.i16",
+     1600
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "9802e1b5a96a9c44.i16",
+   "out_len": 3200,
+   "echo": "b1d020a66d5f3272.i16",
+   "echo_len": 1600,
+   "rec": "a09a3e10919619b1.i16",
+   "rec_len": 1600
+  },
+  {
+   "id": "gain-clips-the-mono-mix",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 1,
+   "overlap": 1,
+   "gain": "2.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "1f37dc3dea43eabb.i16",
+     400
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "43e6a20b4c910987.i16",
+     400
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    80
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "c590293dfdeb4389.i16",
+   "out_len": 400,
+   "echo": "c590293dfdeb4389.i16",
+   "echo_len": 400,
+   "rec": "51641d20c58456a7.i16",
+   "rec_len": 400
+  },
+  {
+   "id": "paced-two-tracks",
+   "in_rate": 8000,
+   "rate": 8000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.5",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "91c3fb49713a9f87.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "644cce77ed1f45b3.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "8815de9cff7b09c5.i16",
+     1600
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "4606ccfffa09ce07.i16",
+     800
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    106,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    106,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    106
+   ],
+   "played": [
+    [
+     0,
+     "3ff8000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff8000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff8000000000000",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff8000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "f4f3aa1b04ab7fe1.i16",
+   "out_len": 6396,
+   "echo": "46cf21c308673821.i16",
+   "echo_len": 3198,
+   "rec": "074b01966e297524.i16",
+   "rec_len": 3198
+  },
+  {
+   "id": "resample-24k-48k-mix",
+   "in_rate": 24000,
+   "rate": 48000,
+   "channels": 2,
+   "overlap": 1,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.0",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "804303028aa9f719.i16",
+     1440
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     1
+    ],
+    [
+     "write",
+     1,
+     "4a9aa343cb214f04.i16",
+     960
+    ],
+    [
+     "end",
+     1
+    ]
+   ],
+   "writes": [
+    960,
+    700
+   ],
+   "played": [
+    [
+     0,
+     "3ff0000000000000",
+     "4059000000000000"
+    ],
+    [
+     1,
+     "3ff0000000000000",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "e107e05f03ce35fd.i16",
+   "out_len": 3320,
+   "echo": "db053868da9e9211.i16",
+   "echo_len": 1660,
+   "rec": "ac9526efce96c9bf.i16",
+   "rec_len": 1660
+  },
+  {
+   "id": "resample-16k-48k-paced",
+   "in_rate": 16000,
+   "rate": 48000,
+   "channels": 1,
+   "overlap": 0,
+   "gain": "1.0",
+   "pacing": {
+    "target_lag": "0.0",
+    "max_speed": "1.3",
+    "max_lag": "0.0"
+   },
+   "ops": [
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "3610b942ddd65586.i16",
+     1760
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "3610b942ddd65586.i16",
+     1760
+    ],
+    [
+     "end",
+     0
+    ],
+    [
+     "start",
+     0
+    ],
+    [
+     "write",
+     0,
+     "3610b942ddd65586.i16",
+     1760
+    ],
+    [
+     "end",
+     0
+    ]
+   ],
+   "writes": [
+    2936,
+    4404,
+    4404
+   ],
+   "played": [
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ],
+    [
+     0,
+     "3ff4cccccccccccd",
+     "4059000000000000"
+    ]
+   ],
+   "skipped": 0,
+   "out": "6e7b602632e73d0a.i16",
+   "out_len": 11744,
+   "echo": "6e7b602632e73d0a.i16",
+   "echo_len": 11744,
+   "rec": "6e7b602632e73d0a.i16",
+   "rec_len": 11744
+  }
+ ]
+}

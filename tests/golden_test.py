@@ -1376,8 +1376,128 @@ def test_levels_stays_small_and_write_keeps_the_budget():
     check_tier4_stays_small_and_write_keeps_the_budget("levels")
 
 
+def test_player_golden_matches_python():
+    check_tier4_golden_matches_python("player")
+
+
+def test_player_drift_and_files_are_reported():
+    import shutil
+    import tempfile
+    from golden import player_golden, tier4
+    got = player_golden.build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["player"] if c["out_len"] > 1)
+    samples = tier4.read(player_golden.AUDIO / case["out"]).copy()
+    samples[len(samples) // 2] += 1
+    case["out"] = tier4.name(samples)
+    problems = player_golden.diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    moved = json.loads(json.dumps(got))
+    reported = next(c for c in moved["player"] if c["played"])
+    reported["played"][0][2] = "0" * 16
+    assert any(reported["id"] in p for p in player_golden.diff(moved, got))
+    gone = json.loads(json.dumps(got))
+    lost = gone["player"].pop()
+    assert f"player {lost['id']}: in the golden file, not in the corpus" in player_golden.diff(got, gone)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for f in player_golden.AUDIO.iterdir():
+            shutil.copy(f, folder / f.name)
+        victim = got["player"][0]
+        (folder / victim["out"]).unlink()
+        (folder / "stray.i16").write_bytes(b"\0\0")
+        other, fname = next((c, op[2]) for c in got["player"] for op in c["ops"]
+                            if op[0] == "write" and op[3] and op[2] not in (victim["out"], victim["echo"],
+                                                                            victim["rec"]))
+        data = bytearray((folder / fname).read_bytes())
+        data[0] ^= 1
+        (folder / fname).write_bytes(bytes(data))
+        problems = player_golden.file_problems(got, folder)
+    assert any(victim["id"] in p and "missing" in p for p in problems), problems
+    assert any(other["id"] in p and fname in p and "recorded samples" in p for p in problems), problems
+    assert "stray.i16: no player case names it" in problems, problems
+
+
+def test_player_regenerating_only_adds_cases():
+    check_tier4_regenerating_only_adds("player", lambda c: c["id"] == "test-player-off",
+                                       {"id": "added-later", "in_rate": 8000, "rate": 8000, "channels": 1,
+                                        "ops": [["start", 0], ["write", 0, "a-8k"], ["end", 0]]})
+
+
+def test_player_bad_corpus_is_refused():
+    base = {"id": "base", "in_rate": 8000, "rate": 8000, "channels": 1,
+            "ops": [["start", 0], ["write", 0, "a-8k"], ["end", 0]]}
+    bad = [dict(base, ops=[["start", 0], ["write", 0, "nowhere"], ["end", 0]]),
+           dict(base, ops=[["pause", 0]]), dict(base, ops=[["start", -1]]), dict(base, ops=[["start", "0"]]),
+           dict(base, ops=[["start", True]]), dict(base, ops=[["write", 0]]), dict(base, ops=[]),
+           dict(base, ops="start"), dict(base, ops=[["write", 0, "t-24k"]]),
+           dict(base, in_rate=0), dict(base, rate=0), dict(base, rate="8000"), dict(base, rate=True),
+           dict(base, channels=0), dict(base, channels=True), dict(base, gain="1"), dict(base, gain=float("inf")),
+           dict(base, overlap=2), dict(base, overlap=True), dict(base, pacing={"max_speed": "1.3"}),
+           dict(base, pacing={"speed": 1.3}), dict(base, pacing={"max_lag": float("nan")})]
+    check_tier4_refuses("player", base, bad, RESAMPLE_BAD_SIGNALS[:1] + RESAMPLE_BAD_SIGNALS[4:])
+
+
+def test_player_corpus_covers_the_python_tests_and_edges():
+    from golden import player_golden, tier4
+    cases = {c["id"]: c for c in player_golden.build()["player"]}
+    for file, test, ids in (
+            ("pace_test.py", "test_player", ["test-player-off", "test-player-sped", "test-player-skipped"]),
+            ("pace_test.py", "test_player_streaming_sentence_not_slowed", ["test-player-streaming"]),
+            ("app_test.py", "test_player_tracks_mix", ["test-player-tracks-mix", "test-player-tracks-mix-loud",
+                                                       "test-player-tracks-mix-mono"]),
+            ("app_test.py", "test_player_one_voice_unchanged", ["test-player-one-voice"]),
+            ("app_test.py", "test_voice_gain", ["test-voice-gain-half", "test-voice-gain-clip"])):
+        tree = ast.parse((HERE / file).read_text(encoding="utf-8"))
+        assert any(isinstance(n, ast.FunctionDef) and n.name == test for n in tree.body), f"{file} has no {test}"
+        for cid in ids:
+            assert cid in cases, f"{test}'s case {cid} is not in the corpus"
+
+    def tracks(c):
+        return {op[1] for op in c["ops"]}
+
+    def out(c):
+        return tier4.read(player_golden.AUDIO / c["out"])
+
+    def streaming(c):
+        return any(op[0] == "start" and not any(o[0] == "end" and o[1] == op[1] for o in c["ops"][i + 1:])
+                   for i, op in enumerate(c["ops"]))
+
+    def gain(c):
+        return float(c["gain"])
+
+    def pacing(c):
+        return [float(c["pacing"][k]) for k in ("target_lag", "max_speed", "max_lag")]
+
+    def some(what, test):
+        assert any(test(c) for c in cases.values()), f"no case where {what}"
+    for ch in (1, 2, 4):
+        some(f"the device has {ch} channels", lambda c, ch=ch: c["channels"] == ch)
+    some("overlap on with two tracks", lambda c: c["overlap"] == 1 and len(tracks(c)) > 1)
+    some("overlap off with two tracks", lambda c: c["overlap"] == 0 and len(tracks(c)) > 1)
+    some("track 2 plays", lambda c: 2 in tracks(c))
+    some("a volume within 1 %", lambda c: 0 < abs(gain(c) - 1.0) <= 0.01)
+    some("a volume on the mixing path", lambda c: abs(gain(c) - 1.0) > 0.01 and c["overlap"] == 1
+         and len(tracks(c)) > 1)
+    some("the output clips", lambda c: out(c).max() == 32767 or out(c).min() == -32768)
+    some("a sentence is skipped", lambda c: c["skipped"] > 0)
+    some("a sentence is empty", lambda c: any(op[0] == "write" and op[3] == 0 for op in c["ops"]))
+    some("a sentence is still streaming", streaming)
+    some("pacing with three distinct non-zero settings", lambda c: len(set(pacing(c))) == 3 and all(pacing(c)))
+    some("a voice comes back from DUCK", lambda c: c["overlap"] == 1 and len(tracks(c)) > 1 and any(
+        sum(1 for op in c["ops"] if op[0] == "start" and op[1] == k) > 1 for k in tracks(c)))
+    some("one voice resampled", lambda c: c["in_rate"] != c["rate"] and len(tracks(c)) == 1)
+    some("two voices resampled and mixed", lambda c: c["in_rate"] != c["rate"] and c["overlap"] == 1
+         and len(tracks(c)) > 1)
+    some("a sentence plays faster", lambda c: any(tier4.bits(1.0) < p[1] for p in c["played"]))
+
+
+def test_player_stays_small_and_write_keeps_the_budget():
+    check_tier4_stays_small_and_write_keeps_the_budget("player")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels")
+                  "resample", "levels", "player")
 
 
 def write_golden(args: list[str]) -> Path:
