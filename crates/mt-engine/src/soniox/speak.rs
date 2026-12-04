@@ -859,9 +859,9 @@ impl Worker {
     }
 }
 
-/// A line read again in its own language for this stream only (`_replay`), answered by `replayed`: the line, or why
-/// it was not read. A Soniox error is the answer; another TTS failure is returned.
-async fn replay(tts: &Tts, live: &Live, emit: &Emit, line: Line) -> Result<(), TtsError> {
+/// A line read again on `tts` in its own language for this stream only (`_replay`), answered by `replayed`: the line,
+/// or why it was not read. A Soniox error is the answer; another TTS failure is returned.
+pub async fn replay(tts: &Tts, live: &Live, emit: &Emit, line: Line) -> Result<(), TtsError> {
     let Line { text, lang, token } = line;
     let answer = if !live.voice {
         Replayed::Failed {

@@ -66,6 +66,7 @@ struct Live {
     gain: f64,
     overlap: bool,
     busy_until: f64,
+    max_speed: f64,
 }
 
 // A hook, called with no lock held so that it may set hooks itself (Python reads them as plain attributes); `set`
@@ -188,6 +189,7 @@ impl Player {
                 gain: 1.0,
                 overlap: false,
                 busy_until: 0.0,
+                max_speed: pacing.max_speed,
             }),
             echo_ref: Slot::new(),
             recorder: Slot::new(),
@@ -258,6 +260,11 @@ impl Player {
     /// The translated-voice volume, read at every write.
     pub fn set_gain(&self, gain: f64) {
         lock(&self.shared.live).gain = gain;
+    }
+
+    /// The fastest catch-up tempo, read for each sentence that waited.
+    pub fn set_max_speed(&self, max_speed: f64) {
+        lock(&self.shared.live).max_speed = max_speed;
     }
 
     /// Mixing mode: tracks in blocks, panned on two channels or more.
@@ -425,7 +432,10 @@ impl Playback {
                     o.target = DUCK; // a voice still going on: under this new sentence
                 }
             }
-            let pacing = self.pacing;
+            let pacing = Pacing {
+                max_speed: lock(&self.shared.live).max_speed,
+                ..self.pacing
+            };
             let t = &mut self.tracks[i].1;
             t.target = 1.0;
             let complete = t.items.iter().any(|x| matches!(x, Item::End)); // it waited
