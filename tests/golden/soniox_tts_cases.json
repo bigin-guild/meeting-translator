@@ -1,0 +1,239 @@
+{
+ "sessions": [
+  {
+   "id": "one-sentence",
+   "tags": ["one-sentence", "cold", "from-mock-test"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {"do": "say", "text": "Hello everyone.", "voice": null, "language": null, "speed": 1.1},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "send": [
+     {"stream_id": "s1", "audio": {"pcm": 960, "seed": 1}, "audio_end": false},
+     {"stream_id": "s1", "audio": "", "audio_end": true},
+     {"stream_id": "s1", "terminated": true}
+    ]}
+   ]
+  },
+  {
+   "id": "sentences",
+   "tags": ["sentences", "warm", "speed-clamp", "speed-round", "voice-override", "language-override", "empty-voice",
+            "other-stream", "no-stream-id", "input-rounding", "vi-diacritics", "decomposed"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "vi",
+   "voice": "Maya",
+   "steps": [
+    {"do": "start"},
+    {"do": "say", "text": "Version 3.5 is ready", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "Hi", "voice": "Daniel", "language": null, "speed": 0.5},
+    {"do": "say", "text": "Sáu ký", "voice": null, "language": "ko", "speed": 2.0},
+    {"do": "say", "text": "Mười ký tự", "voice": "", "language": "", "speed": 1.234},
+    {"do": "say", "text": "Mười tám ký tự đây", "voice": null, "language": null, "speed": 0.875},
+    {"do": "say", "text": "Việt", "voice": null, "language": null, "speed": 1.125},
+    {"do": "say", "text": "Xin chào", "voice": null, "language": null, "speed": 0.999},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "send": [
+     {"stream_id": "s0", "audio": {"pcm": 64, "seed": 9}, "audio_end": false},
+     {"stream_id": "s1", "audio": {"pcm": 480, "seed": 1}, "audio_end": false},
+     {"stream_id": "s1", "terminated": true}
+    ]},
+    {"conn": 1, "after": 4, "send": [
+     {"audio": {"pcm": 96, "seed": 2}},
+     {"stream_id": "s2", "terminated": true}
+    ]},
+    {"conn": 1, "after": 6, "send": [
+     {"stream_id": "s3", "audio": {"pcm": 480, "seed": 3}, "audio_end": true},
+     {"stream_id": "s3", "terminated": true}
+    ]},
+    {"conn": 1, "after": 8, "send": [
+     {"stream_id": "s4", "audio": {"pcm": 48, "seed": 4}},
+     {"stream_id": "s4", "audio": {"pcm": 48, "seed": 5}},
+     {"stream_id": "s4", "terminated": true}
+    ]},
+    {"conn": 1, "after": 10, "send": [{"stream_id": "s5", "terminated": true}]},
+    {"conn": 1, "after": 12, "send": [
+     {"stream_id": "s6", "audio": {"pcm": 2, "seed": 6}},
+     {"stream_id": "s6", "terminated": true}
+    ]},
+    {"conn": 1, "after": 14, "send": [
+     {"stream_id": "s7", "audio": {"pcm": 200, "seed": 7}},
+     {"stream_id": "s7", "terminated": true}
+    ]}
+   ]
+  },
+  {
+   "id": "keepalive-idle",
+   "tags": ["keepalive", "idle"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "vi",
+   "voice": "Maya",
+   "steps": [
+    {"do": "start"},
+    {"do": "tick", "clock": 5010.0},
+    {"do": "tick", "clock": 5024.9},
+    {"do": "tick", "clock": 5025.0},
+    {"do": "tick", "clock": 5030.0},
+    {"do": "say", "clock": 5040.0, "text": "Vẫn ở đây.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "tick", "clock": 5064.9},
+    {"do": "tick", "clock": 5065.0},
+    {"do": "close", "clock": 5070.0}
+   ],
+   "server": [
+    {"conn": 1, "after": 3, "send": [
+     {"stream_id": "s1", "audio": {"pcm": 240, "seed": 1}},
+     {"stream_id": "s1", "terminated": true}
+    ]}
+   ]
+  },
+  {
+   "id": "wrong-voice",
+   "tags": ["wrong-voice", "server-error", "error-without-stream-id"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {"do": "say", "text": "Hello.", "voice": "Nobody", "language": null, "speed": 1.0},
+    {"do": "say", "text": "Hello.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "Busy now?", "voice": null, "language": null, "speed": 1.0},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "send": [
+     {"stream_id": "s1", "error_code": 400, "error_type": "invalid_request", "error_message": "Unknown voice: Nobody"}
+    ]},
+    {"conn": 1, "after": 4, "send": [
+     {"stream_id": "s2", "audio": {"pcm": 120, "seed": 2}},
+     {"stream_id": "s2", "terminated": true}
+    ]},
+    {"conn": 1, "after": 6, "send": [{"error_code": 503, "error_message": "busy"}]}
+   ]
+  },
+  {
+   "id": "closes-before-audio",
+   "tags": ["server-closes", "before-audio", "retry"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "fr",
+   "voice": "Maya",
+   "steps": [
+    {"do": "say", "text": "Bonjour.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "close": 1011, "reason": "restart"},
+    {"conn": 2, "after": 2, "send": [
+     {"stream_id": "s2", "audio": {"pcm": 240, "seed": 3}},
+     {"stream_id": "s2", "terminated": true}
+    ]}
+   ]
+  },
+  {
+   "id": "closes-after-audio",
+   "tags": ["server-closes", "mid-sentence", "error-event"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "vi",
+   "voice": "Maya",
+   "steps": [
+    {"do": "say", "text": "Một câu dài.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "Tiếp.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "send": [{"stream_id": "s1", "audio": {"pcm": 240, "seed": 4}}], "close": 1000},
+    {"conn": 2, "after": 2, "send": [
+     {"stream_id": "s2", "audio": {"pcm": 240, "seed": 5}},
+     {"stream_id": "s2", "terminated": true}
+    ]}
+   ]
+  },
+  {
+   "id": "lost-both-attempts",
+   "tags": ["connection-lost", "both-attempts", "error-event"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {"do": "say", "text": "Nobody hears this.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "drop": true},
+    {"conn": 2, "after": 2, "drop": true}
+   ]
+  },
+  {
+   "id": "keeper-reconnects",
+   "tags": ["keeper-reconnects", "warm", "connection-lost", "mid-sentence"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {"do": "start"},
+    {"do": "say", "text": "First.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "tick", "clock": 5002.0},
+    {"do": "say", "text": "Second.", "voice": null, "language": null, "speed": 1.0},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "send": [{"stream_id": "s1", "audio": {"pcm": 240, "seed": 6}}], "drop": true},
+    {"conn": 2, "after": 2, "send": [
+     {"stream_id": "s2", "audio": {"pcm": 240, "seed": 7}},
+     {"stream_id": "s2", "terminated": true}
+    ]}
+   ]
+  },
+  {
+   "id": "repr",
+   "tags": ["repr", "error-event"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {"do": "say", "text": "It's fine", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "Say \"hi\"", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "It's \"both\"", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "back\\slash\nnew\tline\r", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "nbsp zwj‍emoji😀 Việt", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "ctl\u0007\u007f\u0085­", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "line sep　wide", "voice": null, "language": null, "speed": 1.0},
+    {"do": "say", "text": "priv", "voice": null, "language": null, "speed": 1.0},
+    {"do": "close"}
+   ],
+   "server": [
+    {"conn": 1, "after": 2, "send": [{"stream_id": "s1", "audio": {"pcm": 4, "seed": 1}}], "drop": true},
+    {"conn": 2, "after": 2, "send": [{"stream_id": "s2", "audio": {"pcm": 4, "seed": 2}}], "drop": true},
+    {"conn": 3, "after": 2, "send": [{"stream_id": "s3", "audio": {"pcm": 4, "seed": 3}}], "drop": true},
+    {"conn": 4, "after": 2, "send": [{"stream_id": "s4", "audio": {"pcm": 4, "seed": 4}}], "drop": true},
+    {"conn": 5, "after": 2, "send": [{"stream_id": "s5", "audio": {"pcm": 4, "seed": 5}}], "drop": true},
+    {"conn": 6, "after": 2, "send": [{"stream_id": "s6", "audio": {"pcm": 4, "seed": 6}}], "drop": true},
+    {"conn": 7, "after": 2, "send": [{"stream_id": "s7", "audio": {"pcm": 4, "seed": 7}}], "drop": true},
+    {"conn": 8, "after": 2, "send": [{"stream_id": "s8", "audio": {"pcm": 4, "seed": 8}}], "drop": true}
+   ]
+  },
+  {
+   "id": "close-unused",
+   "tags": ["close-unused"],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {"do": "close"}
+   ],
+   "server": []
+  }
+ ]
+}

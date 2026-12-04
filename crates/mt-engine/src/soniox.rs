@@ -4,6 +4,7 @@
 //! [`Transcriber::finish`] when the stream ends.
 
 pub mod client;
+pub mod tts;
 
 use std::fmt;
 use std::sync::{Arc, mpsc};

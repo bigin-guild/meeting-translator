@@ -1113,6 +1113,93 @@ def test_soniox_client_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_client case id was accepted")
 
 
+SONIOX_TTS_SCENARIOS = {"one-sentence", "cold", "from-mock-test", "sentences", "warm", "speed-clamp", "speed-round",
+                        "voice-override", "language-override", "empty-voice", "other-stream", "no-stream-id",
+                        "input-rounding", "keepalive", "idle", "wrong-voice", "server-error", "server-closes",
+                        "before-audio", "mid-sentence", "retry", "connection-lost", "both-attempts", "error-event",
+                        "keeper-reconnects", "repr", "close-unused"}
+
+
+def test_soniox_tts_golden_matches_python():
+    from golden.soniox_tts_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_soniox_tts_corpus_covers_the_scenarios():
+    from golden.soniox_tts_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert SONIOX_TTS_SCENARIOS <= tags, f"missing: {sorted(SONIOX_TTS_SCENARIOS - tags)}"
+    mock = (HERE / "mock_test.py").read_text(encoding="utf-8")
+    said = {s["text"] for c in corpus["sessions"] for s in c["steps"] if s["do"] == "say"}
+    for text in ("Hello everyone.", "Version 3.5 is ready"):  # what mock_test's fake TTS server is asked to read
+        assert text in mock and text in said, text
+
+
+def test_soniox_tts_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import soniox_tts_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus["sessions"] = [c for c in corpus["sessions"] if c["id"] in ("one-sentence", "close-unused")]
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    drifted["sessions"][0]["ops"][2] = ["json", 1, {"stream_id": "s1", "text": "Hullo", "text_end": True}]
+    problems = g.diff(drifted, current)
+    assert problems and "one-sentence" in problems[0] and "step 2" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded soniox_tts output moved without a new baseline")
+    fewer = dict(corpus, sessions=corpus["sessions"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["sessions"]] == ["one-sentence", "close-unused"], grown["sessions"]
+
+
+def test_soniox_tts_bad_corpus_is_refused():
+    from golden import soniox_tts_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "one-sentence")
+    say, close = base["steps"]
+    bad = {
+        "an unknown step": dict(base, id="bad", steps=[{"do": "wait"}, close]),
+        "a say without its speed": dict(base, id="bad", steps=[{"do": "say", "text": "x", "voice": None,
+                                                                "language": None}, close]),
+        "an int speed": dict(base, id="bad", steps=[dict(say, speed=1), close]),
+        "an int clock": dict(base, id="bad", steps=[dict(say, clock=5001), close]),
+        "a tick before start": dict(base, id="bad", steps=[{"do": "tick"}, close]),
+        "two starts": dict(base, id="bad", steps=[{"do": "start"}, {"do": "start"}, close]),
+        "no close": dict(base, id="bad", steps=[say]),
+        "a step after close": dict(base, id="bad", steps=[close, say]),
+        "an unknown server field": dict(base, id="bad", server=[{"conn": 1, "after": 2, "wait": 1}]),
+        "a close that is not an int": dict(base, id="bad", server=[{"conn": 1, "after": 2, "close": "1000"}]),
+        "a reason without close": dict(base, id="bad", server=[
+            {"conn": 1, "after": 2, "send": [{"stream_id": "s1", "terminated": True}], "reason": "x"}]),
+        "a drop that is not true": dict(base, id="bad", server=[
+            {"conn": 1, "after": 2, "send": [{"stream_id": "s1", "audio": {"pcm": 2, "seed": 0}}], "drop": False}]),
+        "a server step that answers and closes": dict(base, id="bad", server=[
+            {"conn": 1, "after": 2, "send": [{"stream_id": "s1", "terminated": True}], "close": 1000}]),
+        "a close while the client waits for nothing": dict(base, id="bad", server=[
+            {"conn": 1, "after": 1, "close": 1000},
+            {"conn": 2, "after": 2, "send": [{"stream_id": "s2", "terminated": True}]}]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build(dict(corpus, sessions=[case]))
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a session with {what} was accepted")
+    try:
+        g.build(dict(corpus, sessions=[base, base]))
+    except ValueError as e:
+        assert "one-sentence" in str(e), e
+    else:
+        raise AssertionError("a repeated soniox_tts case id was accepted")
+
+
 def tier4_module(module: str):
     import importlib
     return importlib.import_module(f"golden.{module}_golden")
@@ -1636,7 +1723,7 @@ def test_voices_corpus_covers_the_python_tests_and_edges():
 
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels", "player", "voices")
+                  "resample", "levels", "player", "voices", "soniox_tts")
 
 
 def write_golden(args: list[str]) -> Path:

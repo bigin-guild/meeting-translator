@@ -38,12 +38,12 @@ const MODEL_VAR: &str = "SONIOX_STT_MODEL";
 const DELAY_VAR: &str = "SONIOX_ENDPOINT_DELAY_MS";
 /// How long opening and closing wait for the server (the `websockets` defaults Python runs with).
 const OPEN_TIMEOUT: Duration = Duration::from_secs(10);
-const CLOSE_TIMEOUT: Duration = Duration::from_secs(10);
+pub(super) const CLOSE_TIMEOUT: Duration = Duration::from_secs(10);
 /// Python's words for a connection that ended without a close frame, and for the close the client sends.
 const LOST: &str = "no close frame received or sent";
 const CLIENT_CLOSE: &str = "1000 (OK)";
 
-type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
+pub(super) type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
 type Sink = SplitSink<Ws, Message>;
 type Source = SplitStream<Ws>;
 type Shared<'a> = Mutex<&'a mut (dyn Meter + Send + 'a)>;
@@ -161,6 +161,12 @@ pub enum Count {
     AudioS(f64),
     /// Text tokens returned final, transcript and translation.
     Output(u64),
+    /// Characters of text sent to be spoken.
+    Chars(u64),
+    /// Text tokens sent to be spoken, estimated at about 4 characters each.
+    Input(u64),
+    /// Seconds of speech received.
+    AudioOutS(f64),
 }
 
 /// The usage meter of one connection (`mt/usage.py`'s `Meter`).
@@ -198,7 +204,7 @@ impl fmt::Display for ClientError {
 
 impl std::error::Error for ClientError {}
 
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(super) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -292,23 +298,8 @@ async fn session<S>(
 where
     S: Stream<Item = Result<Chunk, AudioError>> + Send,
 {
-    let mut request = server
-        .url
-        .as_str()
-        .into_client_request()
-        .map_err(|e| ClientError::Connect(e.to_string()))?;
-    let mut auth = HeaderValue::from_str(&format!("Bearer {api_key}"))
-        .map_err(|_| ClientError::Connect("the API key cannot be sent in a header".into()))?;
-    auth.set_sensitive(true);
-    request.headers_mut().insert(AUTHORIZATION, auth);
-    let limits = WebSocketConfig::default()
-        .max_message_size(None)
-        .max_frame_size(None);
-    // no Nagle delay on the audio frames, as with asyncio's sockets
-    let opening = connect_async_with_config(request, Some(limits), true);
-    let (ws, _) = tokio::time::timeout(OPEN_TIMEOUT, opening)
+    let ws = open(&server.url, api_key)
         .await
-        .map_err(|_| ClientError::Connect("timed out during opening handshake".into()))?
         .map_err(|e| ClientError::Connect(e.to_string()))?;
     let (mut sink, mut source) = ws.split();
     sink.send(Message::text(config(server, &options).to_string()))
@@ -452,8 +443,8 @@ async fn receive(
                 );
             }
         };
-        if let Err(e) = check(&r) {
-            return (machine, Err(e));
+        if let Some(why) = server_error(&r, "STT") {
+            return (machine, Err(ClientError::Server(why)));
         }
         let finals = count_finals(&r);
         if finals > 0 {
@@ -519,17 +510,15 @@ fn closed(frame: Option<CloseFrame>, client_closed: bool) -> Result<(), ClientEr
     }))
 }
 
-/// Python's `_check`: a message with an `error_code` fails the connection, before its tokens are looked at.
-fn check(r: &Value) -> Result<(), ClientError> {
-    match r.get("error_code") {
-        Some(code) if truthy(code) => Err(ClientError::Server(format!(
-            "Soniox STT {} {}: {}",
-            py_str(code),
-            r.get("error_type").map_or(String::new(), py_str),
-            r.get("error_message").map_or_else(|| "None".into(), py_str)
-        ))),
-        _ => Ok(()),
-    }
+/// Python's `_check(r, what)`: the error a message with an `error_code` fails the connection with, in Python's words.
+pub(super) fn server_error(r: &Value, what: &str) -> Option<String> {
+    let code = r.get("error_code").filter(|c| truthy(c))?;
+    Some(format!(
+        "Soniox {what} {} {}: {}",
+        py_str(code),
+        r.get("error_type").map_or(String::new(), py_str),
+        r.get("error_message").map_or_else(|| "None".into(), py_str)
+    ))
 }
 
 /// Python's `str()` of a JSON scalar (a list or object is written as JSON).
@@ -567,6 +556,42 @@ fn count_finals(r: &Value) -> u64 {
                 })
                 .count() as u64
         })
+}
+
+/// Why opening a Soniox connection failed.
+pub(super) enum Opening {
+    TimedOut,
+    BadKey,
+    Failed(WsError),
+}
+
+impl fmt::Display for Opening {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Opening::TimedOut => f.write_str("timed out during opening handshake"),
+            Opening::BadKey => f.write_str("the API key cannot be sent in a header"),
+            Opening::Failed(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+/// Opens a WebSocket as Python's `websockets.connect` does: the key in a sensitive `Authorization` header, no message
+/// size limit, no Nagle delay (asyncio sets `TCP_NODELAY`), given up after 10 s.
+pub(super) async fn open(url: &str, api_key: &str) -> Result<Ws, Opening> {
+    let mut request = url.into_client_request().map_err(Opening::Failed)?;
+    let mut auth =
+        HeaderValue::from_str(&format!("Bearer {api_key}")).map_err(|_| Opening::BadKey)?;
+    auth.set_sensitive(true);
+    request.headers_mut().insert(AUTHORIZATION, auth);
+    let limits = WebSocketConfig::default()
+        .max_message_size(None)
+        .max_frame_size(None);
+    let opening = connect_async_with_config(request, Some(limits), true);
+    let (ws, _) = tokio::time::timeout(OPEN_TIMEOUT, opening)
+        .await
+        .map_err(|_| Opening::TimedOut)?
+        .map_err(Opening::Failed)?;
+    Ok(ws)
 }
 
 /// Runs `f` on the machine on tokio's blocking pool: a misheard sentence's repair may block up to its timeout.
