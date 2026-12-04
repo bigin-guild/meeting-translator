@@ -2,6 +2,8 @@
 //! (`mt/session.py` at tag `python-baseline-2026-12-03`, and the silence hint of `app.py`), without `Session` itself.
 
 mod cable;
+mod record;
+mod self_echo;
 mod sources;
 
 use std::path::PathBuf;
@@ -22,6 +24,10 @@ use crate::soniox::speak::Live;
 pub use crate::soniox::speak::Clock;
 pub use cable::{
     APP_AUDIBLE, FOLLOW_EVERY_S, QUIET_APP, app_playing, cable_level_notes, follow_default,
+};
+pub use record::{OnError, RawLog, Recorder, VoiceRecorder, recorded};
+pub use self_echo::{
+    SELF_ECHO_KEEP_S, SELF_ECHO_SHARE, SELF_ECHO_SHORT, SELF_ECHO_TAIL_S, SelfEchoFilter, self_echo,
 };
 pub use sources::{
     CAPTURE_SILENT, FALLBACK_EVERY_S, FALLBACK_NEED, LOUD_RMS, METER_EVERY_S, OnDemand, PAUSE_S,
