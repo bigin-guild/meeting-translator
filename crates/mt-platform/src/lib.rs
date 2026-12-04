@@ -22,14 +22,14 @@ pub use audio::{
     AudioCapture, AudioOutput, Capture, CaptureKind, CaptureSource, DeviceKind, Devices,
     OutputStream,
 };
-pub use hotkeys::{Callback, HotkeyRegistration, Hotkeys};
+pub use hotkeys::{Callback, HotkeyRegistration, Hotkeys, PTT_KEYS, VK_LCONTROL, VK_RCONTROL};
 pub use keys::KeyStore;
 pub use route::AppRouter;
 pub use unsupported::NotSupported;
 pub use virtual_mic::VirtualMic;
 pub use volume::AppVolume;
 #[cfg(windows)]
-pub use win::Wasapi;
+pub use win::{Wasapi, WinHotkeys};
 
 /// Why a platform call did not do what was asked.
 #[derive(Clone, Debug, PartialEq, Eq)]

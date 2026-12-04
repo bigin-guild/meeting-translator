@@ -130,7 +130,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_voice_recording` | The translated voice is saved as played, on the run's clock, until the direction stops | F-57 | rust | mt-engine | test | C34 |
 | `tests/app_test.py › test_diagnostics_switches` | Finalize requests are reported for the raw log; translation terms reach Soniox's context | F-57, F-58 | rust | mt-engine | test | C37 |
 | `tests/app_test.py › test_gui_smoke` | The whole Tk app window: controls, overlays, hotkeys, profiles, compact bar, pause and stop, settings pages | F-33, F-34, F-51, F-53, F-54 | ui | ui (Tauri) | screenshot, manual | UI (logic parts: see "Points for the port") |
-| `tests/app_test.py › test_hotkey_specs` | Translate hotkeys: a combination or a single key nobody types with; invalid ones refused | F-53 | rust | mt-core | 1 | C29 |
+| `tests/app_test.py › test_hotkey_specs` | Translate hotkeys: a combination or a single key nobody types with; invalid ones refused | F-53 | rust | mt-core, mt-platform | 1, test, manual | C29 (C29a: parsing, `mt_core::hotkeys` golden; C29b: the register-again loop and the Windows `Hotkeys`, `mt-platform`) |
 | `tests/app_test.py › test_usage_counts_tokens_per_feature` | Every AI call counted with feature, tokens, retries and failures; the report groups them | F-56 | rust | mt-core | 1 | C09 |
 | `tests/app_test.py › test_usage_window` | The usage window groups calls, lists the latest, follows period and grouping, clears only on confirm | F-56 | ui | ui (Tauri) | screenshot | UI |
 | `tests/app_test.py › test_raw_log_write_failure_closes_handle` | A raw log write that fails closes the file | F-57 | rust | mt-engine | test | C34 |
