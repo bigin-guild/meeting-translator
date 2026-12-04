@@ -535,6 +535,8 @@ async fn session(case: &Value) -> Vec<Value> {
         live: Arc::clone(&live),
         replayers: replayers.clone(),
         clock: clock.clone(),
+        echo: None,
+        on_tokens: None,
     };
     let events: Log = Arc::default();
     let pitch = FakePitch {
@@ -688,6 +690,8 @@ fn plain(stt_url: String, tts_url: String, live: Arc<Mutex<Live>>, replayers: Re
         live,
         replayers,
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
+        echo: None,
+        on_tokens: None,
     }
 }
 

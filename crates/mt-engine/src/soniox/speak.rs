@@ -4,7 +4,7 @@
 //! taken back the way a caption can be corrected. New languages move the audio to a new STT connection without a gap
 //! (`_Relay`), and a transcript line can be read again between sentences (`_replay`, `replay_once`). With
 //! `Live::overlap`, a new speaker's sentence is read on a second connection while the previous voice is still read
-//! ([`Tracks`]). The echo check is not here.
+//! ([`Tracks`]). With an echo check, what the mic heard of the meeting is not read (`echo` events).
 
 use std::collections::HashMap;
 use std::fmt;
@@ -30,7 +30,7 @@ use super::client::{
 };
 use super::tracks::{Tracks, on_track};
 use super::tts::{Tts, TtsError, TtsServer};
-use super::{Output, Repair, RepairFn};
+use super::{Output, Repair, RepairFn, TAIL_WORDS, tail_span};
 
 /// A speaker's pitch is logged again once it moved this much (Hz), or when the verdict changed.
 pub const PITCH_LOG_STEP_HZ: i64 = 5;
@@ -46,7 +46,13 @@ const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.
 
 pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;
 pub type Clock = Arc<dyn Fn() -> f64 + Send + Sync>;
+/// `echo(original, span)`: the original is the meeting heard through the mic; span: when its last words were said.
+pub type Echo = Arc<dyn Fn(&str, Option<(f64, f64)>) -> bool + Send + Sync>;
+/// `on_tokens(finals, heard)`: when each word was said, as [`Output::Tokens`].
+pub type OnTokens = Arc<dyn Fn(&[(String, f64, f64)], &[(f64, f64)]) + Send + Sync>;
 type Span = (f64, f64);
+/// An original so far and when its last words were said: what the echo check judges.
+type Said = (String, Option<Span>);
 
 /// Settings read for every sentence, so they can change while `speak` runs.
 #[derive(Clone, Debug, PartialEq)]
@@ -245,6 +251,10 @@ pub struct Speak {
     pub replayers: Replayers,
     /// The monotonic clock (s).
     pub clock: Clock,
+    /// Drops what the mic heard of the meeting; `None`: everything is read.
+    pub echo: Option<Echo>,
+    /// Gets the token times of every report, on `clock`.
+    pub on_tokens: Option<OnTokens>,
 }
 
 /// A line read while no `speak` runs: a TTS connection of its own.
@@ -361,8 +371,10 @@ enum Item {
     Speaker(String),
     /// A final translation and when its original was said.
     Dst(String, Option<Span>),
-    Same(String),
-    Endpoint,
+    /// Speech already in the target language, with its original so far.
+    Same(String, Said),
+    /// `None`: the translation went quiet, no endpoint from Soniox.
+    Endpoint(Option<Said>),
     /// A new connection's target language: what is pending is read in the old one first.
     Lang(String),
     Say(Line),
@@ -410,6 +422,21 @@ impl Shared {
     }
 }
 
+/// What is being said since the last endpoint: what the echo check compares.
+#[derive(Default)]
+struct Utt {
+    text: String,
+    /// The verdict on the segment's translation; `None`: not judged yet.
+    unit_echo: Option<bool>,
+    toks: Vec<(String, f64, f64)>,
+}
+
+impl Utt {
+    fn said(&self) -> Said {
+        (self.text.clone(), tail_span(&self.toks, TAIL_WORDS))
+    }
+}
+
 fn ms(n: Num) -> f64 {
     match n {
         Num::Int(i) => i as f64,
@@ -425,6 +452,9 @@ struct Tap {
     tx: mpsc::UnboundedSender<Item>,
     emit: Emit,
     diarize: bool,
+    utt: Mutex<Utt>,
+    echo: Option<Echo>,
+    on_tokens: Option<OnTokens>,
 }
 
 impl Tap {
@@ -438,7 +468,13 @@ impl Tap {
             } if self.diarize => {
                 self.heard(&speaker, ms(start_ms), ms(end_ms.unwrap_or(start_ms)));
             }
-            _ => {}
+            Output::Tokens { finals, heard } => {
+                lock(&self.utt).toks.extend(finals.iter().cloned());
+                if let Some(on_tokens) = &self.on_tokens {
+                    on_tokens(&finals, &heard);
+                }
+            }
+            Output::Speech { .. } => {}
         }
     }
 
@@ -466,8 +502,15 @@ impl Tap {
             _ => {}
         }
         (self.emit)(e.clone());
+        if let Event::Src(text) | Event::Same(text) = &e {
+            let mut utt = lock(&self.utt);
+            utt.text += text;
+            // a new segment's original: its translation is judged anew
+            utt.unit_echo = None;
+        }
         match e {
             Event::Dst(text) => {
+                let echoed = self.unit_echo();
                 let original = {
                     let mut s = lock(&self.shared);
                     if let Some(open) = s.seg_open.take() {
@@ -475,9 +518,15 @@ impl Tap {
                     }
                     s.seg_dst
                 };
-                self.send(Item::Dst(text, original));
+                if !echoed {
+                    self.send(Item::Dst(text, original));
+                }
             }
-            Event::Same(text) if lock(&self.live).speak_same => self.send(Item::Same(text)),
+            Event::Same(text) if lock(&self.live).speak_same => {
+                // judged when it is about to be read
+                let said = lock(&self.utt).said();
+                self.send(Item::Same(text, said));
+            }
             Event::Endpoint => {
                 let events = {
                     // under the shared lock, so a new connection's restart can't fall between the two
@@ -486,10 +535,32 @@ impl Tap {
                     s.report(&*self.genders, changed)
                 };
                 events.into_iter().for_each(|e| (self.emit)(e));
-                self.send(Item::Endpoint);
+                let said = std::mem::take(&mut *lock(&self.utt)).said();
+                self.send(Item::Endpoint(Some(said)));
             }
             _ => {}
         }
+    }
+
+    /// The segment's translation is the meeting heard through the mic: judged on its first piece, said once.
+    fn unit_echo(&self) -> bool {
+        let Some(echo) = &self.echo else {
+            return false;
+        };
+        let (said, judged) = {
+            let utt = lock(&self.utt);
+            (utt.unit_echo.is_none().then(|| utt.said()), utt.unit_echo)
+        };
+        let Some((text, span)) = said else {
+            return judged.unwrap_or(false);
+        };
+        // judged with no lock held: the check takes the guard's own
+        let echoed = echo(&text, span);
+        lock(&self.utt).unit_echo = Some(echoed);
+        if echoed {
+            (self.emit)(Event::Echo(strip(&text).to_string()));
+        }
+        echoed
     }
 
     fn heard(&self, speaker: &str, start_ms: f64, end_ms: f64) {
@@ -532,6 +603,7 @@ struct Worker {
     replayers: Replayers,
     /// This worker's entry in `replayers`.
     id: u64,
+    echo: Option<Echo>,
 }
 
 /// A worker that was aborted retires too; while the thread unwinds it only stops taking lines, since a panic in `emit`
@@ -585,6 +657,8 @@ impl Worker {
         // when the originals of the buffered translation were said
         let mut held: Option<Span> = None;
         let mut repeats = Repeats::default();
+        // the buffer holds speech already in the target language: its original so far
+        let mut same_of: Option<Said> = None;
         loop {
             if lock(&self.live).overlap {
                 // at once, or as soon as it is switched on
@@ -598,7 +672,8 @@ impl Worker {
                 self.flush.idle
             };
             let item = match tokio::time::timeout(wait, self.rx.recv()).await {
-                Err(_) => Item::Endpoint,
+                // translation went quiet: read what we have
+                Err(_) => Item::Endpoint(None),
                 Ok(None) => Item::End,
                 Ok(Some(item)) => item,
             };
@@ -606,8 +681,18 @@ impl Worker {
             let (mut next_speaker, mut next_lang, mut again) = (None, None, None);
             // the sentences now ready were said then; what stays pending
             let (mut span, mut rest) = (held, held);
-            let ready = match item {
-                Item::End | Item::Endpoint => buf.flush(),
+            let mut ready = match item {
+                Item::End => buf.flush(),
+                Item::Endpoint(original) => {
+                    // the whole utterance
+                    if let Some(o) = original
+                        && !o.0.is_empty()
+                        && same_of.is_some()
+                    {
+                        same_of = Some(o);
+                    }
+                    buf.flush()
+                }
                 Item::Speaker(s) => {
                     // a blank label is no speaker, as Python's `if next_speaker`
                     next_speaker = Some(s).filter(|s| !s.is_empty() && speaker.as_ref() != Some(s));
@@ -623,6 +708,7 @@ impl Worker {
                     }
                 }
                 Item::Dst(text, original) => {
+                    same_of = None;
                     if let Some(original) = original {
                         // a sentence this piece releases is mostly the text already waiting: its original is the
                         // waiting text's, not mixed with the next segment's audio
@@ -631,9 +717,13 @@ impl Worker {
                     }
                     buf.push(&text)
                 }
-                Item::Same(text) => buf.push(&text),
+                Item::Same(text, original) => {
+                    same_of = Some(original);
+                    buf.push(&text)
+                }
                 Item::Lang(lang) => {
                     next_lang = Some(lang);
+                    same_of = None;
                     buf.flush()
                 }
                 // after the sentence being read; yours stay pending
@@ -650,6 +740,13 @@ impl Worker {
                 && h != r
             {
                 held = Some((h.0.min(r.0), h.1.max(r.1)));
+            }
+            if !ready.is_empty()
+                && let (Some((text, span)), Some(echo)) = (&same_of, &self.echo)
+                && echo(text, *span)
+            {
+                (self.emit)(Event::Echo(ready.join(" ")));
+                ready.clear();
             }
             if lock(&self.live).voice {
                 for sentence in ready {
@@ -963,6 +1060,8 @@ where
         live,
         replayers,
         clock,
+        echo,
+        on_tokens,
     } = cfg;
     let taped = options.diarize || options.repair.is_some();
     let diarize = options.diarize;
@@ -1032,6 +1131,7 @@ where
             lang: langs.1.clone(),
             replayers,
             id,
+            echo: echo.clone(),
         }
         .work(stopped),
     );
@@ -1043,6 +1143,9 @@ where
         tx: tx.clone(),
         emit: Arc::clone(&emit),
         diarize,
+        utt: Mutex::default(),
+        echo,
+        on_tokens,
     };
     // a new connection's target and speakers, once every connection before it has ended
     let switched = |langs: &(String, String)| {

@@ -249,6 +249,8 @@ impl Run {
                     })),
                     replayers: Replayers::default(),
                     clock: Arc::new(move || start.elapsed().as_secs_f64()),
+                    echo: None,
+                    on_tokens: None,
                 };
                 speak::speak(
                     cfg,

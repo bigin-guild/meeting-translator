@@ -382,6 +382,8 @@ async fn session(case: &Value) -> Vec<Value> {
         live: Arc::new(Mutex::new(live(&case["live"]))),
         replayers: Replayers::default(),
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
+        echo: None,
+        on_tokens: None,
     };
     let pitch = FakePitch {
         speakers: case["pitch"]["speakers"].clone(),
@@ -538,6 +540,8 @@ fn plain(stt_url: String, tts_url: String) -> Speak {
         live: Arc::default(),
         replayers: Replayers::default(),
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
+        echo: None,
+        on_tokens: None,
     }
 }
 

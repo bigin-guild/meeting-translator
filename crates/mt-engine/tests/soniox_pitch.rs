@@ -199,6 +199,8 @@ async fn run(
         live: Arc::new(Mutex::new(live)),
         replayers: Replayers::default(),
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
+        echo: None,
+        on_tokens: None,
     };
     let events = Arc::new(Mutex::new(Vec::new()));
     let out = Arc::clone(&events);
