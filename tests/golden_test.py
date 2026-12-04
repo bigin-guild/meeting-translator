@@ -2307,9 +2307,164 @@ def test_pitch_stays_small_and_write_keeps_the_budget():
     check_tier4_stays_small_and_write_keeps_the_budget("pitch")
 
 
+def test_echo_golden_matches_python():
+    check_tier4_golden_matches_python("echo")
+
+
+def test_echo_drift_and_files_are_reported():
+    check_tier4_drift_and_files_are_reported("echo")
+    import shutil
+    import tempfile
+    g = tier4_module("echo")
+    got = g.build()
+    drifted = json.loads(json.dumps(got))
+    case = drifted["cancel"][0]
+    case["out"] = "0000000000000000.i16"
+    problems = g.diff(drifted, got)
+    assert problems and f"cancel {case['id']}" in problems[0], problems
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for f in g.AUDIO.iterdir():
+            shutil.copy(f, folder / f.name)
+        victim = next(c for c in got["cancel"] if c["clean"])
+        (folder / victim["clean"]).unlink()
+        problems = g.file_problems(got, folder)
+    assert any(victim["id"] in p and "clean file" in p and "missing" in p for p in problems), problems
+
+
+def test_echo_drifted_op_names_the_case_and_step():
+    g = tier4_module("echo")
+    got = g.build()
+    for kind in ("reference", "cancel"):
+        drifted = json.loads(json.dumps(got))
+        case = drifted[kind][0]
+        case["ops"][1]["out"] = "stale"
+        problems = g.diff(drifted, got)
+        assert problems and f"{kind} {case['id']}: step 1" in problems[0], problems
+
+
+def test_echo_regenerating_only_adds_cases():
+    g = tier4_module("echo")
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    first = corpus["reference"][0]
+    check_tier4_regenerating_only_adds("echo", lambda c: c["id"] == first["id"], dict(first, id="added-later"))
+    small = dict(corpus, reference=[first], cancel=corpus["cancel"][-1:])
+    current = g.regenerate(None, "b1", small)
+    changed = json.loads(json.dumps(current))
+    changed["cancel"][0]["out"] = "0000000000000000.i16"
+    try:
+        g.regenerate(changed, "b1", small)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded cancel output moved without a new baseline")
+
+
+def test_echo_bad_corpus_is_refused():
+    g = tier4_module("echo")
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    sig = corpus["reference"][0]["signal"]
+    base = {"id": "base", "seconds": 0.05, "signal": sig, "ops": [["add", 0, 160, 16000, 10.0], ["get", 159000, 400]]}
+    bad = [dict(base, signal="nowhere"), dict(base, ops=[]), dict(base, ops=[["seek", 0]]),
+           dict(base, ops=[["add", 0, 160, 16000]]), dict(base, ops=[["add", 0, -1, 16000, 10.0]]),
+           dict(base, ops=[["add", 0, 10 ** 9, 16000, 10.0]]), dict(base, ops=[["add", 0, 160, "16000", 10.0]]),
+           dict(base, ops=[["get", "0", 5]]), dict(base, ops=[["get", 0, -5]]), dict(base, seconds=0.00001),
+           dict(base, seconds="1"), dict(base, extra=1)]
+    check_tier4_refuses("echo", base, bad, RESAMPLE_BAD_SIGNALS[:1] + RESAMPLE_BAD_SIGNALS[4:])
+    scene = dict(corpus["cancel"][-1], id="scene")
+    g.build(dict(corpus, reference=[base], cancel=[scene]))
+    bad_scenes = [dict(scene, step=0), dict(scene, step=1.5), dict(scene, rate=0), dict(scene, seconds=-1),
+                  dict(scene, delay="0.1"), dict(scene, pauses=[[0.5]]), dict(scene, pauses=[[0.6, 0.5]]),
+                  dict(scene, params={"taps": 0}), dict(scene, params={"window": 0.5}), dict(scene, clean=1),
+                  dict(scene, extra=1)]
+    for c in bad_scenes:
+        try:
+            g.build(dict(corpus, reference=[base], cancel=[c]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a cancel scenario {c} was accepted")
+    try:
+        g.build(dict(corpus, reference=[base], cancel=[scene, scene]))
+    except ValueError as e:
+        assert "repeats" in str(e), e
+    else:
+        raise AssertionError("a repeated cancel case id was accepted")
+
+
+def test_echo_stays_small_and_write_keeps_the_budget():
+    check_tier4_stays_small_and_write_keeps_the_budget("echo")
+
+
+def test_echo_corpus_covers_the_python_test_and_situations():
+    import numpy as np
+    from golden import echo_golden, tier4
+    from mt import echo
+    source = app_test_function("test_echo_cancel")
+    for part in ("0.1503", "0.8 * np.interp", "R // 10", "removed > 25"):
+        assert part in source, f"test_echo_cancel no longer has {part!r}: update the corpus"
+    got = echo_golden.build()
+    cancel = {c["id"]: c for c in got["cancel"]}
+    test = cancel.get("from-test-echo-cancel")
+    assert test is not None, "test_echo_cancel's scenario is not in the corpus"
+    assert (test["rate"], test["delay"], test["gain"], test["step"]) == (48000, 0.1503, 0.8, 1600), test
+    defaults = {"window_s": 0.5, "max_delay_s": 0.9, "taps": 8, "memory": 0.97, "recheck_chunks": 10}
+
+    def some(what, test_fn, kind="cancel"):
+        assert any(test_fn(c) for c in got[kind]), f"no {kind} case where {what}"
+
+    def feeds(c):
+        return [o for o in c["ops"] if o["op"][0] == "feed"]
+
+    def chunks(c):
+        cap, out = tier4.read(echo_golden.AUDIO / c["capture"]), tier4.read(echo_golden.AUDIO / c["out"])
+        pos = 0
+        for o in feeds(c):
+            start, n = o["op"][1], o["op"][2]
+            yield cap[start:start + n], out[pos:pos + n]
+            pos += n
+
+    some("100 ms chunks at 48 kHz", lambda c: c["rate"] == 48000 and c["step"] == 1600)
+    some("the echo removed by more than 20 dB over the second half against clean",
+         lambda c: c["clean"] and c["removed_db"] > 20)
+    some("a scenario relocking after a wrong first offset, without a new run", lambda c: len(
+        {o["out"][1] for o in feeds(c)} - {None}) > 1 and max(o["out"] for o in c["ops"] if o["op"][0] == "add") == 1)
+    some("20 ms chunks", lambda c: c["step"] == 320)
+    some("parameters other than the defaults", lambda c: c["params"] != defaults)
+    some("a 16 kHz device", lambda c: c["rate"] == echo.RATE)
+    some("a chunk passed through untouched", lambda c: any(
+        np.any(a) and np.array_equal(a, b) for a, b in chunks(c)))
+    some("a chunk muted while not located", lambda c: any(np.any(a) and not np.any(b) for a, b in chunks(c)))
+    some("a new run relocating the voice", lambda c: len({o["out"][1] for o in feeds(c)} - {None}) > 1
+         and max(o["out"] for o in c["ops"] if o["op"][0] == "add") > 1)
+    some("chunks shorter than four filter lengths", lambda c: c["step"] < 4 * (2 * c["params"]["taps"] + 1))
+
+    def adds(c):
+        return [o for o in c["ops"] if o["op"][0] == "add"]
+
+    def gets(c):
+        return [o for o in c["ops"] if o["op"][0] == "get"]
+
+    def ring(c):
+        return int(c["seconds"] * echo.RATE)
+
+    for rate in (16000, 24000, 48000):
+        some(f"adds at {rate} Hz", lambda c, r=rate: any(o["op"][3] == r for o in adds(c)), "reference")
+    some("a refused rate", lambda c: any(o["out"] == "error" for o in adds(c)), "reference")
+    some("a new run after a gap and one after a rate change", lambda c: max(
+        (o["out"] for o in adds(c) if o["out"] != "error"), default=0) >= 3, "reference")
+    some("an empty chunk", lambda c: any(o["op"][2] == 0 for o in adds(c)), "reference")
+    some("a chunk longer than the ring", lambda c: any(
+        o["op"][2] * echo.RATE / o["op"][3] > ring(c) for o in adds(c) if o["op"][3] > 0), "reference")
+    some("a get across the ring's wrap", lambda c: any(
+        o["op"][1] // ring(c) != (o["op"][1] + o["op"][2] - 1) // ring(c) for o in gets(c)), "reference")
+    some("a get of zero samples", lambda c: any(o["op"][2] == 0 for o in gets(c)), "reference")
+    some("a get at a negative index", lambda c: any(o["op"][1] < 0 for o in gets(c)), "reference")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch")
+                  "echoguard", "pitch", "echo")
 
 
 def write_golden(args: list[str]) -> Path:
