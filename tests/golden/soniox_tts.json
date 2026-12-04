@@ -1,0 +1,2218 @@
+{
+ "source": "mt/soniox.py",
+ "baseline": "python-baseline-2026-12-03",
+ "sessions": [
+  {
+   "id": "one-sentence",
+   "tags": [
+    "one-sentence",
+    "cold",
+    "from-mock-test"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "say",
+     "text": "Hello everyone.",
+     "voice": null,
+     "language": null,
+     "speed": 1.1
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s1",
+       "audio": {
+        "pcm": 960,
+        "seed": 1
+       },
+       "audio_end": false
+      },
+      {
+       "stream_id": "s1",
+       "audio": "",
+       "audio_end": true
+      },
+      {
+       "stream_id": "s1",
+       "terminated": true
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000,
+      "speed": 1.1
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Hello everyone.",
+      "text_end": true
+     }
+    ],
+    [
+     "close",
+     1,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "Hello everyone."
+    ],
+    [
+     "event",
+     "audio",
+     "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecf"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "flush",
+     {
+      "chars": 15,
+      "input": 4,
+      "audio_out_s": 0.02
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "sentences",
+   "tags": [
+    "sentences",
+    "warm",
+    "speed-clamp",
+    "speed-round",
+    "voice-override",
+    "language-override",
+    "empty-voice",
+    "other-stream",
+    "no-stream-id",
+    "input-rounding",
+    "vi-diacritics",
+    "decomposed"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "vi",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "start"
+    },
+    {
+     "do": "say",
+     "text": "Version 3.5 is ready",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "Hi",
+     "voice": "Daniel",
+     "language": null,
+     "speed": 0.5
+    },
+    {
+     "do": "say",
+     "text": "Sáu ký",
+     "voice": null,
+     "language": "ko",
+     "speed": 2.0
+    },
+    {
+     "do": "say",
+     "text": "Mười ký tự",
+     "voice": "",
+     "language": "",
+     "speed": 1.234
+    },
+    {
+     "do": "say",
+     "text": "Mười tám ký tự đây",
+     "voice": null,
+     "language": null,
+     "speed": 0.875
+    },
+    {
+     "do": "say",
+     "text": "Việt",
+     "voice": null,
+     "language": null,
+     "speed": 1.125
+    },
+    {
+     "do": "say",
+     "text": "Xin chào",
+     "voice": null,
+     "language": null,
+     "speed": 0.999
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s0",
+       "audio": {
+        "pcm": 64,
+        "seed": 9
+       },
+       "audio_end": false
+      },
+      {
+       "stream_id": "s1",
+       "audio": {
+        "pcm": 480,
+        "seed": 1
+       },
+       "audio_end": false
+      },
+      {
+       "stream_id": "s1",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 4,
+     "send": [
+      {
+       "audio": {
+        "pcm": 96,
+        "seed": 2
+       }
+      },
+      {
+       "stream_id": "s2",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 6,
+     "send": [
+      {
+       "stream_id": "s3",
+       "audio": {
+        "pcm": 480,
+        "seed": 3
+       },
+       "audio_end": true
+      },
+      {
+       "stream_id": "s3",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 8,
+     "send": [
+      {
+       "stream_id": "s4",
+       "audio": {
+        "pcm": 48,
+        "seed": 4
+       }
+      },
+      {
+       "stream_id": "s4",
+       "audio": {
+        "pcm": 48,
+        "seed": 5
+       }
+      },
+      {
+       "stream_id": "s4",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 10,
+     "send": [
+      {
+       "stream_id": "s5",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 12,
+     "send": [
+      {
+       "stream_id": "s6",
+       "audio": {
+        "pcm": 2,
+        "seed": 6
+       }
+      },
+      {
+       "stream_id": "s6",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 14,
+     "send": [
+      {
+       "stream_id": "s7",
+       "audio": {
+        "pcm": 200,
+        "seed": 7
+       }
+      },
+      {
+       "stream_id": "s7",
+       "terminated": true
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Version 3.5 is ready",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Daniel",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000,
+      "speed": 0.7
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s2",
+      "text": "Hi",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s3",
+      "model": "tts-rt-v2",
+      "language": "ko",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000,
+      "speed": 1.3
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s3",
+      "text": "Sáu ký",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s4",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000,
+      "speed": 1.23
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s4",
+      "text": "Mười ký tự",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s5",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000,
+      "speed": 0.88
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s5",
+      "text": "Mười tám ký tự đây",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s6",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000,
+      "speed": 1.12
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s6",
+      "text": "Việt",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s7",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s7",
+      "text": "Xin chào",
+      "text_end": true
+     }
+    ],
+    [
+     "close",
+     1,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "Version 3.5 is ready"
+    ],
+    [
+     "event",
+     "audio",
+     "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Hi"
+    ],
+    [
+     "event",
+     "audio",
+     "02030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Sáu ký"
+    ],
+    [
+     "event",
+     "audio",
+     "030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Mười ký tự"
+    ],
+    [
+     "event",
+     "audio",
+     "0405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233"
+    ],
+    [
+     "event",
+     "audio",
+     "05060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Mười tám ký tự đây"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Việt"
+    ],
+    [
+     "event",
+     "audio",
+     "0607"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Xin chào"
+    ],
+    [
+     "event",
+     "audio",
+     "0708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdce"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "flush",
+     {
+      "chars": 70,
+      "input": 18,
+      "audio_out_s": 0.028208333333333332
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "keepalive-idle",
+   "tags": [
+    "keepalive",
+    "idle"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "vi",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "start"
+    },
+    {
+     "do": "tick",
+     "clock": 5010.0
+    },
+    {
+     "do": "tick",
+     "clock": 5024.9
+    },
+    {
+     "do": "tick",
+     "clock": 5025.0
+    },
+    {
+     "do": "tick",
+     "clock": 5030.0
+    },
+    {
+     "do": "say",
+     "clock": 5040.0,
+     "text": "Vẫn ở đây.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "tick",
+     "clock": 5064.9
+    },
+    {
+     "do": "tick",
+     "clock": 5065.0
+    },
+    {
+     "do": "close",
+     "clock": 5070.0
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 3,
+     "send": [
+      {
+       "stream_id": "s1",
+       "audio": {
+        "pcm": 240,
+        "seed": 1
+       }
+      },
+      {
+       "stream_id": "s1",
+       "terminated": true
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "keep_alive": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Vẫn ở đây.",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "keep_alive": true
+     }
+    ],
+    [
+     "close",
+     1,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "Vẫn ở đây."
+    ],
+    [
+     "event",
+     "audio",
+     "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "flush",
+     {
+      "chars": 10,
+      "input": 2,
+      "audio_out_s": 0.005
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "wrong-voice",
+   "tags": [
+    "wrong-voice",
+    "server-error",
+    "error-without-stream-id"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "say",
+     "text": "Hello.",
+     "voice": "Nobody",
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "Hello.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "Busy now?",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s1",
+       "error_code": 400,
+       "error_type": "invalid_request",
+       "error_message": "Unknown voice: Nobody"
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 4,
+     "send": [
+      {
+       "stream_id": "s2",
+       "audio": {
+        "pcm": 120,
+        "seed": 2
+       }
+      },
+      {
+       "stream_id": "s2",
+       "terminated": true
+      }
+     ]
+    },
+    {
+     "conn": 1,
+     "after": 6,
+     "send": [
+      {
+       "error_code": 503,
+       "error_message": "busy"
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Nobody",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Hello.",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s2",
+      "text": "Hello.",
+      "text_end": true
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s3",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s3",
+      "text": "Busy now?",
+      "text_end": true
+     }
+    ],
+    [
+     "close",
+     1,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "Hello."
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "raised",
+     "Soniox TTS 400 invalid_request: Unknown voice: Nobody"
+    ],
+    [
+     "event",
+     "tts_start",
+     "Hello."
+    ],
+    [
+     "event",
+     "audio",
+     "02030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f70717273747576777879"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "event",
+     "tts_start",
+     "Busy now?"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "raised",
+     "Soniox TTS 503 : busy"
+    ],
+    [
+     "flush",
+     {
+      "chars": 21,
+      "input": 6,
+      "audio_out_s": 0.0025
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "closes-before-audio",
+   "tags": [
+    "server-closes",
+    "before-audio",
+    "retry"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "fr",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "say",
+     "text": "Bonjour.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "close": 1011,
+     "reason": "restart"
+    },
+    {
+     "conn": 2,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s2",
+       "audio": {
+        "pcm": 240,
+        "seed": 3
+       }
+      },
+      {
+       "stream_id": "s2",
+       "terminated": true
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "fr",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Bonjour.",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     2,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "fr",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "text": "Bonjour.",
+      "text_end": true
+     }
+    ],
+    [
+     "close",
+     2,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "Bonjour."
+    ],
+    [
+     "event",
+     "audio",
+     "030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "flush",
+     {
+      "chars": 16,
+      "input": 4,
+      "audio_out_s": 0.005
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "closes-after-audio",
+   "tags": [
+    "server-closes",
+    "mid-sentence",
+    "error-event"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "vi",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "say",
+     "text": "Một câu dài.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "Tiếp.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s1",
+       "audio": {
+        "pcm": 240,
+        "seed": 4
+       }
+      }
+     ],
+     "close": 1000
+    },
+    {
+     "conn": 2,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s2",
+       "audio": {
+        "pcm": 240,
+        "seed": 5
+       }
+      },
+      {
+       "stream_id": "s2",
+       "terminated": true
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Một câu dài.",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     2,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "vi",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "text": "Tiếp.",
+      "text_end": true
+     }
+    ],
+    [
+     "close",
+     2,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "Một câu dài."
+    ],
+    [
+     "event",
+     "audio",
+     "0405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'Một câu dài.'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "Tiếp."
+    ],
+    [
+     "event",
+     "audio",
+     "05060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "flush",
+     {
+      "chars": 17,
+      "input": 4,
+      "audio_out_s": 0.01
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "lost-both-attempts",
+   "tags": [
+    "connection-lost",
+    "both-attempts",
+    "error-event"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "say",
+     "text": "Nobody hears this.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "drop": true
+    },
+    {
+     "conn": 2,
+     "after": 2,
+     "drop": true
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "Nobody hears this.",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     2,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "text": "Nobody hears this.",
+      "text_end": true
+     }
+    ],
+    [
+     "event",
+     "tts_start",
+     "Nobody hears this."
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'Nobody hears this.'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "flush",
+     {
+      "chars": 36,
+      "input": 8
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "keeper-reconnects",
+   "tags": [
+    "keeper-reconnects",
+    "warm",
+    "connection-lost",
+    "mid-sentence"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "start"
+    },
+    {
+     "do": "say",
+     "text": "First.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "tick",
+     "clock": 5002.0
+    },
+    {
+     "do": "say",
+     "text": "Second.",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s1",
+       "audio": {
+        "pcm": 240,
+        "seed": 6
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 2,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s2",
+       "audio": {
+        "pcm": 240,
+        "seed": 7
+       }
+      },
+      {
+       "stream_id": "s2",
+       "terminated": true
+      }
+     ]
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "First.",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     2,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "text": "Second.",
+      "text_end": true
+     }
+    ],
+    [
+     "close",
+     2,
+     1000
+    ],
+    [
+     "event",
+     "tts_start",
+     "First."
+    ],
+    [
+     "event",
+     "audio",
+     "060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'First.'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "Second."
+    ],
+    [
+     "event",
+     "audio",
+     "0708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     true
+    ],
+    [
+     "flush",
+     {
+      "chars": 13,
+      "input": 4,
+      "audio_out_s": 0.01
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "repr",
+   "tags": [
+    "repr",
+    "error-event"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "say",
+     "text": "It's fine",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "Say \"hi\"",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "It's \"both\"",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "back\\slash\nnew\tline\r",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "nbsp zwj‍emoji😀 Việt",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "ctl\u0007­",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "line sep　wide",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "say",
+     "text": "priv",
+     "voice": null,
+     "language": null,
+     "speed": 1.0
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "server": [
+    {
+     "conn": 1,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s1",
+       "audio": {
+        "pcm": 4,
+        "seed": 1
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 2,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s2",
+       "audio": {
+        "pcm": 4,
+        "seed": 2
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 3,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s3",
+       "audio": {
+        "pcm": 4,
+        "seed": 3
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 4,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s4",
+       "audio": {
+        "pcm": 4,
+        "seed": 4
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 5,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s5",
+       "audio": {
+        "pcm": 4,
+        "seed": 5
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 6,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s6",
+       "audio": {
+        "pcm": 4,
+        "seed": 6
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 7,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s7",
+       "audio": {
+        "pcm": 4,
+        "seed": 7
+       }
+      }
+     ],
+     "drop": true
+    },
+    {
+     "conn": 8,
+     "after": 2,
+     "send": [
+      {
+       "stream_id": "s8",
+       "audio": {
+        "pcm": 4,
+        "seed": 8
+       }
+      }
+     ],
+     "drop": true
+    }
+   ],
+   "ops": [
+    [
+     "auth",
+     1,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     1,
+     {
+      "stream_id": "s1",
+      "text": "It's fine",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     2,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     2,
+     {
+      "stream_id": "s2",
+      "text": "Say \"hi\"",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     3,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     3,
+     {
+      "stream_id": "s3",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     3,
+     {
+      "stream_id": "s3",
+      "text": "It's \"both\"",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     4,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     4,
+     {
+      "stream_id": "s4",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     4,
+     {
+      "stream_id": "s4",
+      "text": "back\\slash\nnew\tline\r",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     5,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     5,
+     {
+      "stream_id": "s5",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     5,
+     {
+      "stream_id": "s5",
+      "text": "nbsp zwj‍emoji😀 Việt",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     6,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     6,
+     {
+      "stream_id": "s6",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     6,
+     {
+      "stream_id": "s6",
+      "text": "ctl\u0007­",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     7,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     7,
+     {
+      "stream_id": "s7",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     7,
+     {
+      "stream_id": "s7",
+      "text": "line sep　wide",
+      "text_end": true
+     }
+    ],
+    [
+     "auth",
+     8,
+     "Bearer test-key"
+    ],
+    [
+     "json",
+     8,
+     {
+      "stream_id": "s8",
+      "model": "tts-rt-v2",
+      "language": "en",
+      "voice": "Maya",
+      "audio_format": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    ],
+    [
+     "json",
+     8,
+     {
+      "stream_id": "s8",
+      "text": "priv",
+      "text_end": true
+     }
+    ],
+    [
+     "event",
+     "tts_start",
+     "It's fine"
+    ],
+    [
+     "event",
+     "audio",
+     "01020304"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: \"It's fine\""
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "Say \"hi\""
+    ],
+    [
+     "event",
+     "audio",
+     "02030405"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'Say \"hi\"'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "It's \"both\""
+    ],
+    [
+     "event",
+     "audio",
+     "03040506"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'It\\'s \"both\"'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "back\\slash\nnew\tline\r"
+    ],
+    [
+     "event",
+     "audio",
+     "04050607"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'back\\\\slash\\nnew\\tline\\r'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "nbsp zwj‍emoji😀 Việt"
+    ],
+    [
+     "event",
+     "audio",
+     "05060708"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'nbsp\\xa0zwj\\u200demoji😀 Việt'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "ctl\u0007­"
+    ],
+    [
+     "event",
+     "audio",
+     "06070809"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'ctl\\x07\\x7f\\x85\\xad'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "line sep　wide"
+    ],
+    [
+     "event",
+     "audio",
+     "0708090a"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'line\\u2028sep\\u3000wide'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "event",
+     "tts_start",
+     "priv"
+    ],
+    [
+     "event",
+     "audio",
+     "08090a0b"
+    ],
+    [
+     "event",
+     "error",
+     "TTS connection lost while speaking: 'priv\\ue000'"
+    ],
+    [
+     "event",
+     "tts_end",
+     ""
+    ],
+    [
+     "said",
+     false
+    ],
+    [
+     "flush",
+     {
+      "chars": 93,
+      "input": 23,
+      "audio_out_s": 0.0006666666666666668
+     },
+     null
+    ]
+   ]
+  },
+  {
+   "id": "close-unused",
+   "tags": [
+    "close-unused"
+   ],
+   "key": "test-key",
+   "model": "tts-rt-v2",
+   "language": "en",
+   "voice": "Maya",
+   "steps": [
+    {
+     "do": "close"
+    }
+   ],
+   "server": [],
+   "ops": [
+    [
+     "flush",
+     {},
+     null
+    ]
+   ]
+  }
+ ]
+}

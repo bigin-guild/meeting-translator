@@ -16,3 +16,18 @@ A script must replay the same way every time: a step that ends the session (a cl
 Kept from Python on purpose (tickets in `docs/sdlc/changes/2026-12-04-m-soniox-stt-client.md`): a failing audio source closes the connection and its error is lost once the server answers the close, so the session ends cleanly with `endpoint`.
 
 `python tests/golden_test.py --write soniox_client <baseline>` regenerates the golden; under the recorded label it may only add sessions.
+
+## Soniox TTS
+
+The second client is Soniox TTS: `mt.soniox._TTS` against `mt_engine::soniox::tts::Tts`, driven through a session's steps.
+
+| File | What it holds |
+|---|---|
+| `tests/golden/soniox_tts_cases.json` | Fictional sessions: the key, model, language and voice, the steps (`{"do": "start"}`, `{"do": "tick"}`, `{"do": "say", "text", "voice", "language", "speed"}`, `{"do": "close"}`, each may set `"clock"`) and the server's script per connection (`{"conn": c, "after": n, "send": [messages], "close": code, "reason": text, "drop": true}`); a message's `"audio": {"pcm": n, "seed": s}` is sent as base64 |
+| `tests/golden/soniox_tts_golden.py` | Runs each session through `mt.soniox._TTS` unchanged against a `websockets` server on 127.0.0.1; `TTS_URL`, `TTS_MODEL`, `usage`, `time` and `asyncio` are patched, `asyncio.sleep` parked until the next `tick`, so a tick is one keeper round |
+| `tests/golden/soniox_tts.json` | Per session one flat list: what the server received on each connection in turn (`["auth", c, header]`, `["json", c, value]`, `["close", c, code]`), then what the client gave its caller in order (`["event", kind, payload]` with audio as hex, `["said", bool]`, `["raised", message]`, `["flush", counts, null]`) |
+| `crates/mt-engine/tests/soniox_tts.rs` | Plays the same scripts with a fake server written in Rust, a `tick` being one `Tts::keep` round, and names the first differing step |
+
+The server closes or drops a connection only while the client waits for a stream's answer, and never in the step that also answers the stream: `websockets` notices a close in the background, tungstenite only when it reads, so a close between sentences would replay by timing. `soniox_tts_golden.py` refuses such a script, one that does not end with `close` and one whose step or field it does not know.
+
+`python tests/golden_test.py --write soniox_tts <baseline>` regenerates the golden; under the recorded label it may only add sessions.

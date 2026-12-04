@@ -145,6 +145,7 @@ impl Meter for Recorder {
                 "output",
                 json!(self.counts.get("output").map_or(0, |v| v.as_u64().unwrap()) + n),
             ),
+            _ => panic!("STT counts only audio_s and output"),
         };
         self.counts.insert(key.into(), value);
     }
