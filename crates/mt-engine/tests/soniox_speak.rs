@@ -212,7 +212,7 @@ async fn next_json(
 struct FakePitch {
     speakers: Value,
     sentences: Vec<Value>,
-    n: HashMap<String, u64>,
+    n: Mutex<HashMap<String, u64>>,
 }
 
 fn gender(v: &Value) -> Option<Gender> {
@@ -224,19 +224,24 @@ fn gender(v: &Value) -> Option<Gender> {
 }
 
 impl GenderSource for FakePitch {
-    fn write(&mut self, _pcm: &[u8]) {}
+    fn write(&self, _pcm: &[u8]) {}
 
-    fn speech(&mut self, speaker: &str, _start_ms: f64, _end_ms: f64) -> Vec<String> {
-        *self.n.entry(speaker.to_owned()).or_default() += 1;
+    fn speech(&self, speaker: &str, _start_ms: f64, _end_ms: f64) -> Vec<String> {
+        *self
+            .n
+            .lock()
+            .unwrap()
+            .entry(speaker.to_owned())
+            .or_default() += 1;
         vec![speaker.to_owned()]
     }
 
-    fn flush(&mut self) -> Vec<String> {
+    fn flush(&self) -> Vec<String> {
         Vec::new()
     }
 
     fn gender(&self, speaker: Option<&str>) -> Option<Gender> {
-        let s = speaker.filter(|s| self.n.get(*s).is_some_and(|n| *n > 0))?;
+        let s = speaker.filter(|s| self.n.lock().unwrap().get(*s).is_some_and(|n| *n > 0))?;
         gender(&self.speakers[s]["gender"])
     }
 
@@ -245,7 +250,7 @@ impl GenderSource for FakePitch {
     }
 
     fn stats(&self, speaker: &str) -> PitchStats {
-        let k = self.n.get(speaker).copied().unwrap_or(0);
+        let k = self.n.lock().unwrap().get(speaker).copied().unwrap_or(0);
         let hz = self.speakers[speaker]["hz"]
             .as_array()
             .cloned()
@@ -279,8 +284,12 @@ impl GenderSource for FakePitch {
             )
     }
 
-    fn restart(&mut self) {
-        self.n.clear();
+    fn audio(&self, _start_ms: f64, _end_ms: f64) -> Vec<u8> {
+        Vec::new()
+    }
+
+    fn restart(&self) {
+        self.n.lock().unwrap().clear();
     }
 }
 
@@ -380,7 +389,7 @@ async fn session(case: &Value) -> Vec<Value> {
             .as_array()
             .cloned()
             .unwrap_or_default(),
-        n: HashMap::new(),
+        n: Mutex::default(),
     };
     let audio = stream::unfold((Arc::clone(&progress), 0), |(progress, tail)| async move {
         let tail = if progress.done.load(Ordering::SeqCst) {
@@ -536,7 +545,7 @@ fn no_pitch() -> Box<FakePitch> {
     Box::new(FakePitch {
         speakers: Value::Null,
         sentences: Vec::new(),
-        n: HashMap::new(),
+        n: Mutex::default(),
     })
 }
 

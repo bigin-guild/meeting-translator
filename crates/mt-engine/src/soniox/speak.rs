@@ -21,6 +21,8 @@ use mt_core::events::{Event, Num, Pitch, ReplayToken, Replayed, VoicePick};
 use mt_core::fillers::{Repeats, backchannel, clean};
 use mt_core::text::{SentenceBuffer, strip};
 use mt_core::voices::{Gender, Voices, voice_gender};
+use mt_dsp::pitch::{Genders, RATE, Stretch, Tape, f0_frames, sentence_gender};
+pub use mt_dsp::pitch::{PitchStats, SentencePitch};
 use tokio::sync::{mpsc, watch};
 
 use super::client::{
@@ -32,6 +34,8 @@ use super::{Output, Repair, RepairFn};
 
 /// A speaker's pitch is logged again once it moved this much (Hz), or when the verdict changed.
 pub const PITCH_LOG_STEP_HZ: i64 = 5;
+/// A misheard sentence's audio is kept with this much around it (ms).
+const MISHEAR_CLIP_PAD_MS: f64 = 500.0;
 /// `SentenceBuffer`'s cut for a run-on sentence, as Python's default.
 const MAX_CHARS: usize = 220;
 
@@ -140,38 +144,91 @@ impl Default for Flush {
     }
 }
 
-/// What `pitch.Genders.stats` reports of a speaker.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct PitchStats {
-    pub hz: Option<i64>,
-    pub frames: u64,
-    pub gender: Option<Gender>,
-}
-
-/// What `pitch.sentence_gender` says of one sentence's original audio.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SentencePitch {
-    pub gender: Option<Gender>,
-    pub hz: Option<i64>,
-    pub frames: u64,
-}
-
 /// Each speaker's man/woman verdict from the audio sent (`pitch.Tape` and `pitch.Genders`); times are ms from the
-/// stream's start.
-pub trait GenderSource: Send {
+/// stream's start. Shared by the audio pump, the STT side and the voice worker, so it locks inside.
+pub trait GenderSource: Send + Sync {
     /// The audio sent, in order (PCM16 mono 16 kHz).
-    fn write(&mut self, pcm: &[u8]);
+    fn write(&self, pcm: &[u8]);
     /// A final word of `speaker`; the speakers whose numbers changed.
-    fn speech(&mut self, speaker: &str, start_ms: f64, end_ms: f64) -> Vec<String>;
+    fn speech(&self, speaker: &str, start_ms: f64, end_ms: f64) -> Vec<String>;
     /// Measures the words waiting; the speakers whose numbers changed.
-    fn flush(&mut self) -> Vec<String>;
+    fn flush(&self) -> Vec<String>;
     fn gender(&self, speaker: Option<&str>) -> Option<Gender>;
     /// The verdict rests on enough voice that one sentence's pitch does not overrule it.
     fn settled(&self, speaker: Option<&str>) -> bool;
     fn stats(&self, speaker: &str) -> PitchStats;
     fn sentence(&self, start_ms: f64, end_ms: f64) -> SentencePitch;
+    /// The audio sent between two stream times (PCM16 mono 16 kHz), what is still kept of it.
+    fn audio(&self, start_ms: f64, end_ms: f64) -> Vec<u8>;
     /// A new connection numbers the speakers anew: what was learned of them is dropped, the audio heard is kept.
-    fn restart(&mut self);
+    fn restart(&self);
+}
+
+/// The gender source of the app: the audio sent kept on a `Tape`, each speaker's pitch measured by `Genders`. A
+/// measurement copies its audio off the tape first, so writing the audio never waits for one.
+#[derive(Default)]
+pub struct PitchSource {
+    tape: Mutex<Tape>,
+    genders: Mutex<Genders>,
+}
+
+impl PitchSource {
+    // The genders stay locked while the stretch is measured, so stretches are added in the order they were due.
+    fn measure(&self, genders: &mut Genders, due: Option<Stretch>) -> Vec<String> {
+        let Some(s) = due else {
+            return Vec::new();
+        };
+        let (samples, rate) = {
+            let tape = lock(&self.tape);
+            (tape.get(s.start_ms, s.end_ms), tape.rate())
+        };
+        genders.measured(&s.speaker, &f0_frames(&samples, rate))
+    }
+}
+
+impl GenderSource for PitchSource {
+    fn write(&self, pcm: &[u8]) {
+        lock(&self.tape).write(pcm);
+    }
+
+    fn speech(&self, speaker: &str, start_ms: f64, end_ms: f64) -> Vec<String> {
+        let mut genders = lock(&self.genders);
+        let due = genders.speech(speaker, start_ms, end_ms);
+        self.measure(&mut genders, due)
+    }
+
+    fn flush(&self) -> Vec<String> {
+        let mut genders = lock(&self.genders);
+        let due = genders.flush();
+        self.measure(&mut genders, due)
+    }
+
+    fn gender(&self, speaker: Option<&str>) -> Option<Gender> {
+        lock(&self.genders).gender(speaker)
+    }
+
+    fn settled(&self, speaker: Option<&str>) -> bool {
+        lock(&self.genders).settled(speaker)
+    }
+
+    fn stats(&self, speaker: &str) -> PitchStats {
+        lock(&self.genders).stats(speaker)
+    }
+
+    fn sentence(&self, start_ms: f64, end_ms: f64) -> SentencePitch {
+        let samples = lock(&self.tape).get(start_ms, end_ms);
+        // Python's sentence_gender at its default rate
+        sentence_gender(&samples, RATE)
+    }
+
+    fn audio(&self, start_ms: f64, end_ms: f64) -> Vec<u8> {
+        let samples = lock(&self.tape).get(start_ms, end_ms);
+        samples.iter().flat_map(|v| v.to_le_bytes()).collect()
+    }
+
+    fn restart(&self) {
+        *lock(&self.genders) = Genders::default();
+    }
 }
 
 /// One connection of `speak`.
@@ -312,10 +369,12 @@ enum Item {
     End,
 }
 
-/// What the STT side and the voice worker share: whose voice is whose, and each speaker's pitch.
+/// What the STT side and the voice worker share: whose voice is whose. Each speaker's pitch is the gender source's,
+/// kept outside this lock: the audio is written without waiting for a measurement, and a sentence is measured with
+/// no lock held; a speaker's stretch is measured under this lock, so a new connection's restart never falls between
+/// a measurement and its report.
 struct Shared {
     voices: Voices,
-    genders: Box<dyn GenderSource>,
     /// The hz and verdict last reported per speaker: the log shows changes only.
     logged: HashMap<String, (Option<i64>, Option<Gender>)>,
     /// When the words awaiting translation, and those under translation, were said.
@@ -326,10 +385,10 @@ struct Shared {
 }
 
 impl Shared {
-    fn report(&mut self, changed: Vec<String>) -> Vec<Event> {
+    fn report(&mut self, genders: &dyn GenderSource, changed: Vec<String>) -> Vec<Event> {
         let mut out = Vec::new();
         for spk in changed {
-            let st = self.genders.stats(&spk);
+            let st = genders.stats(&spk);
             if let Some(&(prev_hz, prev_gender)) = self.logged.get(&spk)
                 && prev_gender == st.gender
                 && let (Some(a), Some(b)) = (prev_hz, st.hz)
@@ -361,6 +420,7 @@ fn ms(n: Num) -> f64 {
 /// The STT side: passes every event on and hands the worker what it reads (`tap` and `heard`).
 struct Tap {
     shared: Arc<Mutex<Shared>>,
+    genders: Arc<dyn GenderSource>,
     live: Arc<Mutex<Live>>,
     tx: mpsc::UnboundedSender<Item>,
     emit: Emit,
@@ -386,7 +446,17 @@ impl Tap {
         let _ = self.tx.send(item);
     }
 
-    fn event(&self, e: Event) {
+    fn event(&self, mut e: Event) {
+        if let Event::Mishear(m) = &mut e {
+            // its audio, for checking by ear (times: already the whole stream's)
+            m.pcm = Some(match (m.start_ms, m.end_ms) {
+                (Some(a), Some(b)) => self.genders.audio(
+                    (ms(a) - MISHEAR_CLIP_PAD_MS).max(0.0),
+                    ms(b) + MISHEAR_CLIP_PAD_MS,
+                ),
+                _ => Vec::new(),
+            });
+        }
         match &e {
             Event::DstSpeaker(s) => {
                 lock(&self.shared).by_dst = true;
@@ -410,9 +480,10 @@ impl Tap {
             Event::Same(text) if lock(&self.live).speak_same => self.send(Item::Same(text)),
             Event::Endpoint => {
                 let events = {
+                    // under the shared lock, so a new connection's restart can't fall between the two
                     let mut s = lock(&self.shared);
-                    let changed = s.genders.flush();
-                    s.report(changed)
+                    let changed = self.genders.flush();
+                    s.report(&*self.genders, changed)
                 };
                 events.into_iter().for_each(|e| (self.emit)(e));
                 self.send(Item::Endpoint);
@@ -433,8 +504,8 @@ impl Tap {
                 Some((a, b)) => (a, b.max(end_ms)),
             });
             if by_gender {
-                let changed = s.genders.speech(speaker, start_ms, end_ms);
-                s.report(changed)
+                let changed = self.genders.speech(speaker, start_ms, end_ms);
+                s.report(&*self.genders, changed)
             } else {
                 Vec::new()
             }
@@ -451,6 +522,7 @@ struct Worker {
     tracks: Tracks<Tts>,
     rx: mpsc::UnboundedReceiver<Item>,
     shared: Arc<Mutex<Shared>>,
+    genders: Arc<dyn GenderSource>,
     live: Arc<Mutex<Live>>,
     clock: Clock,
     emit: Emit,
@@ -642,14 +714,10 @@ impl Worker {
         if !per_speaker {
             return None;
         }
-        let mut s = lock(&self.shared);
         if !by_gender {
-            return Some(s.voices.get(speaker, None));
+            return Some(lock(&self.shared).voices.get(speaker, None));
         }
-        let changed = s.genders.flush();
-        let mut events = s.report(changed);
-        let label = s.genders.gender(speaker);
-        let mut v = s.voices.get(speaker, label);
+        // the sentence measured with no lock held; it reads only the tape
         let SentencePitch {
             gender: mut own,
             hz,
@@ -660,9 +728,16 @@ impl Worker {
                 hz: None,
                 frames: 0,
             },
-            |(a, b)| s.genders.sentence(a, b),
+            |(a, b)| self.genders.sentence(a, b),
         );
-        if own.is_some() && s.genders.settled(speaker) {
+        let mut s = lock(&self.shared);
+        // their latest words count too; flushed under the shared lock, so a new connection's restart can't fall
+        // between the flush and the verdict
+        let changed = self.genders.flush();
+        let mut events = s.report(&*self.genders, changed);
+        let label = self.genders.gender(speaker);
+        let mut v = s.voices.get(speaker, label);
+        if own.is_some() && self.genders.settled(speaker) {
             own = None;
         }
         // a sentence of someone else filed under this speaker
@@ -931,9 +1006,9 @@ where
         },
         Arc::clone(&clock),
     );
+    let genders: Arc<dyn GenderSource> = Arc::from(genders);
     let shared = Arc::new(Mutex::new(Shared {
         voices,
-        genders,
         logged: HashMap::new(),
         seg_open: None,
         seg_dst: None,
@@ -949,6 +1024,7 @@ where
             tracks,
             rx,
             shared: Arc::clone(&shared),
+            genders: Arc::clone(&genders),
             live: Arc::clone(&live),
             clock: Arc::clone(&clock),
             emit: Arc::clone(&emit),
@@ -962,6 +1038,7 @@ where
 
     let tap = Tap {
         shared: Arc::clone(&shared),
+        genders: Arc::clone(&genders),
         live: Arc::clone(&live),
         tx: tx.clone(),
         emit: Arc::clone(&emit),
@@ -976,7 +1053,7 @@ where
             s.seg_dst = None;
             if diarize {
                 s.voices = Voices::new(&voice);
-                s.genders.restart();
+                genders.restart();
                 s.logged.clear();
                 s.by_dst = false;
             }
@@ -1048,7 +1125,7 @@ where
                     if taped && let Chunk::Audio(pcm) = &chunk {
                         at_ms = samples as f64 * 1000.0 / f64::from(IN_RATE);
                         samples += pcm.len() as u64 / 2;
-                        lock(&shared).genders.write(pcm);
+                        genders.write(pcm);
                     }
                     let want = lock(&live).langs.clone();
                     if let Some(want) = want

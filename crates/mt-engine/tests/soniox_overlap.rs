@@ -199,11 +199,11 @@ async fn next_json(ws: &mut WebSocketStream<TcpStream>) -> Option<Value> {
 struct NoPitch;
 
 impl GenderSource for NoPitch {
-    fn write(&mut self, _pcm: &[u8]) {}
-    fn speech(&mut self, _speaker: &str, _start_ms: f64, _end_ms: f64) -> Vec<String> {
+    fn write(&self, _pcm: &[u8]) {}
+    fn speech(&self, _speaker: &str, _start_ms: f64, _end_ms: f64) -> Vec<String> {
         Vec::new()
     }
-    fn flush(&mut self) -> Vec<String> {
+    fn flush(&self) -> Vec<String> {
         Vec::new()
     }
     fn gender(&self, _speaker: Option<&str>) -> Option<Gender> {
@@ -226,7 +226,10 @@ impl GenderSource for NoPitch {
             frames: 0,
         }
     }
-    fn restart(&mut self) {}
+    fn audio(&self, _start_ms: f64, _end_ms: f64) -> Vec<u8> {
+        Vec::new()
+    }
+    fn restart(&self) {}
 }
 
 struct NoMeter;
