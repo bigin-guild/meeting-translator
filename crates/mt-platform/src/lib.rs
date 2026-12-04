@@ -4,6 +4,7 @@
 //! capability a platform lacks, and an in-memory fake in [`fake`] for tests without hardware.
 
 mod audio;
+pub mod device;
 pub mod fake;
 mod hotkeys;
 mod keys;
@@ -11,6 +12,8 @@ mod route;
 mod unsupported;
 mod virtual_mic;
 mod volume;
+#[cfg(windows)]
+mod win;
 
 use std::fmt;
 
@@ -24,6 +27,8 @@ pub use route::AppRouter;
 pub use unsupported::NotSupported;
 pub use virtual_mic::VirtualMic;
 pub use volume::AppVolume;
+#[cfg(windows)]
+pub use win::Wasapi;
 
 /// Why a platform call did not do what was asked.
 #[derive(Clone, Debug, PartialEq, Eq)]
