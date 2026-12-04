@@ -1,9 +1,14 @@
 use std::collections::VecDeque;
 use std::pin::{Pin, pin};
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::task::{Context, Poll};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use futures_util::{Stream, StreamExt, stream};
+use mt_dsp::echo::{CancelEcho, CancelParams, Reference};
 use mt_dsp::{amplify, rms};
+use mt_platform::{AudioCapture, CaptureSource};
 use tokio::sync::mpsc;
 
 use super::{Audio, Check, Clock, Gain, Held};
@@ -502,6 +507,115 @@ pub fn metered(
                     report(*peak);
                     (*peak, *last) = (0.0, now);
                 }
+            }
+            out.push_back(Ok(chunk));
+            Ok(())
+        },
+    )
+}
+
+/// The capture threads of a run that still hold their device.
+#[derive(Clone, Default)]
+pub(super) struct Captures(Arc<(Mutex<usize>, Condvar)>);
+
+/// One capture thread counted in [`Captures`] until it ends, panicking or not.
+struct Counted(Captures);
+
+impl Drop for Counted {
+    fn drop(&mut self) {
+        let (n, cv) = &*(self.0).0;
+        *n.lock().unwrap_or_else(PoisonError::into_inner) -= 1;
+        cv.notify_all();
+    }
+}
+
+impl Captures {
+    fn count(&self) -> Counted {
+        *self.0.0.lock().unwrap_or_else(PoisonError::into_inner) += 1;
+        Counted(self.clone())
+    }
+
+    /// Blocks until every capture thread has closed its device, at most `limit`.
+    pub(super) fn wait(&self, limit: Duration) {
+        let (n, cv) = &*self.0;
+        let until = Instant::now() + limit;
+        let mut open = n.lock().unwrap_or_else(PoisonError::into_inner);
+        while *open > 0 {
+            let left = until.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return;
+            }
+            open = cv
+                .wait_timeout(open, left)
+                .unwrap_or_else(PoisonError::into_inner)
+                .0;
+        }
+    }
+}
+
+/// A platform capture as the session's audio, opened on a thread of its own when the stream is first polled and read
+/// there; dropping the stream ends that thread after its current read, which closes the device (`captures` says when).
+pub(super) fn captured(
+    platform: Arc<dyn AudioCapture>,
+    source: CaptureSource,
+    captures: &Captures,
+) -> Audio {
+    let (tx, rx) = mpsc::channel::<Result<Chunk, AudioError>>(4);
+    let captures = captures.clone();
+    Box::pin(stream::unfold(
+        (Some((platform, source, tx, captures)), rx),
+        |(start, mut rx)| async move {
+            if let Some((platform, source, tx, captures)) = start {
+                let counted = captures.count();
+                let spawned = thread::Builder::new()
+                    .name("capture".into())
+                    .spawn(move || {
+                        let _counted = counted;
+                        read_capture(&*platform, &source, &tx);
+                    });
+                if let Err(e) = spawned {
+                    return Some((Err(e.into()), (None, rx)));
+                }
+            }
+            rx.recv().await.map(|item| (item, (None, rx)))
+        },
+    ))
+}
+
+fn read_capture(
+    platform: &dyn AudioCapture,
+    source: &CaptureSource,
+    tx: &mpsc::Sender<Result<Chunk, AudioError>>,
+) {
+    let mut capture = match platform.capture(source, IN_RATE) {
+        Ok(c) => c,
+        Err(e) => {
+            let _ = tx.blocking_send(Err(e.into()));
+            return;
+        }
+    };
+    loop {
+        let item = capture.read().map(Chunk::Audio).map_err(AudioError::from);
+        let failed = item.is_err();
+        if tx.blocking_send(item).is_err() || failed {
+            return;
+        }
+    }
+}
+
+/// `echo.cancel_echo`: our voice, as `reference` says the player played it, subtracted from a loopback capture.
+pub(super) fn cancel_echo(source: Audio, reference: Arc<Reference>, clock: Clock) -> Audio {
+    pipe(
+        source,
+        CancelEcho::new(CancelParams::default()),
+        move |cancel, chunk, out| {
+            if let Chunk::Audio(p) = &chunk
+                && !p.is_empty()
+            {
+                let x = samples(p)?;
+                let y = cancel.process(&x, &reference, clock());
+                out.push_back(Ok(Chunk::Audio(bytes(&y))));
+                return Ok(());
             }
             out.push_back(Ok(chunk));
             Ok(())
