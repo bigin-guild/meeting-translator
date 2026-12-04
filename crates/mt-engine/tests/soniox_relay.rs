@@ -568,7 +568,7 @@ async fn session(case: &Value) -> Vec<Value> {
             audio,
             Box::new(pitch),
             &mut no_meter,
-            no_meter(),
+            Box::new(no_meter),
             emit.clone(),
         ),
     )
@@ -741,7 +741,7 @@ async fn a_line_waiting_when_the_stt_connection_fails_is_answered_that_the_voice
             audio,
             no_pitch(Arc::default()),
             &mut no_meter,
-            no_meter(),
+            Box::new(no_meter),
             Arc::new(move |e: Event| out.lock().unwrap().push(op(e))),
         ),
     )
@@ -819,7 +819,7 @@ async fn an_old_connection_failing_after_a_switch_ends_speak_with_its_error_befo
             audio,
             no_pitch(Arc::default()),
             &mut no_meter,
-            no_meter(),
+            Box::new(no_meter),
             Arc::new(move |e: Event| out.lock().unwrap().push(op(e))),
         ),
     )
@@ -926,7 +926,7 @@ async fn a_voice_that_panics_leaves_no_line_taker_behind() {
             silence(100),
             Box::new(Broken),
             &mut no_meter,
-            no_meter(),
+            Box::new(no_meter),
             Arc::new(|_| {}),
         )
         .await
@@ -995,7 +995,7 @@ async fn a_switch_back_to_the_first_languages_asks_with_the_callers_hints_again(
             audio,
             no_pitch(Arc::default()),
             &mut no_meter,
-            no_meter(),
+            Box::new(no_meter),
             Arc::new(|_| {}),
         ),
     )
@@ -1091,7 +1091,7 @@ async fn a_line_waiting_when_the_voice_panics_is_answered_that_the_voice_stopped
             audio,
             Box::new(Broken),
             &mut no_meter,
-            no_meter(),
+            Box::new(no_meter),
             Arc::new(move |e: Event| out.lock().unwrap().push(op(e))),
         )
         .await
