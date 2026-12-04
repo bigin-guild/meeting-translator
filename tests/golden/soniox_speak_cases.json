@@ -1,0 +1,1698 @@
+{
+ "sessions": [
+  {
+   "id": "one-voice",
+   "tags": [
+    "one-voice",
+    "endpoint-flush",
+    "decimal-kept",
+    "sentences-in-one-piece"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 2,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Hello everyone.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Xin chào mọi người.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Version 3.5 is ready",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Phiên bản 3.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "5 đã sẵn sàng",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 2,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "One. Two. Three",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Một. Hai. Ba",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skips-fillers",
+   "tags": [
+    "from-test-voice-skips-fillers",
+    "backchannel"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Uh, the the the workload management is next.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Ờ, việc, việc, việc quản lý tải công việc là tiếp theo.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 21,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Mm-hmm.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Ừm.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 41,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Yeah.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Ừ.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cut-off-repeats",
+   "tags": [
+    "from-test-cut-off-repeats-read-once"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Let me—",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Để tôi—",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 11,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Let me—",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Để tôi—",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 21,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Let me—",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Để tôi—",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 31,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Okay.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Được.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "voice-per-speaker",
+   "tags": [
+    "from-test-voice-per-speaker",
+    "late-translation"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào cháu.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1"
+        },
+        {
+         "text": "Cháu",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2"
+        },
+        {
+         "text": "Hi grandson.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": " chào ông.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2"
+        },
+        {
+         "text": "Hello grandpa.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "2"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 2,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Ăn cơm chưa?",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1"
+        },
+        {
+         "text": "Have you eaten?",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true
+  },
+  {
+   "id": "voice-per-speaker-off",
+   "tags": [
+    "from-test-voice-per-speaker",
+    "one-voice-diarized"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": false
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào cháu.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1"
+        },
+        {
+         "text": "Cháu",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2"
+        },
+        {
+         "text": "Hi grandson.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": " chào ông.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2"
+        },
+        {
+         "text": "Hello grandpa.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "2"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Ăn cơm chưa?",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1"
+        },
+        {
+         "text": "Have you eaten?",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true
+  },
+  {
+   "id": "voice-by-gender",
+   "tags": [
+    "from-test-voice-by-gender-flow"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Maya",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": true,
+    "voice_by_gender": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 0,
+         "end_ms": 600
+        },
+        {
+         "text": " cháu.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 600,
+         "end_ms": 1150
+        },
+        {
+         "text": "Hi grandson.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Cháu",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2",
+         "start_ms": 1200,
+         "end_ms": 1800
+        },
+        {
+         "text": " chào ông.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2",
+         "start_ms": 1800,
+         "end_ms": 2350
+        },
+        {
+         "text": "Hello grandpa.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "2"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 2,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Ăn",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 2400,
+         "end_ms": 3000
+        },
+        {
+         "text": " cơm chưa?",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 3000,
+         "end_ms": 3550
+        },
+        {
+         "text": "Have you eaten?",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true,
+   "pitch": {
+    "speakers": {
+     "1": {
+      "gender": "m",
+      "hz": [
+       115
+      ]
+     },
+     "2": {
+      "gender": "f",
+      "hz": [
+       220
+      ]
+     }
+    },
+    "sentences": [
+     {
+      "start_ms": 0,
+      "gender": "m",
+      "hz": 115,
+      "frames": 50
+     },
+     {
+      "start_ms": 1200,
+      "gender": "f",
+      "hz": 220,
+      "frames": 50
+     },
+     {
+      "start_ms": 2400,
+      "gender": "m",
+      "hz": 116,
+      "frames": 50
+     }
+    ]
+   }
+  },
+  {
+   "id": "sentence-pitch",
+   "tags": [
+    "sentence-pitch",
+    "other-kind",
+    "speaker-verdict"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Maya",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": true,
+    "voice_by_gender": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 0,
+         "end_ms": 600
+        },
+        {
+         "text": " cháu.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 600,
+         "end_ms": 1150
+        },
+        {
+         "text": "Hi grandson.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "Cháu",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 1250,
+         "end_ms": 1800
+        },
+        {
+         "text": " chào ông.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 1800,
+         "end_ms": 2350
+        },
+        {
+         "text": " Hello",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": " grandpa.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "Ăn",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 2450,
+         "end_ms": 3000
+        },
+        {
+         "text": " cơm chưa?",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 3000,
+         "end_ms": 3550
+        },
+        {
+         "text": " Have you eaten?",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "Dạ.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 3600,
+         "end_ms": 3700
+        },
+        {
+         "text": " Yes.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true,
+   "pitch": {
+    "speakers": {
+     "1": {
+      "gender": "m",
+      "hz": [
+       115,
+       118,
+       160,
+       150,
+       120,
+       117,
+       119
+      ]
+     }
+    },
+    "sentences": [
+     {
+      "start_ms": 0,
+      "gender": "m",
+      "hz": 115,
+      "frames": 50
+     },
+     {
+      "start_ms": 1250,
+      "gender": "f",
+      "hz": 220,
+      "frames": 50
+     },
+     {
+      "start_ms": 2450,
+      "gender": "m",
+      "hz": 117,
+      "frames": 50
+     },
+     {
+      "start_ms": 3600,
+      "gender": null,
+      "hz": 140,
+      "frames": 4
+     }
+    ]
+   }
+  },
+  {
+   "id": "settled-speaker",
+   "tags": [
+    "settled",
+    "pitch-log"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Maya",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": true,
+    "voice_by_gender": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 0,
+         "end_ms": 600
+        },
+        {
+         "text": " cháu.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 600,
+         "end_ms": 1150
+        },
+        {
+         "text": "Hi grandson.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Vâng",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 1250,
+         "end_ms": 1800
+        },
+        {
+         "text": " ạ.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1",
+         "start_ms": 1800,
+         "end_ms": 2350
+        },
+        {
+         "text": "Yes sir.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true,
+   "pitch": {
+    "speakers": {
+     "1": {
+      "gender": "m",
+      "hz": [
+       115,
+       117,
+       125,
+       126
+      ],
+      "settled": true
+     }
+    },
+    "sentences": [
+     {
+      "start_ms": 1250,
+      "gender": "f",
+      "hz": 215,
+      "frames": 60
+     }
+    ]
+   }
+  },
+  {
+   "id": "by-src-speaker",
+   "tags": [
+    "by-src",
+    "speaker-flush"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1"
+        },
+        {
+         "text": "Hello there my friend",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "Vâng.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2"
+        },
+        {
+         "text": " Yes.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true
+  },
+  {
+   "id": "speaker-flush",
+   "tags": [
+    "speaker-flush",
+    "by-dst"
+   ],
+   "src": "vi",
+   "dst": "en",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "voice_per_speaker": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Chào",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "1"
+        },
+        {
+         "text": "Hello there my friend",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "1"
+        },
+        {
+         "text": "Vâng.",
+         "is_final": true,
+         "translation_status": "original",
+         "speaker": "2"
+        },
+        {
+         "text": " Yes.",
+         "is_final": true,
+         "translation_status": "translation",
+         "speaker": "2"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "diarize": true
+  },
+  {
+   "id": "idle-flush",
+   "tags": [
+    "idle-flush"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Hello there",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Chào anh",
+         "is_final": true,
+         "translation_status": "translation"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": " Next.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " Tiếp.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "burst-flush",
+   "tags": [
+    "burst-flush"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "We will start the review",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Chúng ta sẽ bắt đầu buổi xem xét",
+         "is_final": true,
+         "translation_status": "translation"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": " now.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " ngay.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end-flush",
+   "tags": [
+    "end-flush"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "First point.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Ý thứ nhất.",
+         "is_final": true,
+         "translation_status": "translation"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": " Second point.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " Ý thứ hai.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end-of-stream",
+   "tags": [
+    "end-of-stream"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Hello.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Xin chào.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Last words",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Lời cuối",
+         "is_final": true,
+         "translation_status": "translation"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "speak-same",
+   "tags": [
+    "speak-same"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "speak_same": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Tôi đồng ý.",
+         "is_final": true,
+         "translation_status": "none"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Thanks.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Cảm ơn.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "same-not-read",
+   "tags": [
+    "same-not-read"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Tôi đồng ý.",
+         "is_final": true,
+         "translation_status": "none"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 11,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Thanks.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Cảm ơn.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "no-translation",
+   "tags": [
+    "translate-off"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "speak_same": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Xin chào.",
+         "is_final": true,
+         "translation_status": "none"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "translate": false
+  },
+  {
+   "id": "voice-off",
+   "tags": [
+    "voice-off"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": false
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Hello.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Xin chào.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after": 11,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Bye.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Tạm biệt.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "tags": [
+    "speed"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true,
+    "tts_speed": 1.234
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Hello.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Xin chào.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tts-error",
+   "tags": [
+    "tts-error"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Hello.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Xin chào.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_said": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Bye.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Tạm biệt.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tts_errors": [
+    1
+   ]
+  },
+  {
+   "id": "run-on",
+   "tags": [
+    "max-chars"
+   ],
+   "src": "en",
+   "dst": "vi",
+   "voice": "Adrian",
+   "live": {
+    "voice": true
+   },
+   "stt": [
+    {
+     "after": 1,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "We will review this quarter.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Chúng ta sẽ xem lại kế hoạch của quý này, sau đó bàn về ngân sách cho nhóm thiết kế, rồi chốt lịch phát hành bản thử nghiệm đầu tiên, kiểm tra các rủi ro còn mở với nhóm vận hành, và cuối cùng là phân công người theo dõi từng việc cho tới cuộc họp tuần sau nữa nhé",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "feeds": [
+  {
+   "id": "first-audio-sets-t0",
+   "tags": [
+    "t0"
+   ],
+   "ops": [
+    {
+     "put": "finalize",
+     "clock": 100.0
+    },
+    {
+     "put": 640,
+     "clock": 101.0
+    },
+    {
+     "put": 3200,
+     "clock": 102.5
+    },
+    {
+     "put": "finalize"
+    },
+    {
+     "put": null
+    }
+   ]
+  },
+  {
+   "id": "empty-chunk",
+   "tags": [
+    "empty"
+   ],
+   "ops": [
+    {
+     "put": 0,
+     "clock": 7.25
+    },
+    {
+     "put": 320
+    },
+    {
+     "put": null
+    }
+   ]
+  },
+  {
+   "id": "only-end",
+   "tags": [
+    "end"
+   ],
+   "ops": [
+    {
+     "put": null,
+     "clock": 3.0
+    }
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "id": "open",
+   "tags": [
+    "open"
+   ],
+   "open": true,
+   "ops": [
+    [
+     "call",
+     "a",
+     1
+    ],
+    [
+     "call",
+     "b",
+     "x",
+     2
+    ],
+    [
+     "release"
+    ],
+    [
+     "call",
+     "a",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "held-then-released",
+   "tags": [
+    "held"
+   ],
+   "open": false,
+   "ops": [
+    [
+     "call",
+     "a",
+     1
+    ],
+    [
+     "call",
+     "b",
+     "x",
+     2
+    ],
+    [
+     "call",
+     "a",
+     3
+    ],
+    [
+     "release"
+    ],
+    [
+     "call",
+     "b",
+     "y",
+     4
+    ],
+    [
+     "release"
+    ]
+   ]
+  },
+  {
+   "id": "release-empty",
+   "tags": [
+    "empty"
+   ],
+   "open": false,
+   "ops": [
+    [
+     "release"
+    ],
+    [
+     "call",
+     "a",
+     1
+    ]
+   ]
+  }
+ ]
+}

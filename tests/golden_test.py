@@ -1200,6 +1200,126 @@ def test_soniox_tts_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_tts case id was accepted")
 
 
+SONIOX_SPEAK_SCENARIOS = {"one-voice", "endpoint-flush", "decimal-kept", "sentences-in-one-piece",
+                          "from-test-voice-skips-fillers", "backchannel", "from-test-cut-off-repeats-read-once",
+                          "from-test-voice-per-speaker", "late-translation", "one-voice-diarized",
+                          "from-test-voice-by-gender-flow", "sentence-pitch", "other-kind", "speaker-verdict",
+                          "settled", "pitch-log", "by-src", "by-dst", "speaker-flush", "idle-flush", "burst-flush",
+                          "end-flush", "end-of-stream", "speak-same", "same-not-read", "translate-off", "voice-off",
+                          "speed", "tts-error", "max-chars"}
+SONIOX_SPEAK_PYTHON_TESTS = {"from-test-voice-skips-fillers": "test_voice_skips_fillers",
+                             "from-test-cut-off-repeats-read-once": "test_cut_off_repeats_read_once",
+                             "from-test-voice-per-speaker": "test_voice_per_speaker",
+                             "from-test-voice-by-gender-flow": "test_voice_by_gender_flow"}
+
+
+def test_soniox_speak_golden_matches_python():
+    from golden.soniox_speak_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_soniox_speak_corpus_covers_the_scenarios_and_the_python_tests():
+    from golden.soniox_speak_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert SONIOX_SPEAK_SCENARIOS <= tags, f"missing: {sorted(SONIOX_SPEAK_SCENARIOS - tags)}"
+    for tag, name in SONIOX_SPEAK_PYTHON_TESTS.items():
+        source = app_test_function(name)
+        for case in (c for c in corpus["sessions"] if tag in c["tags"]):
+            said = [t["text"] for step in case["stt"] for m in step["send"] for t in m["tokens"]
+                    if t.get("translation_status") == "translation"]
+            assert said and all(repr(text) in source for text in said), (case["id"], name, said)
+    assert {"t0", "empty", "end"} <= {t for c in corpus["feeds"] for t in c["tags"]}
+    assert {"open", "held", "empty"} <= {t for c in corpus["gates"] for t in c["tags"]}
+
+
+def test_soniox_speak_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import soniox_speak_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus = {"sessions": [c for c in corpus["sessions"] if c["id"] in ("speed", "voice-off")],
+              "feeds": corpus["feeds"][:1], "gates": corpus["gates"][:1]}
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    ops = next(s for s in drifted["sessions"] if s["id"] == "speed")["ops"]
+    n = next(i for i, op in enumerate(ops) if op[0] == "tts" and "text" in op[2])
+    ops[n] = ["tts", 1, dict(ops[n][2], text="Xin chao.")]
+    problems = g.diff(drifted, current)
+    assert problems and "speed" in problems[0] and f"step {n}" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded soniox_speak output moved without a new baseline")
+    fewer = dict(corpus, sessions=corpus["sessions"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["sessions"]] == ["voice-off", "speed"], grown["sessions"]
+
+
+def test_soniox_speak_bad_corpus_is_refused():
+    from golden import soniox_speak_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "speed")
+    step = base["stt"][0]
+    bad_sessions = {
+        "an unknown field": dict(base, id="bad", wait=1),
+        "a missing voice": {k: v for k, v in dict(base, id="bad").items() if k != "voice"},
+        "an unknown live field": dict(base, id="bad", live={"voice": True, "overlap": True}),
+        "an int tts_speed": dict(base, id="bad", live={"voice": True, "tts_speed": 1}),
+        "no STT step": dict(base, id="bad", stt=[]),
+        "a step without send": dict(base, id="bad", stt=[{"after": 1}]),
+        "an unknown step field": dict(base, id="bad", stt=[dict(step, wait_ms=5)]),
+        "a float after": dict(base, id="bad", stt=[dict(step, after=1.5)]),
+        "a tts error at stream 0": dict(base, id="bad", tts_errors=[0]),
+        "an unknown pitch field": dict(base, id="bad", pitch={"voices": {}}),
+        "a pitch speaker without hz": dict(base, id="bad", pitch={"speakers": {"1": {"gender": "m"}}}),
+        "a pitch hz that is not a list": dict(base, id="bad", pitch={"speakers": {"1": {"gender": "m", "hz": 120}}}),
+        "a float pitch hz": dict(base, id="bad", pitch={"speakers": {"1": {"gender": "m", "hz": [120.5]}}}),
+        "a settled that is not a bool": dict(base, id="bad", pitch={"speakers": {"1": {"gender": "m", "hz": [120],
+                                                                                       "settled": 1}}}),
+        "a pitch sentence without frames": dict(base, id="bad", pitch={"sentences": [
+            {"start_ms": 0, "gender": "m", "hz": 100}]}),
+    }
+    feed, gate = corpus["feeds"][0], corpus["gates"][0]
+    bad_others = {
+        "a feed not ending with null": {"feeds": [dict(feed, id="bad", ops=[{"put": 640}])], "gates": []},
+        "an unknown feed op": {"feeds": [dict(feed, id="bad", ops=[{"put": 640, "at": 1.0}, {"put": None}])],
+                               "gates": []},
+        "an unknown gate op": {"feeds": [], "gates": [dict(gate, id="bad", ops=[["open"]])]},
+        "a gate call to an unknown callback": {"feeds": [], "gates": [dict(gate, id="bad", ops=[["call", "c", 1]])]},
+    }
+    cases = {what: {"sessions": [c], "feeds": [], "gates": []} for what, c in bad_sessions.items()}
+    cases |= {what: dict(c, sessions=[]) for what, c in bad_others.items()}
+    for what, c in cases.items():
+        try:
+            g.build(c)
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a soniox_speak corpus with {what} was accepted")
+    named = {  # the fields named are the wrong ones, not the valid ones the case has or leaves out
+        "an unknown field": lambda m: "unknown session fields ['wait']" in m and "pitch" not in m,
+        "a missing voice": lambda m: "missing ['voice']" in m,
+        "an unknown pitch field": lambda m: "['voices']" in m and "speakers" not in m,
+        "a step without send": lambda m: "without send" in m,
+    }
+    for what, ok in named.items():
+        try:
+            g.build({"sessions": [bad_sessions[what]], "feeds": [], "gates": []})
+        except ValueError as e:
+            assert ok(str(e)), (what, e)
+        else:
+            raise AssertionError(f"a soniox_speak corpus with {what} was accepted")
+    try:
+        g.build({"sessions": [], "feeds": [feed, feed], "gates": []})
+    except ValueError as e:
+        assert feed["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated soniox_speak case id was accepted")
+
+
 def tier4_module(module: str):
     import importlib
     return importlib.import_module(f"golden.{module}_golden")
@@ -1723,7 +1843,7 @@ def test_voices_corpus_covers_the_python_tests_and_edges():
 
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels", "player", "voices", "soniox_tts")
+                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak")
 
 
 def write_golden(args: list[str]) -> Path:

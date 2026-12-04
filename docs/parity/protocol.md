@@ -31,3 +31,18 @@ The second client is Soniox TTS: `mt.soniox._TTS` against `mt_engine::soniox::tt
 The server closes or drops a connection only while the client waits for a stream's answer, and never in the step that also answers the stream: `websockets` notices a close in the background, tungstenite only when it reads, so a close between sentences would replay by timing. `soniox_tts_golden.py` refuses such a script, one that does not end with `close` and one whose step or field it does not know.
 
 `python tests/golden_test.py --write soniox_tts <baseline>` regenerates the golden; under the recorded label it may only add sessions.
+
+## `speak()`
+
+The third is the Speak chain on one connection: `mt.soniox.speak` against `mt_engine::soniox::speak::speak`, which runs C11's STT client and C15's TTS client with the sentence grouping, the filler and repeat checks and the voice choice between them. It is tier 2 (the events of a replayed STT script) and tier 3 (what the fake TTS server is asked to read) at once.
+
+| File | What it holds |
+|---|---|
+| `tests/golden/soniox_speak_cases.json` | Fictional sessions: languages, the voice, `diarize`, `translate`, the `Live` settings, the STT script (`{"after": n, "after_said": k, "send": [messages]}`: once the client sent n audio frames and the fake TTS server answered k streams), the TTS streams answered with an error (`tts_errors`), and the fake pitch source (`pitch`: each speaker's gender, hz per measured word and `settled`; each sentence's gender by the start of its span). Also `feeds` (`_Feed`: puts on a clock) and `gates` (`_Gate`: calls and releases) |
+| `tests/golden/soniox_speak_golden.py` | Runs each session through `mt.soniox.speak` unchanged against two `websockets` servers on 127.0.0.1; `STT_URL`, `TTS_URL`, `usage` and `pitch` are patched from outside. The audio is 20 ms frames of silence until the script's last step, then 10 more |
+| `tests/golden/soniox_speak.json` | Per session one flat list: `["stt", "config", value]`, what the TTS server received on each connection (`["tts", c, value]`), the STT side's events in order (`["event", kind, payload]`, `pitch` included), the voice's events in order (`["voice", kind, payload]` for `tts_start`, `audio` as its length, `tts_end`, `voice_pick`, `error`), then `["result", null or error]` |
+| `crates/mt-engine/tests/soniox_speak.rs` | Plays the same scripts with fake servers and a fake gender source written in Rust, and names the first differing step |
+
+The two event lists are kept apart because which side emits first depends on timing; the order within each does not. A step that must wait for a sentence to be read waits on `after_said`, never on time, so the flushes by silence (`idle`, `burst`, `end`) show in what is read, not in when. The fake pitch source's `flush` measures nothing, so every `pitch` event comes from the STT side.
+
+`python tests/golden_test.py --write soniox_speak <baseline>` regenerates the golden; under the recorded label it may only add cases.
