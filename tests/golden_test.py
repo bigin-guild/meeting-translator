@@ -1422,6 +1422,85 @@ def test_soniox_relay_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_relay case id was accepted")
 
 
+def test_cli_golden_matches_python():
+    from golden.cli_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_cli_corpus_replays_the_mock_test_soniox_runs():
+    from golden.cli_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    source = (HERE / "mock_test.py").read_text(encoding="utf-8")
+    for tag, cmd in (("mock-soniox-listen", "listen"), ("mock-soniox-speak", "speak")):
+        cases = [c for c in corpus["sessions"] if tag in c["tags"]]
+        assert cases, tag
+        for case in cases:  # mock_test's script, input file and options, not a look-alike
+            assert case["cmd"] == cmd and case["wav"] == {"rate": 48000, "channels": 2, "frames": 72000,
+                                                          "frame": [16, 32]}, case["id"]
+            texts = [t["text"] for step in case["stt"] for m in step["send"] for t in m["tokens"]]
+            assert texts and all(repr(t).replace("'", '"') in source for t in texts), (case["id"], texts)
+            assert all(repr(a).replace("'", '"') in source for a in case["args"]), (case["id"], case["args"])
+            assert [s["after_bytes"] for s in case["stt"]] == [16000], case["id"]
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert {"flags", "pause", "language", "same", "two-utterances"} <= tags, tags
+
+
+def test_cli_drift_names_the_case_and_regenerating_only_adds():
+    from golden import cli_golden as g
+    from golden import common
+    current = json.loads(g.EXPECTED.read_text(encoding="utf-8"))
+    drifted = json.loads(json.dumps(current))
+    drifted["sessions"][1]["run"]["log"][3] = ["dst", "Hello everybody."]
+    problems = g.diff(drifted, current)
+    assert problems and drifted["sessions"][1]["id"] in problems[0], problems
+    try:
+        common.regenerate(drifted, current["baseline"], current, g.KINDS)
+    except ValueError as e:
+        assert current["baseline"] in str(e), e
+    else:
+        raise AssertionError("a recorded cli output moved without a new baseline")
+    fewer = dict(current, sessions=current["sessions"][:1])
+    grown = common.regenerate(fewer, current["baseline"], current, g.KINDS)
+    assert [c["id"] for c in grown["sessions"]] == [c["id"] for c in current["sessions"]], grown["sessions"]
+
+
+def test_cli_bad_corpus_is_refused():
+    from golden import cli_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "soniox-speak")
+    step = base["stt"][0]
+    bad = {
+        "an unknown field": (dict(base, id="bad", wait=1), lambda m: "unknown session fields ['wait']" in m),
+        "a missing wav": ({k: v for k, v in dict(base, id="bad").items() if k != "wav"},
+                          lambda m: "missing ['wav']" in m),
+        "an unknown command": (dict(base, id="bad", cmd="devices"), lambda m: "listen or speak" in m),
+        "an argument the harness gives": (dict(base, id="bad", args=["--log", "x.jsonl"]), lambda m: "--log" in m),
+        "a frame of the wrong width": (dict(base, id="bad", wav=dict(base["wav"], frame=[1])),
+                                       lambda m: "one frame of 2 samples" in m),
+        "no STT step": (dict(base, id="bad", stt=[]), lambda m: "no STT step" in m),
+        "a step out of order": (dict(base, id="bad", stt=[step, step]), lambda m: "order" in m),
+        "a step after the file": (dict(base, id="bad", stt=[dict(step, after_bytes=10 ** 6)]),
+                                  lambda m: "still sent" in m),
+    }
+    for what, (case, named) in bad.items():
+        try:
+            g.build({"sessions": [case]})
+        except ValueError as e:
+            assert "bad" in str(e) and named(str(e)), (what, e)
+        else:
+            raise AssertionError(f"a cli corpus with {what} was accepted")
+    try:
+        g.build({"sessions": [base, base]})
+    except ValueError as e:
+        assert base["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated cli case id was accepted")
+    shown = "\r\x1b[2KVI > Hello every\r\x1b[2KVI | Hello everyone.\n\x1b[2mEN | Xin chào.\x1b[0m\n\r\x1b[2K"
+    assert g.caption_lines(shown) == ["VI | Hello everyone.", "\x1b[2mEN | Xin chào.\x1b[0m"]
+
+
 def tier4_module(module: str):
     import importlib
     return importlib.import_module(f"golden.{module}_golden")
@@ -1945,7 +2024,7 @@ def test_voices_corpus_covers_the_python_tests_and_edges():
 
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
-                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay")
+                  "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli")
 
 
 def write_golden(args: list[str]) -> Path:
