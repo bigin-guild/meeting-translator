@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     AppRouter, AppVolume, AudioCapture, AudioOutput, Callback, Capture, CaptureKind, CaptureSource,
-    DeviceKind, Devices, HotkeyRegistration, Hotkeys, KeyStore, OutputStream, PlatformError,
-    Result, VirtualMic,
+    DeviceKind, Devices, HotkeyRegistration, Hotkeys, InputStream, KeyStore, OutputStream,
+    PlatformError, Result, VirtualMic,
 };
 
 /// Every trait on a platform without the capability: each call is refused with [`PlatformError::Unsupported`].
@@ -28,6 +28,9 @@ impl AudioCapture for NotSupported {
         no("AudioCapture")
     }
     fn capture(&self, _: &CaptureSource, _: u32) -> Result<Box<dyn Capture>> {
+        no("AudioCapture")
+    }
+    fn input(&self, _: Option<&str>) -> Result<Box<dyn InputStream>> {
         no("AudioCapture")
     }
 }

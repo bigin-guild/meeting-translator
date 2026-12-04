@@ -27,11 +27,13 @@ use crate::device::{DeviceTable, Endpoint, cable_input, cable_key, cable_mic, is
 use crate::process::{self, Drain, OPEN_LIMIT, Process, root_pid, running_apps, supported_build};
 use crate::{
     AudioCapture, AudioOutput, Capture, CaptureKind, CaptureSource, DeviceKind, Devices,
-    OutputStream, PlatformError, Result, VirtualMic,
+    InputStream, OutputStream, PlatformError, Result, VirtualMic,
 };
 
 const BUFFER_HNS: i64 = 1_000_000; // 100 ms in the device, as PortAudio's high latency
+const LIVE_BUFFER_HNS: i64 = 200_000; // 20 ms: the pipes' ~30 ms from mic to cable, as PortAudio's low latency
 const CHUNK_MS: usize = 100; // `audio.capture`'s frames_per_buffer
+const BLOCK_MS: usize = 10; // `Passthrough` and `Relay`: frames_per_buffer = rate // 100
 const SILENT_AFTER: Duration = Duration::from_millis(250);
 const POLL: u32 = 50; // ms: a stream thread looks at its stop flag at least this often
 const DRAIN_LIMIT: Duration = Duration::from_secs(2);
@@ -154,7 +156,13 @@ struct Stream {
     event: Handle,
 }
 
-fn open_stream(id: &str, direction: Direction, rate: u32, channels: u16) -> Result<Stream> {
+fn open_stream(
+    id: &str,
+    direction: Direction,
+    rate: u32,
+    channels: u16,
+    buffer_hns: i64,
+) -> Result<Stream> {
     let dev = DeviceEnumerator::new()
         .and_then(|en| en.get_device(id))
         .map_err(failed)?;
@@ -169,7 +177,7 @@ fn open_stream(id: &str, direction: Direction, rate: u32, channels: u16) -> Resu
     );
     let mode = StreamMode::EventsShared {
         autoconvert: true,
-        buffer_duration_hns: BUFFER_HNS,
+        buffer_duration_hns: buffer_hns,
     };
     client
         .initialize_client(&format, direction, mode, None)
@@ -273,6 +281,16 @@ impl AudioCapture for Wasapi {
             Ok((dev, id))
         })?;
         WasapiCapture::open(kind, dev, id, rate)
+    }
+
+    fn input(&self, spec: Option<&str>) -> Result<Box<dyn InputStream>> {
+        let (dev, id) = on_com_thread(|| {
+            let listed = list()?;
+            let dev = listed.table.find(DeviceKind::Mic, spec)?.clone();
+            let id = listed.id(&dev).to_string();
+            Ok((dev, id))
+        })?;
+        WasapiInput::open(dev, id)
     }
 }
 
@@ -414,6 +432,84 @@ impl Drop for Loopback {
     }
 }
 
+struct WasapiInput {
+    name: String,
+    rate: u32,
+    channels: u16,
+    pieces: Receiver<std::result::Result<Vec<i16>, String>>,
+    stop: Arc<AtomicBool>,
+    worker: Option<JoinHandle<()>>,
+}
+
+impl WasapiInput {
+    fn open(dev: Endpoint, id: String) -> Result<Box<dyn InputStream>> {
+        let (rate, channels) = (dev.rate, dev.inputs);
+        if channels == 0 {
+            return Err(failed(format!("'{}' has no input channels", dev.name)));
+        }
+        let (tx, pieces) = mpsc::channel();
+        let stop = Arc::new(AtomicBool::new(false));
+        let halt = stop.clone();
+        let worker = spawn_stream(
+            move || {
+                let stream = open_stream(&id, Direction::Capture, rate, channels, BUFFER_HNS)?;
+                let client = stream.client.get_audiocaptureclient().map_err(failed)?;
+                Ok((stream, client))
+            },
+            move |stream, client: &AudioCaptureClient| {
+                // at least one frame: a 0-byte piece would never leave the reading loop
+                let piece = (rate as usize * BLOCK_MS / 1000).max(1) * usize::from(channels) * 2;
+                if let Err(e) = read_pieces(stream, client, piece, &tx, &halt) {
+                    let _ = tx.send(Err(e));
+                }
+            },
+        )?;
+        Ok(Box::new(WasapiInput {
+            name: dev.name,
+            rate,
+            channels,
+            pieces,
+            stop,
+            worker: Some(worker),
+        }))
+    }
+}
+
+impl InputStream for WasapiInput {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn rate(&self) -> u32 {
+        self.rate
+    }
+
+    fn channels(&self) -> u16 {
+        self.channels
+    }
+
+    fn read(&mut self) -> Result<Vec<i16>> {
+        match self
+            .pieces
+            .recv_timeout(Duration::from_millis(u64::from(POLL)))
+        {
+            Ok(Ok(pcm)) => Ok(pcm),
+            Ok(Err(e)) => Err(failed(e)),
+            Err(RecvTimeoutError::Timeout) => Ok(Vec::new()),
+            Err(RecvTimeoutError::Disconnected) => Err(failed("the input device stopped")),
+        }
+    }
+}
+
+impl Drop for WasapiInput {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
+    }
+}
+
 struct WasapiCapture {
     kind: &'static str,
     pieces: Receiver<std::result::Result<Vec<i16>, String>>,
@@ -436,7 +532,8 @@ impl WasapiCapture {
         let device_rate = dev.rate;
         let worker = spawn_stream(
             move || {
-                let stream = open_stream(&id, Direction::Capture, device_rate, channels)?;
+                let stream =
+                    open_stream(&id, Direction::Capture, device_rate, channels, BUFFER_HNS)?;
                 let client = stream.client.get_audiocaptureclient().map_err(failed)?;
                 Ok((stream, client))
             },
@@ -539,7 +636,17 @@ impl AudioOutput for Wasapi {
             let id = listed.id(&dev).to_string();
             Ok((dev, id))
         })?;
-        WasapiOutput::open(dev, id)
+        WasapiOutput::open(dev, id, BUFFER_HNS)
+    }
+
+    fn live_output(&self, spec: Option<&str>) -> Result<Box<dyn OutputStream>> {
+        let (dev, id) = on_com_thread(|| {
+            let listed = list()?;
+            let dev = listed.table.find(DeviceKind::Out, speakers(spec))?.clone();
+            let id = listed.id(&dev).to_string();
+            Ok((dev, id))
+        })?;
+        WasapiOutput::open(dev, id, LIVE_BUFFER_HNS)
     }
 
     fn default_output(&self) -> Result<String> {
@@ -565,7 +672,7 @@ struct WasapiOutput {
 }
 
 impl WasapiOutput {
-    fn open(dev: Endpoint, id: String) -> Result<Box<dyn OutputStream>> {
+    fn open(dev: Endpoint, id: String, buffer_hns: i64) -> Result<Box<dyn OutputStream>> {
         let (rate, channels) = (dev.rate, dev.outputs);
         if channels == 0 {
             return Err(failed(format!("'{}' has no output channels", dev.name)));
@@ -576,7 +683,7 @@ impl WasapiOutput {
         let seen = error.clone();
         let worker = spawn_stream(
             move || {
-                let stream = open_stream(&id, Direction::Render, rate, channels)?;
+                let stream = open_stream(&id, Direction::Render, rate, channels, buffer_hns)?;
                 let client = stream.client.get_audiorenderclient().map_err(failed)?;
                 Ok((stream, client))
             },

@@ -8,7 +8,9 @@ pub mod device;
 pub mod fake;
 mod hotkeys;
 mod keys;
+mod passthrough;
 pub mod process;
+mod relay;
 mod route;
 mod unsupported;
 mod virtual_mic;
@@ -20,10 +22,12 @@ use std::fmt;
 
 pub use audio::{
     AudioCapture, AudioOutput, Capture, CaptureKind, CaptureSource, DeviceKind, Devices,
-    OutputStream,
+    InputStream, OutputStream,
 };
 pub use hotkeys::{Callback, HotkeyRegistration, Hotkeys, PTT_KEYS, VK_LCONTROL, VK_RCONTROL};
 pub use keys::KeyStore;
+pub use passthrough::{Closed, Passthrough, PassthroughCore};
+pub use relay::{Followed, Level, RaiseOwn, Relay, RelayCore};
 pub use route::AppRouter;
 pub use unsupported::NotSupported;
 pub use virtual_mic::VirtualMic;

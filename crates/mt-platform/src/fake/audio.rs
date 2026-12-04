@@ -1,13 +1,16 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
 
 use super::{find, lock};
 use crate::{
     AudioCapture, AudioOutput, Capture, CaptureKind, CaptureSource, DeviceKind, Devices,
-    OutputStream, PlatformError, Result,
+    InputStream, OutputStream, PlatformError, Result,
 };
 
-/// Devices, captures and outputs: captures read what the test fed per kind, outputs keep what was written.
+/// Devices, captures, inputs and outputs: captures read what the test fed per kind, inputs what it fed per device,
+/// outputs keep what was written and take as long to write as the frames last, as a device does.
 #[derive(Clone, Default)]
 pub struct FakeAudio {
     state: Arc<Mutex<State>>,
@@ -23,6 +26,10 @@ struct State {
     opened: Vec<(CaptureSource, u32)>,
     format: Option<(u32, u16)>,
     played: BTreeMap<String, Vec<i16>>,
+    input_format: Option<(u32, u16)>,
+    input_fed: BTreeMap<String, VecDeque<Vec<i16>>>,
+    default_output: Option<String>,
+    outputs: Vec<String>,
 }
 
 impl State {
@@ -95,6 +102,30 @@ impl FakeAudio {
         lock(&self.state).format = Some((rate, channels));
     }
 
+    /// Rate and channels of the inputs opened from now on (48 kHz mono until set).
+    pub fn set_input_format(&self, rate: u32, channels: u16) {
+        lock(&self.state).input_format = Some((rate, channels));
+    }
+
+    /// The next block of interleaved frames an input of this device (its full name) reads.
+    pub fn feed_input(&self, device: &str, frames: Vec<i16>) {
+        lock(&self.state)
+            .input_fed
+            .entry(device.to_string())
+            .or_default()
+            .push_back(frames);
+    }
+
+    /// What `default_output` says from now on (the first output device until set), even a name not listed.
+    pub fn set_default_output(&self, name: &str) {
+        lock(&self.state).default_output = Some(name.to_string());
+    }
+
+    /// Every output device opened, in order.
+    pub fn outputs(&self) -> Vec<String> {
+        lock(&self.state).outputs.clone()
+    }
+
     /// Every capture opened, with its rate, in order.
     pub fn opened(&self) -> Vec<(CaptureSource, u32)> {
         lock(&self.state).opened.clone()
@@ -158,13 +189,29 @@ impl AudioCapture for FakeAudio {
             kind,
         }))
     }
+
+    fn input(&self, spec: Option<&str>) -> Result<Box<dyn InputStream>> {
+        let s = lock(&self.state);
+        if s.unsupported.contains(&CaptureKind::Mic) {
+            return Err(PlatformError::Unsupported("AudioCapture"));
+        }
+        let name = s.open(DeviceKind::Mic, spec)?;
+        let (rate, channels) = s.input_format.unwrap_or((48000, 1));
+        Ok(Box::new(FakeInput {
+            state: self.state.clone(),
+            name,
+            rate,
+            channels,
+        }))
+    }
 }
 
 impl AudioOutput for FakeAudio {
     fn output(&self, spec: Option<&str>) -> Result<Box<dyn OutputStream>> {
-        let s = lock(&self.state);
+        let mut s = lock(&self.state);
         let name = s.open(DeviceKind::Out, spec)?;
         let (rate, channels) = s.format.unwrap_or((48000, 2));
+        s.outputs.push(name.clone());
         Ok(Box::new(FakeOutput {
             state: self.state.clone(),
             name,
@@ -174,11 +221,10 @@ impl AudioOutput for FakeAudio {
     }
 
     fn default_output(&self) -> Result<String> {
-        Ok(lock(&self.state)
-            .devices
-            .out
-            .first()
-            .cloned()
+        let s = lock(&self.state);
+        Ok(s.default_output
+            .clone()
+            .or_else(|| s.devices.out.first().cloned())
             .unwrap_or_default())
     }
 }
@@ -195,6 +241,39 @@ impl Capture for FakeCapture {
             .get_mut(&self.kind)
             .and_then(VecDeque::pop_front)
             .ok_or_else(|| PlatformError::Failed("fake capture: no more audio".into()))
+    }
+}
+
+struct FakeInput {
+    state: Arc<Mutex<State>>,
+    name: String,
+    rate: u32,
+    channels: u16,
+}
+
+impl InputStream for FakeInput {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn rate(&self) -> u32 {
+        self.rate
+    }
+
+    fn channels(&self) -> u16 {
+        self.channels
+    }
+
+    fn read(&mut self) -> Result<Vec<i16>> {
+        let fed = lock(&self.state)
+            .input_fed
+            .get_mut(&self.name)
+            .and_then(VecDeque::pop_front);
+        Ok(fed.unwrap_or_else(|| {
+            // nothing fed yet: empty after a short wait, as a device that delivers nothing
+            thread::sleep(Duration::from_millis(5));
+            Vec::new()
+        }))
     }
 }
 
@@ -224,6 +303,11 @@ impl OutputStream for FakeOutput {
             .entry(self.name.clone())
             .or_default()
             .extend_from_slice(frames);
+        // a loop that writes, as a player or a pipe does, must not spin through memory
+        let n = frames.len() / usize::from(self.channels.max(1));
+        thread::sleep(Duration::from_secs_f64(
+            n as f64 / f64::from(self.rate.max(1)),
+        ));
         Ok(())
     }
 }

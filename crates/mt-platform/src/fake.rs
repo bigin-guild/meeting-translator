@@ -1,6 +1,7 @@
 //! In-memory fakes of every trait, for tests without devices, cables or other apps. Each is a cheap `Clone` handle
 //! over shared state, so a test keeps one to drive and inspect while the code under test owns another. Nothing
-//! reads a clock or starts a thread; maps are sorted, so results come in a fixed order.
+//! reads a clock or starts a thread (an output only sleeps for as long as what it wrote lasts); maps are sorted, so
+//! results come in a fixed order.
 
 mod audio;
 mod hotkeys;
