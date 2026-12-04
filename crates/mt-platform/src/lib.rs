@@ -8,6 +8,7 @@ pub mod device;
 pub mod fake;
 mod hotkeys;
 mod keys;
+pub mod process;
 mod route;
 mod unsupported;
 mod virtual_mic;
