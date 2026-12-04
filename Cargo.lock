@@ -279,6 +279,7 @@ dependencies = [
 name = "mt-dsp"
 version = "0.0.0"
 dependencies = [
+ "mt-core",
  "serde_json",
  "soxr-sys",
 ]
