@@ -308,6 +308,8 @@ async fn servers(script: Script, synth: Synth, live: Arc<Mutex<Live>>) -> Server
         live,
         replayers: Replayers::default(),
         clock: Arc::new(move || 1000.0 + start.elapsed().as_secs_f64()),
+        echo: None,
+        on_tokens: None,
     };
     Servers { cfg, conns, tts }
 }

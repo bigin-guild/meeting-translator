@@ -10,6 +10,7 @@ use std::thread;
 use std::time::Duration;
 
 use futures_util::{FutureExt, StreamExt, stream};
+use mt_core::echoguard::EchoGuard;
 use mt_core::events::{Direction, Event, Played};
 use mt_dsp::echo::Reference;
 use mt_dsp::{OwnVoice, Pacing, Player, Resampler, Sink, Translating};
@@ -33,7 +34,9 @@ use super::{
 };
 use crate::soniox::Repair;
 use crate::soniox::client::{AudioError, Count, Meter, Options, Server};
-use crate::soniox::speak::{Emit, Flush, Live, PitchSource, Replayers, Speak, speak};
+use crate::soniox::speak::{
+    Echo, Emit, Flush, Live, OnTokens, PitchSource, Replayers, Speak, speak,
+};
 use crate::soniox::tts::{OUT_RATE, TtsServer};
 
 /// `on_event(direction, event)`, called from the session's thread and the player's.
@@ -103,6 +106,8 @@ struct Ctx {
     platform: Platform,
     clock: Clock,
     on_event: OnEvent,
+    /// What the Listen direction recognized: the Speak direction drops it when the mic hears it again.
+    echo_guard: Arc<EchoGuard>,
 }
 
 struct Run {
@@ -163,6 +168,7 @@ impl Session {
                 platform,
                 clock,
                 on_event,
+                echo_guard: Arc::default(),
             }),
             handle,
             runs: Mutex::default(),
@@ -205,6 +211,11 @@ impl Session {
         lock(&self.players[slot(dir)])
             .as_ref()
             .is_some_and(Player::active)
+    }
+
+    /// The guard the Listen direction feeds and the Speak direction asks, for the transcript and the echo gate.
+    pub fn echo_guard(&self) -> Arc<EchoGuard> {
+        self.ctx.echo_guard.clone()
     }
 
     pub fn running(&self, dir: Direction) -> bool {
@@ -646,6 +657,9 @@ async fn body(
     // by Soniox as speech in the target language. Set by the loopback.
     let self_heard = Arc::new(AtomicBool::new(false));
     let filter = Arc::new(Mutex::new(SelfEchoFilter::new(clock.clone())));
+    let listen = dir == Direction::Listen;
+    // Soniox gave audio times: the echo check compares those, not arrival times
+    let timed = Arc::new(AtomicBool::new(false));
     let deliver = {
         let (player, playing, filter, ev, live, shown) = (
             player.clone(),
@@ -655,6 +669,7 @@ async fn body(
             plan.live.clone(),
             shown.clone(),
         );
+        let (guard, timed, clock) = (ctx.echo_guard.clone(), timed.clone(), clock.clone());
         move |e: Event| match e {
             Event::Audio { track, pcm } => {
                 if let Some(p) = &player {
@@ -682,12 +697,54 @@ async fn body(
                 *lock(&shown) = (src.clone(), dst.clone());
                 ev(Event::Target(src, dst));
             }
-            e => ev(e),
+            e => {
+                if listen {
+                    let untimed = !timed.load(Ordering::SeqCst);
+                    match &e {
+                        Event::Src(t) | Event::Same(t) if untimed => guard.heard(t, clock(), None),
+                        // someone in the meeting is speaking now
+                        Event::SrcPartial(t) | Event::DstPartial(t) if untimed && !t.is_empty() => {
+                            guard.activity(clock())
+                        }
+                        Event::Endpoint => guard.boundary(),
+                        _ => {}
+                    }
+                }
+                ev(e)
+            }
         }
     };
+    let on_tokens: OnTokens = {
+        let (guard, timed, ev, clock) = (
+            ctx.echo_guard.clone(),
+            timed.clone(),
+            ev.clone(),
+            clock.clone(),
+        );
+        Arc::new(move |finals, heard| {
+            timed.store(true, Ordering::SeqCst);
+            if listen {
+                for (text, a, b) in finals {
+                    guard.heard(text, clock(), Some((*a, *b)));
+                }
+                // unstable words too: someone in the meeting is speaking
+                for &(a, b) in heard {
+                    guard.heard_speech(a, b, clock());
+                }
+            } else if !finals.is_empty() {
+                // the Speak direction: captions and transcript judge its words by these times
+                let start = finals.iter().map(|f| f.1).fold(f64::INFINITY, f64::min);
+                let end = finals.iter().map(|f| f.2).fold(f64::NEG_INFINITY, f64::max);
+                ev(Event::Span(start, end));
+            }
+        })
+    };
+    let echo: Option<Echo> = (!listen).then(|| {
+        let (guard, clock) = (ctx.echo_guard.clone(), clock.clone());
+        Arc::new(move |text: &str, span| guard.is_echo(text, clock(), false, None, span)) as Echo
+    });
     let emit: Emit = {
         let (self_heard, clock) = (self_heard.clone(), clock.clone());
-        let listen = dir == Direction::Listen;
         Arc::new(move |e: Event| {
             if listen && self_heard.load(Ordering::SeqCst) {
                 let hearing = matches!(e, Event::Same(_) | Event::SamePartial(_))
@@ -796,6 +853,8 @@ async fn body(
             failed: AtomicBool::new(false),
             emit,
             ev: ev.clone(),
+            echo,
+            on_tokens,
         };
         let mut rec = plan.record_path.as_ref().map(|path| {
             let warn = ev.clone();
@@ -851,6 +910,8 @@ async fn body(
         live: plan.live.clone(),
         replayers: Replayers::default(),
         clock,
+        echo,
+        on_tokens: Some(on_tokens),
     };
     speak(
         cfg,
@@ -882,6 +943,8 @@ struct Press<'a> {
     failed: AtomicBool,
     emit: Emit,
     ev: Emit,
+    echo: Option<Echo>,
+    on_tokens: OnTokens,
 }
 
 impl Press<'_> {
@@ -902,6 +965,8 @@ impl Press<'_> {
             live: self.live.clone(),
             replayers: Replayers::default(),
             clock: self.ctx.clock.clone(),
+            echo: self.echo.clone(),
+            on_tokens: Some(self.on_tokens.clone()),
         };
         (self.ev)(Event::Connect);
         let langs = lock(&self.live)
