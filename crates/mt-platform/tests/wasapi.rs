@@ -82,7 +82,10 @@ fn devices_and_default_output() {
             "No 'out' device matching 'No such device (Orrin)'. Run: python main.py devices".into()
         ))
     );
-    assert!(!Wasapi.supports(mt_platform::CaptureKind::App));
+    assert_eq!(
+        Wasapi.supports(mt_platform::CaptureKind::App),
+        Wasapi.supports(mt_platform::CaptureKind::System)
+    );
     assert!(Wasapi.supports(mt_platform::CaptureKind::Loopback));
 }
 

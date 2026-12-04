@@ -9,10 +9,18 @@ use std::time::{Duration, Instant};
 use mt_dsp::Resampler;
 use wasapi::{
     AudioCaptureClient, AudioClient, AudioRenderClient, DeviceEnumerator, Direction, Handle, Role,
-    SampleType, StreamMode, WaveFormat,
+    SampleType, StreamMode, WasapiError, WaveFormat,
 };
+use windows::Wdk::System::SystemServices::RtlGetVersion;
+use windows::Win32::Foundation::CloseHandle;
+use windows::Win32::Media::Audio::{AUDCLNT_BUFFERFLAGS_SILENT, IAudioCaptureClient};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+};
+use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
 
 use crate::device::{DeviceTable, Endpoint, cable_input, cable_key, cable_mic, is_virtual_mic};
+use crate::process::{self, Drain, OPEN_LIMIT, Process, root_pid, running_apps, supported_build};
 use crate::{
     AudioCapture, AudioOutput, Capture, CaptureKind, CaptureSource, DeviceKind, Devices,
     OutputStream, PlatformError, Result, VirtualMic,
@@ -23,6 +31,7 @@ const CHUNK_MS: usize = 100; // `audio.capture`'s frames_per_buffer
 const SILENT_AFTER: Duration = Duration::from_millis(250);
 const POLL: u32 = 50; // ms: a stream thread looks at its stop flag at least this often
 const DRAIN_LIMIT: Duration = Duration::from_secs(2);
+const PROCESS_BUFFER_HNS: i64 = 2_000_000; // asked of a process-loopback stream; Windows keeps less
 
 /// Windows audio through WASAPI: devices, mic and loopback capture, playback, and the virtual cable's names.
 #[derive(Clone, Copy, Debug, Default)]
@@ -211,7 +220,10 @@ where
 
 impl AudioCapture for Wasapi {
     fn supports(&self, kind: CaptureKind) -> bool {
-        matches!(kind, CaptureKind::Mic | CaptureKind::Loopback)
+        match kind {
+            CaptureKind::Mic | CaptureKind::Loopback => true,
+            CaptureKind::System | CaptureKind::App => supported_build(windows_build()),
+        }
     }
 
     fn devices(&self) -> Result<Devices> {
@@ -223,15 +235,31 @@ impl AudioCapture for Wasapi {
     }
 
     fn running_apps(&self) -> Result<Vec<String>> {
-        Err(PlatformError::Unsupported("AudioCapture"))
+        Ok(running_apps(&processes()))
     }
 
     fn capture(&self, source: &CaptureSource, rate: u32) -> Result<Box<dyn Capture>> {
         let (kind, spec) = match source {
             CaptureSource::Mic(spec) => (DeviceKind::Mic, spec.as_deref()),
             CaptureSource::Loopback(spec) => (DeviceKind::Loopback, spec.as_deref()),
-            CaptureSource::System | CaptureSource::App(_) => {
-                return Err(PlatformError::Unsupported("AudioCapture"));
+            CaptureSource::System => {
+                return capture_process(
+                    std::process::id(),
+                    false,
+                    "toàn bộ âm thanh trừ app này".into(),
+                    rate,
+                );
+            }
+            CaptureSource::App(exe) => {
+                if !self.supports(CaptureKind::App) {
+                    return Err(PlatformError::Unsupported("AudioCapture"));
+                }
+                let pid = root_pid(&processes(), exe).ok_or_else(|| {
+                    failed(format!(
+                        "Không thấy '{exe}' đang chạy. Mở ứng dụng họp trước rồi bấm Bắt đầu."
+                    ))
+                })?;
+                return capture_process(pid, true, format!("app {exe} (pid {pid})"), rate);
             }
         };
         let (dev, id) = on_com_thread(|| {
@@ -241,6 +269,144 @@ impl AudioCapture for Wasapi {
             Ok((dev, id))
         })?;
         WasapiCapture::open(kind, dev, id, rate)
+    }
+}
+
+// The real build number: `GetVersionExW` reports an older Windows to a program without a manifest.
+fn windows_build() -> u32 {
+    let mut v = OSVERSIONINFOW {
+        dwOSVersionInfoSize: size_of::<OSVERSIONINFOW>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: `v` is a valid OSVERSIONINFOW with its size set.
+    let _ = unsafe { RtlGetVersion(&mut v) };
+    v.dwBuildNumber
+}
+
+/// Running processes; none when Windows cannot take the snapshot, as `proc_capture.processes`.
+fn processes() -> Vec<Process> {
+    let mut out = Vec::new();
+    // SAFETY: the snapshot handle is closed once below, and each entry carries its own size.
+    unsafe {
+        let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return out;
+        };
+        let mut e = PROCESSENTRY32W {
+            dwSize: size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        let mut ok = Process32FirstW(snap, &mut e).is_ok();
+        while ok {
+            let len = e
+                .szExeFile
+                .iter()
+                .position(|&c| c == 0)
+                .unwrap_or(e.szExeFile.len());
+            out.push(Process {
+                pid: e.th32ProcessID,
+                parent: e.th32ParentProcessID,
+                exe: String::from_utf16_lossy(&e.szExeFile[..len]),
+            });
+            ok = Process32NextW(snap, &mut e).is_ok();
+        }
+        let _ = CloseHandle(snap);
+    }
+    out
+}
+
+fn capture_process(pid: u32, include: bool, what: String, rate: u32) -> Result<Box<dyn Capture>> {
+    if !supported_build(windows_build()) {
+        return Err(PlatformError::Unsupported("AudioCapture"));
+    }
+    let cap = process::spawn(move || open_loopback(pid, include, rate), rate, OPEN_LIMIT)?;
+    eprintln!("[audio] process loopback: {what}");
+    Ok(Box::new(cap))
+}
+
+// Python's `_check` wording; its three activation steps are one wasapi call here, labelled as its last.
+fn stage<E: Into<WasapiError>>(what: &'static str) -> impl Fn(E) -> String {
+    move |e| match e.into() {
+        WasapiError::Windows(e) => format!("{what} failed: HRESULT 0x{:08X}", e.code().0 as u32),
+        e => format!("{what} failed: {e}"),
+    }
+}
+
+// Balances the reader thread's COM initialization once every COM object made after it is gone.
+struct Com(bool);
+
+impl Drop for Com {
+    fn drop(&mut self) {
+        if self.0 {
+            // SAFETY: balances `initialize_mta` on this thread; the objects made after it were dropped first.
+            unsafe { wasapi::deinitialize() };
+        }
+    }
+}
+
+// Fields drop in order: the capture client, then the client, then COM, after `drop` stopped the stream.
+struct Loopback {
+    capture: IAudioCaptureClient,
+    client: AudioClient,
+    _com: Com,
+}
+
+// A failure at any stage drops what the stages before it made, as `ProcessCapture.__init__` releases them.
+fn open_loopback(pid: u32, include: bool, rate: u32) -> std::result::Result<Loopback, String> {
+    let com = Com(wasapi::initialize_mta().is_ok());
+    let mut client = AudioClient::new_application_loopback_client(pid, include)
+        .map_err(stage("process loopback activation"))?;
+    let format = WaveFormat::new(16, 16, SampleType::Int, rate as usize, 1, None);
+    let mode = StreamMode::PollingShared {
+        autoconvert: true,
+        buffer_duration_hns: PROCESS_BUFFER_HNS,
+    };
+    client
+        .initialize_client(&format, Direction::Capture, mode, None)
+        .map_err(stage("IAudioClient.Initialize"))?;
+    // SAFETY: the client is initialized; the service lives in the same apartment as the client.
+    let capture: IAudioCaptureClient = unsafe { client.as_iaudioclient().GetService() }
+        .map_err(stage("GetService(IAudioCaptureClient)"))?;
+    client.start_stream().map_err(stage("IAudioClient.Start"))?;
+    Ok(Loopback {
+        capture,
+        client,
+        _com: com,
+    })
+}
+
+impl Drain for Loopback {
+    // As `ProcessCapture.read`: a packet flagged silent, or one without data, is zeros.
+    fn read(&mut self) -> std::result::Result<Vec<u8>, String> {
+        let mut out = Vec::new();
+        loop {
+            // SAFETY: GetBuffer's pointer is read only for `frames` mono int16 frames and before ReleaseBuffer.
+            unsafe {
+                let next = self
+                    .capture
+                    .GetNextPacketSize()
+                    .map_err(stage("GetNextPacketSize"))?;
+                if next == 0 {
+                    return Ok(out);
+                }
+                let (mut data, mut frames, mut flags) = (std::ptr::null_mut(), 0u32, 0u32);
+                self.capture
+                    .GetBuffer(&mut data, &mut frames, &mut flags, None, None)
+                    .map_err(stage("GetBuffer"))?;
+                let size = frames as usize * 2;
+                if flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 || data.is_null() {
+                    out.resize(out.len() + size, 0);
+                } else {
+                    out.extend_from_slice(std::slice::from_raw_parts(data, size));
+                }
+                let _ = self.capture.ReleaseBuffer(frames);
+            }
+        }
+    }
+}
+
+impl Drop for Loopback {
+    fn drop(&mut self) {
+        let _ = self.client.stop_stream();
     }
 }
 
