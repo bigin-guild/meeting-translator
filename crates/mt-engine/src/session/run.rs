@@ -12,12 +12,12 @@ use std::time::Duration;
 use futures_util::{FutureExt, StreamExt, stream};
 use mt_core::events::{Direction, Event, Played};
 use mt_dsp::echo::Reference;
-use mt_dsp::{Pacing, Player, Resampler, Sink};
+use mt_dsp::{OwnVoice, Pacing, Player, Resampler, Sink, Translating};
 use mt_platform::device::{cable_input, cable_key, same_device};
 use mt_platform::process::MEETING_APPS;
 use mt_platform::{
-    AppVolume, AudioCapture, AudioOutput, CaptureSource, DeviceKind, Level, OutputStream, RaiseOwn,
-    Relay,
+    AppVolume, AudioCapture, AudioOutput, CaptureSource, Closed, DeviceKind, Level, OutputStream,
+    Passthrough, RaiseOwn, Relay,
 };
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
@@ -26,24 +26,39 @@ use tokio::task::JoinHandle;
 use super::sources::{Captures, cancel_echo, captured};
 use super::{
     Audio, Cancel, Clock, FALLBACK_EVERY_S, FALLBACK_NEED, FOLLOW_EVERY_S, Gain, LOUD_RMS,
-    METER_EVERY_S, Plan, SELF_ECHO_TAIL_S, SelfEchoFilter, VoiceRecorder, WATCH_EVERY_S,
-    WATCH_NEED, amplified, app_playing, cable_level_notes, cable_watch, finalize_on_pause, finish,
-    follow_default, mark_finalize, metered, recorded, with_fallback,
+    METER_EVERY_S, OnDemand, Plan, Recorder, SELF_ECHO_TAIL_S, SelfEchoFilter, Utterance,
+    VoiceRecorder, WATCH_EVERY_S, WATCH_NEED, amplified, app_playing, cable_level_notes,
+    cable_watch, finalize_on_pause, finish, follow_default, mark_finalize, metered, on_demand,
+    own_voice_gate, recorded, with_fallback,
 };
-use crate::soniox::client::{Count, Meter, Options, Server};
-use crate::soniox::speak::{Emit, Flush, PitchSource, Replayers, Speak, speak};
+use crate::soniox::Repair;
+use crate::soniox::client::{AudioError, Count, Meter, Options, Server};
+use crate::soniox::speak::{Emit, Flush, Live, PitchSource, Replayers, Speak, speak};
 use crate::soniox::tts::{OUT_RATE, TtsServer};
 
 /// `on_event(direction, event)`, called from the session's thread and the player's.
 pub type OnEvent = Arc<dyn Fn(Direction, Event) + Send + Sync>;
 
-const SPEAK_MODES: &str = "Chế độ giữ phím và giọng thật của chiều Nói chưa có trong bản Rust.";
+const OWN_VOICE_NEEDS_OUT: &str =
+    "Giọng thật cần chọn nơi phát (CABLE Input) ở tab Thiết bị, mục “Phát giọng dịch vào”.";
 /// How long `shutdown` waits for the runs to close what they opened.
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(5);
 /// How long a run's cleanup waits for its captures to close their devices (a read takes about 100 ms).
 const CAPTURE_CLOSE_WAIT: Duration = Duration::from_secs(2);
 
 type OpenRelay = Arc<dyn Fn(&str, Option<&str>, Level) -> mt_platform::Result<Relay> + Send + Sync>;
+/// (mic, out, closed, own, clock)
+type OpenPassthrough = Arc<
+    dyn Fn(
+            Option<&str>,
+            Option<&str>,
+            Closed,
+            Arc<Mutex<OwnVoice>>,
+            Clock,
+        ) -> mt_platform::Result<Passthrough>
+        + Send
+        + Sync,
+>;
 
 fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
@@ -56,6 +71,7 @@ pub struct Platform {
     output: Arc<dyn AudioOutput>,
     volume: Arc<Mutex<dyn AppVolume>>,
     open_relay: OpenRelay,
+    open_passthrough: OpenPassthrough,
 }
 
 impl Platform {
@@ -65,13 +81,16 @@ impl Platform {
         volume: Arc<Mutex<dyn AppVolume>>,
         raise_own: RaiseOwn,
     ) -> Platform {
-        let relay_audio = audio.clone();
+        let (relay_audio, pass_audio) = (audio.clone(), audio.clone());
         Platform {
             capture: audio.clone(),
             output: audio,
             volume,
             open_relay: Arc::new(move |cable, out, level| {
                 Relay::open(relay_audio.clone(), cable, out, level, raise_own.clone())
+            }),
+            open_passthrough: Arc::new(move |mic, out, closed, own, clock| {
+                Passthrough::open(&*pass_audio, mic, out, closed, 1.0, own, clock)
             }),
         }
     }
@@ -294,6 +313,7 @@ struct Opened {
     speaking: Arc<Mutex<Option<Player>>>,
     relay: Option<Arc<Relay>>,
     follow: Option<JoinHandle<()>>,
+    passthrough: Option<Passthrough>,
 }
 
 impl Drop for Opened {
@@ -415,6 +435,9 @@ async fn run(
     // each capture's thread ends with its current read, which closes its device
     let c = captures.clone();
     finish(move || c.wait(CAPTURE_CLOSE_WAIT)).await;
+    if let Some(p) = opened.passthrough.take() {
+        finish(move || p.close()).await;
+    }
     if let Some(f) = opened.follow.take() {
         // stopped before the relay closes: it may be moving the relay's output
         f.abort();
@@ -495,10 +518,10 @@ async fn body(
     captures: &Captures,
     ev: &Emit,
 ) -> Result<(), String> {
-    if plan.ptt.is_some() || plan.own_voice {
-        return Err(SPEAK_MODES.into());
-    }
     let clock = ctx.clock.clone();
+    if plan.own_voice {
+        return own_voice(ctx, plan, opened, captures, ev).await;
+    }
     if plan.voice_out != "none" && plan.source.is_none() {
         let spec = (plan.voice_out != "speakers").then(|| plan.voice_out.clone());
         let output = ctx.platform.output.clone();
@@ -572,6 +595,30 @@ async fn body(
         }
     }
 
+    // presses still being translated, for your own voice beside push-to-talk
+    let translating: Arc<Mutex<Translating>> = Arc::default();
+    if let Some(held) = plan.ptt.clone()
+        && plan.passthrough
+        && let Some(voice) = &opened.voice
+    {
+        // the meeting hears you as you are, except while translating
+        let player = voice.player.clone();
+        let closed = own_voice_gate(
+            held,
+            Arc::new(move || player.active()),
+            translating.clone(),
+            None,
+            clock.clone(),
+        );
+        match open_passthrough(ctx, plan, closed).await {
+            Ok(p) => opened.passthrough = Some(p),
+            Err(e) => ev(Event::Warning(format!(
+                "Không chuyển được giọng gốc vào {}: {e}",
+                plan.voice_out
+            ))),
+        }
+    }
+
     let player = opened.voice.as_ref().map(|v| v.player.clone());
     // the sentences each player track is about to play, in order: the `played` event says which one went out
     let playing: Arc<Mutex<HashMap<u64, VecDeque<String>>>> = Arc::default();
@@ -592,17 +639,21 @@ async fn body(
         })));
     }
 
+    // the languages the app was last told of: with push-to-talk a press opens its own connection in `Live::langs`, a
+    // switch between presses is told before it
+    let shown = Arc::new(Mutex::new((plan.src.clone(), plan.dst.clone())));
     // our voice plays on the device the capture listens to: what is left of it after the echo subtraction is heard
     // by Soniox as speech in the target language. Set by the loopback.
     let self_heard = Arc::new(AtomicBool::new(false));
     let filter = Arc::new(Mutex::new(SelfEchoFilter::new(clock.clone())));
     let deliver = {
-        let (player, playing, filter, ev, live) = (
+        let (player, playing, filter, ev, live, shown) = (
             player.clone(),
             playing.clone(),
             filter.clone(),
             ev.clone(),
             plan.live.clone(),
+            shown.clone(),
         );
         move |e: Event| match e {
             Event::Audio { track, pcm } => {
@@ -626,6 +677,10 @@ async fn body(
                 if let Some(p) = &player {
                     p.end_sentence(track as usize);
                 }
+            }
+            Event::Target(src, dst) => {
+                *lock(&shown) = (src.clone(), dst.clone());
+                ev(Event::Target(src, dst));
             }
             e => ev(e),
         }
@@ -723,6 +778,48 @@ async fn body(
         METER_EVERY_S,
         clock.clone(),
     );
+    if let Some(held) = plan.ptt.clone() {
+        // a connection to Soniox only while the key is held: nothing is billed in between
+        let press = Press {
+            ctx,
+            src: plan.src.clone(),
+            dst: plan.dst.clone(),
+            voice: plan.voice_name.clone(),
+            terms: plan.terms.clone().unwrap_or_default(),
+            translation_terms: plan.translation_terms.clone().unwrap_or_default(),
+            translate: plan.translate,
+            diarize: plan.diarize,
+            repair: plan.repair.take(),
+            live: plan.live.clone(),
+            shown,
+            translating,
+            failed: AtomicBool::new(false),
+            emit,
+            ev: ev.clone(),
+        };
+        let mut rec = plan.record_path.as_ref().map(|path| {
+            let warn = ev.clone();
+            Recorder::new(path, Some(Box::new(move |m| warn(Event::Warning(m)))))
+        });
+        ev(Event::Started(format!("{}→{}", plan.src, plan.dst)));
+        let out = {
+            let mut write = rec.as_mut().map(|r| move |pcm: &[u8]| r.write(pcm));
+            let sent = write.as_mut().map(|w| w as &mut (dyn FnMut(&[u8]) + Send));
+            on_demand(
+                source,
+                held,
+                |u| press.one(u),
+                OnDemand::default(),
+                clock,
+                sent,
+            )
+            .await
+        };
+        if let Some(r) = rec.as_mut() {
+            r.close();
+        }
+        return out.map_err(|e| e.to_string());
+    }
     if plan.finalize_pause > 0.0 {
         source = finalize_on_pause(source, plan.finalize_pause, LOUD_RMS);
     }
@@ -765,6 +862,154 @@ async fn body(
     )
     .await
     .map_err(|e| e.to_string())
+}
+
+/// What every press of push-to-talk is translated with (`_run`'s `one`).
+struct Press<'a> {
+    ctx: &'a Ctx,
+    src: String,
+    dst: String,
+    voice: String,
+    terms: Vec<String>,
+    translation_terms: Vec<serde_json::Value>,
+    translate: bool,
+    diarize: bool,
+    repair: Option<Repair>,
+    live: Arc<Mutex<Live>>,
+    shown: Arc<Mutex<(String, String)>>,
+    translating: Arc<Mutex<Translating>>,
+    /// The last press failed: the next one that works says `started` again.
+    failed: AtomicBool,
+    emit: Emit,
+    ev: Emit,
+}
+
+impl Press<'_> {
+    async fn one(&self, utterance: Utterance) -> Result<(), AudioError> {
+        let mut options = Options::new(&self.src, &self.dst);
+        options.terms = self.terms.clone();
+        options.translate = self.translate;
+        options.translation_terms = self.translation_terms.clone();
+        options.diarize = self.diarize;
+        options.repair = self.repair.clone();
+        let cfg = Speak {
+            stt: self.ctx.stt.clone(),
+            tts: self.ctx.tts.clone(),
+            api_key: self.ctx.api_key.clone(),
+            options,
+            voice: self.voice.clone(),
+            flush: Flush::default(),
+            live: self.live.clone(),
+            replayers: Replayers::default(),
+            clock: self.ctx.clock.clone(),
+        };
+        (self.ev)(Event::Connect);
+        let langs = lock(&self.live)
+            .langs
+            .clone()
+            .unwrap_or_else(|| (self.src.clone(), self.dst.clone()));
+        if langs != *lock(&self.shown) {
+            (self.emit)(Event::Target(langs.0, langs.1));
+        }
+        let done = {
+            let _counted = Counted::new(&self.translating);
+            speak(
+                cfg,
+                utterance,
+                Box::new(PitchSource::default()),
+                &mut || Box::new(NoMeter),
+                Box::new(|| Box::new(NoMeter)),
+                self.emit.clone(),
+            )
+            .await
+        };
+        match done {
+            // this press failed; the next one tries again
+            Err(e) => {
+                self.failed.store(true, Ordering::SeqCst);
+                (self.ev)(Event::Error(e.to_string()));
+            }
+            Ok(()) => {
+                if self.failed.swap(false, Ordering::SeqCst) {
+                    (self.ev)(Event::Started(format!("{}→{}", self.src, self.dst)));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A press being translated, counted until it ends or is dropped (Python's `finally`).
+struct Counted<'a>(&'a Mutex<Translating>);
+
+impl<'a> Counted<'a> {
+    fn new(translating: &'a Mutex<Translating>) -> Counted<'a> {
+        lock(translating).n += 1;
+        Counted(translating)
+    }
+}
+
+impl Drop for Counted<'_> {
+    fn drop(&mut self) {
+        let mut tr = lock(self.0);
+        tr.n = tr.n.saturating_sub(1);
+    }
+}
+
+fn own_of(plan: &Plan) -> Arc<Mutex<OwnVoice>> {
+    plan.own.clone().unwrap_or_default()
+}
+
+/// Your own voice from the plan's mic to its voice device.
+fn open_passthrough(
+    ctx: &Ctx,
+    plan: &Plan,
+    closed: Closed,
+) -> impl Future<Output = Result<Passthrough, String>> + Send + use<> {
+    let (open, mic, out, own, clock) = (
+        ctx.platform.open_passthrough.clone(),
+        plan.device.clone(),
+        plan.voice_out.clone(),
+        own_of(plan),
+        ctx.clock.clone(),
+    );
+    blocking(move || open(mic.as_deref(), Some(&out), closed, own, clock))
+}
+
+/// "Giọng thật": a straight line from the mic to the meeting; only the level meter hears the 16 kHz capture.
+async fn own_voice(
+    ctx: &Ctx,
+    plan: &mut Plan,
+    opened: &mut Opened,
+    captures: &Captures,
+    ev: &Emit,
+) -> Result<(), String> {
+    if plan.voice_out == "none" {
+        return Err(OWN_VOICE_NEEDS_OUT.into());
+    }
+    let source = match plan.source.take() {
+        Some(make) => make(),
+        None => {
+            opened.passthrough = Some(open_passthrough(ctx, plan, Arc::new(|| false)).await?);
+            captured(
+                ctx.platform.capture.clone(),
+                CaptureSource::Mic(plan.device.clone()),
+                captures,
+            )
+        }
+    };
+    ev(Event::Started("giọng thật".into()));
+    let level = ev.clone();
+    let mut source = metered(
+        source,
+        move |v| level(Event::Level(v)),
+        METER_EVERY_S,
+        ctx.clock.clone(),
+    );
+    while let Some(item) = source.next().await {
+        item.map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 /// The app plays into the cable and nothing of it reaches the speakers: the relay plays it on (turned down by us,

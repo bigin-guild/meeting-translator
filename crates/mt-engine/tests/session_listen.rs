@@ -2,7 +2,7 @@
 //! (its continuous part) and the Listen cases of the session, against fake Soniox STT and TTS servers on 127.0.0.1
 //! (the replies of tests/mock_test.py's `soniox_stt` and `soniox_tts`) and the platform fakes. No real device.
 
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -651,27 +651,4 @@ fn failures_end_the_run() {
     assert_eq!(evs.last(), Some(&Event::Stopped));
     assert!(r.audio.opened().is_empty());
     assert!(ended(&r.session));
-}
-
-#[test]
-fn speak_modes_are_refused() {
-    for ptt in [true, false] {
-        let r = rig(false);
-        let mut plan = Plan::new("vi", "en", "mic", None, CABLE_IN);
-        if ptt {
-            let held = Arc::new(AtomicBool::new(false));
-            plan.ptt = Some(Arc::new(move || held.load(Ordering::SeqCst)));
-        } else {
-            plan.own_voice = true;
-        }
-        r.session.start(Direction::Speak, plan);
-        r.events.wait_kind("stopped", 1);
-        let evs = r.events.all();
-        assert_eq!(
-            errors(&evs),
-            ["Chế độ giữ phím và giọng thật của chiều Nói chưa có trong bản Rust."]
-        );
-        assert_eq!(kinds(&evs), ["error", "stopped"]);
-        assert!(r.audio.opened().is_empty() && r.audio.outputs().is_empty());
-    }
 }

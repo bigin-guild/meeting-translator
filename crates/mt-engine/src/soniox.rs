@@ -9,7 +9,7 @@ pub mod tracks;
 pub mod tts;
 
 use std::fmt;
-use std::sync::{Arc, mpsc};
+use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::thread;
 use std::time::Duration;
 
@@ -115,12 +115,14 @@ pub enum RepairError {
 pub type RepairFn = dyn Fn(&RepairRequest) -> Result<String, RepairError> + Send + Sync;
 
 /// A repair for sentences misheard at their start (`_Mishear`), with the target language and the monotonic clock
-/// (seconds) the `ms` of the `mishear` event is measured on.
+/// (seconds) the `ms` of the `mishear` event is measured on. A clone shares the same repair and clock (one per
+/// connection of a run).
+#[derive(Clone)]
 pub struct Repair {
     repair: Arc<RepairFn>,
     dst: String,
     timeout: Duration,
-    clock: Box<dyn Fn() -> f64 + Send>,
+    clock: Arc<Mutex<Box<dyn Fn() -> f64 + Send>>>,
 }
 
 impl Repair {
@@ -129,8 +131,12 @@ impl Repair {
             repair,
             dst: dst.to_string(),
             timeout: Duration::from_secs_f64(MISHEAR_TIMEOUT_S),
-            clock,
+            clock: Arc::new(Mutex::new(clock)),
         }
+    }
+
+    fn now(&self) -> f64 {
+        (self.clock.lock().unwrap_or_else(PoisonError::into_inner))()
     }
 
     pub fn timeout(mut self, timeout: Duration) -> Self {
@@ -411,7 +417,7 @@ impl MishearCheck {
 
     fn resolve(&mut self, out: &mut dyn FnMut(Output)) {
         let Some(h) = self.held.take() else { return };
-        let t = (self.repair.clock)();
+        let t = self.repair.now();
         let req = RepairRequest {
             before: h.before.clone(),
             head: h.head.clone(),
@@ -430,7 +436,7 @@ impl MishearCheck {
             ),
             Err(RepairError::Failed(why)) => (None, Some(why)),
         };
-        let ms = (((self.repair.clock)() - t) * 1000.0).round_ties_even() as i64;
+        let ms = ((self.repair.now() - t) * 1000.0).round_ties_even() as i64;
         out(Output::Event(Event::Mishear(Box::new(Mishear {
             before: h.before,
             head: h.head,
