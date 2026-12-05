@@ -1113,6 +1113,102 @@ def test_soniox_client_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_client case id was accepted")
 
 
+OPENAI_RT_SCENARIOS = {"session", "listen", "from-mock-test", "want-audio", "no-audio", "near-field",
+                       "no-noise-reduction", "transcribe-model", "error-event", "unknown-event", "missing-delta",
+                       "vi-diacritics", "drain", "server-closes", "clean-end", "server-closes-error", "connection-lost",
+                       "closed-early", "hold", "audio-fails"}
+
+
+def test_openai_rt_golden_matches_python():
+    from golden.openai_rt_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def mock_openai_deltas(source: str) -> set:
+    """The transcript deltas the fake OpenAI server of tests/mock_test.py sends."""
+    fn = next(n for n in ast.parse(source).body if isinstance(n, ast.AsyncFunctionDef) and n.name == "openai_rt")
+    return {v.value for node in ast.walk(fn) if isinstance(node, ast.Dict)
+            for k, v in zip(node.keys, node.values)
+            if isinstance(k, ast.Constant) and k.value == "delta" and isinstance(v, ast.Constant)}
+
+
+def test_openai_rt_corpus_covers_the_scenarios():
+    from golden.openai_rt_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert OPENAI_RT_SCENARIOS <= tags, f"missing: {sorted(OPENAI_RT_SCENARIOS - tags)}"
+    sent = mock_openai_deltas((HERE / "mock_test.py").read_text(encoding="utf-8"))
+    assert sent, "read no transcript delta from mock_test.py"
+    mocked = [c for c in corpus["sessions"] if "from-mock-test" in c["tags"]]
+    runs = {(c["dst"], c["want_audio"], c["near_field"]) for c in mocked}
+    assert {("en", True, True), ("vi", False, False)} <= runs, runs  # mock_test's speak and listen runs
+    for c in mocked:
+        deltas = {m.get("delta") for s in c["server"] for m in s.get("send", [])}
+        assert sent <= deltas or c["dst"] != "en", f"{c['id']}: mock_test deltas missing: {sorted(sent - deltas)}"
+        sends = [m for s in c["server"] for m in s.get("send", [])]
+        assert any("audio" in m for m in sends) and sends[-1] == {"type": "session.closed"}, c["id"]
+
+
+def test_openai_rt_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import openai_rt_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus["sessions"] = [c for c in corpus["sessions"] if c["id"] in ("mock-speak", "connection-lost")]
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    drifted["sessions"][0]["ops"][3] = ["json", {"type": "session.close"}]
+    problems = g.diff(drifted, current)
+    assert problems and "mock-speak" in problems[0] and "step 3" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded openai_rt output moved without a new baseline")
+    fewer = dict(corpus, sessions=corpus["sessions"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["sessions"]] == ["mock-speak", "connection-lost"], grown["sessions"]
+
+
+def test_openai_rt_bad_corpus_is_refused():
+    from golden import openai_rt_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "server-closes-normally")
+    bad = {
+        "an unknown audio item": dict(base, id="bad", audio=["silence"]),
+        "a finalize (OpenAI has none)": dict(base, id="bad", audio=["finalize"]),
+        "audio after a hold": dict(base, id="bad", audio=["hold", {"pcm": 2, "seed": 0}]),
+        "a step that never runs": dict(base, id="bad", server=[{"after": 9, "close": 1000}]),
+        "an unknown step field": dict(base, id="bad", server=[{"after": 4, "close": 1000, "wait": 1}]),
+        "an end before the audio is sent": dict(base, id="bad", server=[{"after": 1, "close": 1000}]),
+        "a hold that nothing ends": dict(base, id="bad", audio=[{"pcm": 2, "seed": 0}, "hold"], server=[]),
+        "a long drain": dict(base, id="bad", server=[], drain_s=15.0),
+        "an int drain": dict(base, id="bad", drain_s=1),
+        "an unknown field": dict(base, id="bad", voice="alloy"),
+        "a float after": dict(base, id="bad", server=[{"after": 4.0, "close": 1000}]),
+        "a bool after": dict(base, id="bad", server=[{"after": True, "send": []}, {"after": 4, "close": 1000}]),
+        "a float close": dict(base, id="bad", server=[{"after": 4, "close": 1000.0}]),
+        "drop false": dict(base, id="bad", server=[{"after": 4, "drop": False}]),
+        "a missing field": {k: v for k, v in dict(base, id="bad").items() if k != "near_field"},
+        "a step racing the close failing audio makes": dict(
+            base, id="bad", audio=[{"pcm": 2, "seed": 0}, {"fail": "x"}], server=[{"after": 2, "close": 1000}]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build(dict(corpus, sessions=[case]))
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a session with {what} was accepted")
+    try:
+        g.build(dict(corpus, sessions=[base, base]))
+    except ValueError as e:
+        assert "server-closes-normally" in str(e), e
+    else:
+        raise AssertionError("a repeated openai_rt case id was accepted")
+
+
 SONIOX_TTS_SCENARIOS = {"one-sentence", "cold", "from-mock-test", "sentences", "warm", "speed-clamp", "speed-round",
                         "voice-override", "language-override", "empty-voice", "other-stream", "no-stream-id",
                         "input-rounding", "keepalive", "idle", "wrong-voice", "server-error", "server-closes",
@@ -2634,7 +2730,7 @@ def test_devices_bad_corpus_is_refused():
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch", "echo", "devices", "hotkeys")
+                  "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt")
 
 
 def write_golden(args: list[str]) -> Path:
