@@ -63,6 +63,56 @@
                  {"text": "<end>", "is_final": true}]}
     ]}
    ]
+  },
+  {
+   "id": "openai-speak",
+   "tags": ["mock-openai-speak"],
+   "engine": "openai",
+   "cmd": "speak",
+   "args": [],
+   "wav": {"rate": 48000, "channels": 2, "frames": 72000, "frame": [16, 32]},
+   "stt": [
+    {"after_bytes": 24000, "send": [
+     {"type": "session.input_transcript.delta", "delta": "Xin chào mọi người. "},
+     {"type": "session.output_transcript.delta", "delta": "Hello "},
+     {"type": "session.output_transcript.delta", "delta": "everyone. "},
+     {"type": "session.output_audio.delta", "delta": "<pcm_200ms>"}
+    ]}
+   ]
+  },
+  {
+   "id": "openai-listen",
+   "tags": ["mock-openai-listen"],
+   "engine": "openai",
+   "cmd": "listen",
+   "args": [],
+   "wav": {"rate": 48000, "channels": 2, "frames": 72000, "frame": [16, 32]},
+   "stt": [
+    {"after_bytes": 24000, "send": [
+     {"type": "session.input_transcript.delta", "delta": "Xin chào mọi người. "},
+     {"type": "session.output_transcript.delta", "delta": "Hello "},
+     {"type": "session.output_transcript.delta", "delta": "everyone. "},
+     {"type": "session.output_audio.delta", "delta": "<pcm_200ms>"}
+    ]}
+   ]
+  },
+  {
+   "id": "openai-error-and-unfinished",
+   "tags": ["error", "unfinished"],
+   "engine": "openai",
+   "cmd": "listen",
+   "args": ["--src", "vi", "--dst", "en", "--terms", "Acme"],
+   "wav": {"rate": 24000, "channels": 1, "frames": 36000, "frame": [-40]},
+   "stt": [
+    {"after_bytes": 9600, "send": [
+     {"type": "session.input_transcript.delta", "delta": "Báo cáo quý hai. Doanh"},
+     {"type": "session.output_transcript.delta", "delta": "The second quarter report. Reve"}
+    ]},
+    {"after_bytes": 30000, "send": [
+     {"type": "error", "error": {"code": "rate_limited", "message": "Slow down."}},
+     {"type": "session.output_transcript.delta", "delta": "nue is up"}
+    ]}
+   ]
   }
  ]
 }

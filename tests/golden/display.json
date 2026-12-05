@@ -1,0 +1,362 @@
+{
+ "source": "mt/text.py",
+ "baseline": "python-baseline-2026-12-03",
+ "display": [
+  {
+   "id": "partial-then-final",
+   "src": "en",
+   "dst": "vi",
+   "columns": 80,
+   "ops": [
+    [
+     "src_partial",
+     "Good mor",
+     ""
+    ],
+    [
+     "dst_partial",
+     "Chào buổi",
+     "\r\u001b[2KVI > Chào buổi"
+    ],
+    [
+     "dst_partial",
+     "Chào buổi sáng",
+     "\r\u001b[2KVI > Chào buổi sáng"
+    ],
+    [
+     "src",
+     "Good morning.",
+     "\r\u001b[2KVI > Chào buổi sáng"
+    ],
+    [
+     "dst",
+     "Chào buổi sáng.",
+     "\r\u001b[2KVI > Chào buổi sáng."
+    ],
+    [
+     "endpoint",
+     "",
+     "\r\u001b[2K\u001b[2mEN | Good morning.\u001b[0m\nVI | Chào buổi sáng.\n"
+    ],
+    [
+     "close",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "pending-and-partial",
+   "src": "vi",
+   "dst": "en",
+   "columns": 60,
+   "ops": [
+    [
+     "dst",
+     "The plan is",
+     "\r\u001b[2KEN > The plan is"
+    ],
+    [
+     "dst_partial",
+     " ready for",
+     "\r\u001b[2KEN > The plan is ready for"
+    ],
+    [
+     "dst",
+     " ready for review. Next we",
+     "\r\u001b[2KEN | The plan is ready for review.\n\r\u001b[2KEN > Next we"
+    ],
+    [
+     "dst_partial",
+     " ship",
+     "\r\u001b[2KEN > Next we ship"
+    ],
+    [
+     "endpoint",
+     "",
+     "\r\u001b[2KEN | Next we\n\r\u001b[2KEN > ship"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2K"
+    ]
+   ]
+  },
+  {
+   "id": "tail-cut-to-width",
+   "src": "en",
+   "dst": "vi",
+   "columns": 40,
+   "ops": [
+    [
+     "dst_partial",
+     "Một câu rất dài về kế hoạch phát hành phiên bản mới của nhóm sản phẩm",
+     "\r\u001b[2KVI > h phiên bản mới của nhóm sản phẩm"
+    ],
+    [
+     "dst_partial",
+     "Một câu rất dài về kế hoạch phát hành phiên bản mới của nhóm sản phẩm trong quý",
+     "\r\u001b[2KVI > n mới của nhóm sản phẩm trong quý"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2K"
+    ]
+   ]
+  },
+  {
+   "id": "narrow-console-keeps-twenty",
+   "src": "en",
+   "dst": "vi",
+   "columns": 10,
+   "ops": [
+    [
+     "dst_partial",
+     "abcdefghijklmnopqrstuvwxyz0123456789",
+     "\r\u001b[2KVI > qrstuvwxyz0123456789"
+    ],
+    [
+     "dst",
+     "Done.",
+     "\r\u001b[2KVI > Done."
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2KVI | Done.\n"
+    ]
+   ]
+  },
+  {
+   "id": "long-label",
+   "src": "en",
+   "dst": "zh-hant",
+   "columns": 32,
+   "ops": [
+    [
+     "dst_partial",
+     "一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十",
+     "\r\u001b[2KZH-HANT > 一二三四五六七八九十一二三四五六七八九十"
+    ],
+    [
+     "endpoint",
+     "",
+     "\r\u001b[2KZH-HANT > 一二三四五六七八九十一二三四五六七八九十"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2K"
+    ]
+   ]
+  },
+  {
+   "id": "newlines-and-leading-space",
+   "src": "en",
+   "dst": "vi",
+   "columns": 80,
+   "ops": [
+    [
+     "dst_partial",
+     "　 first\nsecond\r\nthird",
+     "\r\u001b[2KVI > first second\r third"
+    ],
+    [
+     "dst_partial",
+     "   ",
+     "\r\u001b[2K"
+    ],
+    [
+     "dst_partial",
+     "",
+     ""
+    ],
+    [
+     "dst",
+     "\nXong",
+     "\r\u001b[2KVI > Xong"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2KVI | Xong\n"
+    ]
+   ]
+  },
+  {
+   "id": "same-is-shown-as-translation",
+   "src": "en",
+   "dst": "vi",
+   "columns": 80,
+   "ops": [
+    [
+     "dst_partial",
+     "Hello",
+     "\r\u001b[2KVI > Hello"
+    ],
+    [
+     "same",
+     "Cảm ơn nhé.",
+     "\r\u001b[2KVI > Cảm ơn nhé."
+    ],
+    [
+     "same",
+     " Còn",
+     "\r\u001b[2KVI | Cảm ơn nhé.\n\r\u001b[2KVI > Còn"
+    ],
+    [
+     "endpoint",
+     "",
+     "\r\u001b[2KVI | Còn\n"
+    ],
+    [
+     "close",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "error-while-live",
+   "src": "en",
+   "dst": "vi",
+   "columns": 80,
+   "ops": [
+    [
+     "dst_partial",
+     "Đang dịch",
+     "\r\u001b[2KVI > Đang dịch"
+    ],
+    [
+     "error",
+     "Soniox 503: Service unavailable",
+     "\r\u001b[2K\u001b[31m!! Soniox 503: Service unavailable\u001b[0m\n\r\u001b[2KVI > Đang dịch"
+    ],
+    [
+     "speaker",
+     "2",
+     ""
+    ],
+    [
+     "dst_partial",
+     "Đang dịch tiếp",
+     "\r\u001b[2KVI > Đang dịch tiếp"
+    ],
+    [
+     "language",
+     "vi",
+     ""
+    ],
+    [
+     "error",
+     "Lỗi kết nối",
+     "\r\u001b[2K\u001b[31m!! Lỗi kết nối\u001b[0m\n\r\u001b[2KVI > Đang dịch tiếp"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2K"
+    ]
+   ]
+  },
+  {
+   "id": "src-pending-is-not-shown",
+   "src": "en",
+   "dst": "vi",
+   "columns": 80,
+   "ops": [
+    [
+     "src",
+     "This sentence is not finished",
+     ""
+    ],
+    [
+     "src",
+     " yet. And this one",
+     "\u001b[2mEN | This sentence is not finished yet.\u001b[0m\n"
+    ],
+    [
+     "endpoint",
+     "",
+     "\u001b[2mEN | And this one\u001b[0m\n"
+    ],
+    [
+     "close",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "close-with-pending",
+   "src": "en",
+   "dst": "vi",
+   "columns": 80,
+   "ops": [
+    [
+     "src",
+     "Last words",
+     ""
+    ],
+    [
+     "dst",
+     "Lời cuối",
+     "\r\u001b[2KVI > Lời cuối"
+    ],
+    [
+     "dst_partial",
+     " cùng",
+     "\r\u001b[2KVI > Lời cuối cùng"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2K\u001b[2mEN | Last words\u001b[0m\nVI | Lời cuối\n"
+    ]
+   ]
+  },
+  {
+   "id": "run-on-sentence",
+   "src": "en",
+   "dst": "vi",
+   "columns": 50,
+   "ops": [
+    [
+     "dst",
+     "và rồi chúng tôi đi tiếp qua cầu và rồi chúng tôi đi tiếp qua sông và rồi chúng tôi đi tiếp qua núi và rồi chúng tôi đi tiếp qua đồi và rồi chúng tôi đi tiếp qua rừng và rồi chúng tôi đi tiếp qua",
+     "\r\u001b[2KVI >  tiếp qua rừng và rồi chúng tôi đi tiếp qua"
+    ],
+    [
+     "dst",
+     " làng và rồi",
+     "\r\u001b[2KVI > ng và rồi chúng tôi đi tiếp qua làng và rồi"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2KVI | và rồi chúng tôi đi tiếp qua cầu và rồi chúng tôi đi tiếp qua sông và rồi chúng tôi đi tiếp qua núi và rồi chúng tôi đi tiếp qua đồi và rồi chúng tôi đi tiếp qua rừng và rồi chúng tôi đi tiếp qua làng và rồi\n"
+    ]
+   ]
+  },
+  {
+   "id": "decomposed-vietnamese-cut",
+   "src": "en",
+   "dst": "vi",
+   "columns": 30,
+   "ops": [
+    [
+     "dst_partial",
+     "Tiếng Việt có dấu tách riêng",
+     "\r\u001b[2KVI > t có dấu tách riêng"
+    ],
+    [
+     "close",
+     "",
+     "\r\u001b[2K"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "display": [
+  {"id": "partial-then-final", "src": "en", "dst": "vi", "columns": 80, "events": [
+   ["src_partial", "Good mor"],
+   ["dst_partial", "Chào buổi"],
+   ["dst_partial", "Chào buổi sáng"],
+   ["src", "Good morning."],
+   ["dst", "Chào buổi sáng."],
+   ["endpoint", ""]
+  ]},
+  {"id": "pending-and-partial", "src": "vi", "dst": "en", "columns": 60, "events": [
+   ["dst", "The plan is"],
+   ["dst_partial", " ready for"],
+   ["dst", " ready for review. Next we"],
+   ["dst_partial", " ship"],
+   ["endpoint", ""]
+  ]},
+  {"id": "tail-cut-to-width", "src": "en", "dst": "vi", "columns": 40, "events": [
+   ["dst_partial", "Một câu rất dài về kế hoạch phát hành phiên bản mới của nhóm sản phẩm"],
+   ["dst_partial", "Một câu rất dài về kế hoạch phát hành phiên bản mới của nhóm sản phẩm trong quý"]
+  ]},
+  {"id": "narrow-console-keeps-twenty", "src": "en", "dst": "vi", "columns": 10, "events": [
+   ["dst_partial", "abcdefghijklmnopqrstuvwxyz0123456789"],
+   ["dst", "Done."]
+  ]},
+  {"id": "long-label", "src": "en", "dst": "zh-hant", "columns": 32, "events": [
+   ["dst_partial", "一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十"],
+   ["endpoint", ""]
+  ]},
+  {"id": "newlines-and-leading-space", "src": "en", "dst": "vi", "columns": 80, "events": [
+   ["dst_partial", "　 first\nsecond\r\nthird"],
+   ["dst_partial", "   "],
+   ["dst_partial", ""],
+   ["dst", "\nXong"]
+  ]},
+  {"id": "same-is-shown-as-translation", "src": "en", "dst": "vi", "columns": 80, "events": [
+   ["dst_partial", "Hello"],
+   ["same", "Cảm ơn nhé."],
+   ["same", " Còn"],
+   ["endpoint", ""]
+  ]},
+  {"id": "error-while-live", "src": "en", "dst": "vi", "columns": 80, "events": [
+   ["dst_partial", "Đang dịch"],
+   ["error", "Soniox 503: Service unavailable"],
+   ["speaker", "2"],
+   ["dst_partial", "Đang dịch tiếp"],
+   ["language", "vi"],
+   ["error", "Lỗi kết nối"]
+  ]},
+  {"id": "src-pending-is-not-shown", "src": "en", "dst": "vi", "columns": 80, "events": [
+   ["src", "This sentence is not finished"],
+   ["src", " yet. And this one"],
+   ["endpoint", ""]
+  ]},
+  {"id": "close-with-pending", "src": "en", "dst": "vi", "columns": 80, "events": [
+   ["src", "Last words"],
+   ["dst", "Lời cuối"],
+   ["dst_partial", " cùng"]
+  ]},
+  {"id": "run-on-sentence", "src": "en", "dst": "vi", "columns": 50, "events": [
+   ["dst", "và rồi chúng tôi đi tiếp qua cầu và rồi chúng tôi đi tiếp qua sông và rồi chúng tôi đi tiếp qua núi và rồi chúng tôi đi tiếp qua đồi và rồi chúng tôi đi tiếp qua rừng và rồi chúng tôi đi tiếp qua"],
+   ["dst", " làng và rồi"]
+  ]},
+  {"id": "decomposed-vietnamese-cut", "src": "en", "dst": "vi", "columns": 30, "events": [
+   ["dst_partial", "Tiếng Việt có dấu tách riêng"]
+  ]}
+ ]
+}

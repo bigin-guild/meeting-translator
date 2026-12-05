@@ -1597,6 +1597,99 @@ def test_cli_bad_corpus_is_refused():
     assert g.caption_lines(shown) == ["VI | Hello everyone.", "\x1b[2mEN | Xin chào.\x1b[0m"]
 
 
+def test_cli_corpus_replays_the_mock_test_openai_runs():
+    from golden.cli_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    source = (HERE / "mock_test.py").read_text(encoding="utf-8")
+    for tag, cmd in (("mock-openai-speak", "speak"), ("mock-openai-listen", "listen")):
+        cases = [c for c in corpus["sessions"] if tag in c["tags"]]
+        assert cases, tag
+        for case in cases:  # mock_test's script, input file and options, not a look-alike
+            assert case["engine"] == "openai" and case["cmd"] == cmd and case["args"] == [], case["id"]
+            assert case["wav"] == {"rate": 48000, "channels": 2, "frames": 72000, "frame": [16, 32]}, case["id"]
+            sent = [m for step in case["stt"] for m in step["send"]]
+            deltas = [m["delta"] for m in sent if m["type"] != "session.output_audio.delta"]
+            assert deltas and all(repr(d).replace("'", '"') in source for d in deltas), (case["id"], deltas)
+            assert [m["type"] for m in sent if m["type"] == "session.output_audio.delta"] == \
+                   ["session.output_audio.delta"] and "base64.b64encode(PCM_200MS)" in source, case["id"]
+            assert [s["after_bytes"] for s in case["stt"]] == [24000], case["id"]
+
+
+def test_cli_bad_engine_is_refused():
+    from golden import cli_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "openai-speak")
+    for case, named in ((dict(base, id="bad", engine="azure"), "soniox or openai"),
+                        (dict(base, id="bad", stt=[dict(base["stt"][0], after_bytes=200000)]), "still sent")):
+        try:
+            g.build({"sessions": [case]})
+        except ValueError as e:
+            assert "bad" in str(e) and named in str(e), e
+        else:
+            raise AssertionError(f"a cli corpus with {case} was accepted")
+
+
+def test_display_golden_matches_python():
+    from golden.display_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_display_corpus_covers_the_redraw():
+    from golden.display_golden import build
+    cases = build()["display"]
+    writes = [w for c in cases for _, _, w in c["ops"]]
+    assert any(w.startswith("\r\x1b[2K") and "\n" not in w and " > " in w for w in writes), "no live line drawn"
+    assert any(w.startswith("\r\x1b[2K") and w.endswith("\n") for w in writes), "no live line wiped by a line"
+    assert any(w == "" for c in cases for k, _, w in c["ops"] if k not in ("src_partial", "close")), "no ignored kind"
+    assert {c["columns"] for c in cases} >= {10, 80}, "no narrow console"
+
+
+def test_display_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import display_golden as g
+    from golden import common
+    current = json.loads(g.EXPECTED.read_text(encoding="utf-8"))
+    drifted = json.loads(json.dumps(current))
+    drifted["display"][0]["ops"][2][2] += "x"
+    problems = g.diff(drifted, current)
+    assert problems and drifted["display"][0]["id"] in problems[0] and "step 2" in problems[0], problems
+    try:
+        common.regenerate(drifted, current["baseline"], current, g.KINDS)
+    except ValueError as e:
+        assert current["baseline"] in str(e), e
+    else:
+        raise AssertionError("a recorded display output moved without a new baseline")
+    fewer = dict(current, display=current["display"][:1])
+    grown = common.regenerate(fewer, current["baseline"], current, g.KINDS)
+    assert [c["id"] for c in grown["display"]] == [c["id"] for c in current["display"]]
+
+
+def test_display_bad_corpus_is_refused():
+    from golden import display_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = corpus["display"][0]
+    bad = {
+        "an unknown field": dict(base, id="bad", width=3),
+        "a zero width": dict(base, id="bad", columns=0),
+        "a text that is not a string": dict(base, id="bad", events=[["dst", 3]]),
+        "no event": dict(base, id="bad", events=[]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build({"display": [case]})
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a display corpus with {what} was accepted")
+    try:
+        g.build({"display": [base, base]})
+    except ValueError as e:
+        assert base["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated display case id was accepted")
+
+
 def tier4_module(module: str):
     import importlib
     return importlib.import_module(f"golden.{module}_golden")
@@ -2730,7 +2823,7 @@ def test_devices_bad_corpus_is_refused():
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt")
+                  "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display")
 
 
 def write_golden(args: list[str]) -> Path:

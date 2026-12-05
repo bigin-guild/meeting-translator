@@ -598,6 +598,294 @@
     },
     "exit": 0
    }
+  },
+  {
+   "id": "openai-speak",
+   "tags": [
+    "mock-openai-speak"
+   ],
+   "engine": "openai",
+   "cmd": "speak",
+   "args": [],
+   "wav": {
+    "rate": 48000,
+    "channels": 2,
+    "frames": 72000,
+    "frame": [
+     16,
+     32
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 24000,
+     "send": [
+      {
+       "type": "session.input_transcript.delta",
+       "delta": "Xin chào mọi người. "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "Hello "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "everyone. "
+      },
+      {
+       "type": "session.output_audio.delta",
+       "delta": "<pcm_200ms>"
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "path": "/v1/realtime/translations?model=gpt-realtime-translate",
+    "session": {
+     "type": "session.update",
+     "session": {
+      "audio": {
+       "input": {
+        "transcription": {
+         "model": "gpt-realtime-whisper"
+        },
+        "noise_reduction": {
+         "type": "near_field"
+        }
+       },
+       "output": {
+        "language": "en"
+       }
+      }
+     }
+    },
+    "audio_bytes": 167380,
+    "lines": [
+     "\u001b[2mVI | Xin chào mọi người.\u001b[0m",
+     "EN | Hello everyone."
+    ],
+    "log": [
+     [
+      "src",
+      "Xin chào mọi người. "
+     ],
+     [
+      "dst",
+      "Hello "
+     ],
+     [
+      "dst",
+      "everyone. "
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 1,
+    "wav": {
+     "channels": 1,
+     "sampwidth": 2,
+     "rate": 24000,
+     "frames": 4800
+    },
+    "exit": 0
+   }
+  },
+  {
+   "id": "openai-listen",
+   "tags": [
+    "mock-openai-listen"
+   ],
+   "engine": "openai",
+   "cmd": "listen",
+   "args": [],
+   "wav": {
+    "rate": 48000,
+    "channels": 2,
+    "frames": 72000,
+    "frame": [
+     16,
+     32
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 24000,
+     "send": [
+      {
+       "type": "session.input_transcript.delta",
+       "delta": "Xin chào mọi người. "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "Hello "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "everyone. "
+      },
+      {
+       "type": "session.output_audio.delta",
+       "delta": "<pcm_200ms>"
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "path": "/v1/realtime/translations?model=gpt-realtime-translate",
+    "session": {
+     "type": "session.update",
+     "session": {
+      "audio": {
+       "input": {
+        "transcription": {
+         "model": "gpt-realtime-whisper"
+        }
+       },
+       "output": {
+        "language": "vi"
+       }
+      }
+     }
+    },
+    "audio_bytes": 167380,
+    "lines": [
+     "\u001b[2mEN | Xin chào mọi người.\u001b[0m",
+     "VI | Hello everyone."
+    ],
+    "log": [
+     [
+      "src",
+      "Xin chào mọi người. "
+     ],
+     [
+      "dst",
+      "Hello "
+     ],
+     [
+      "dst",
+      "everyone. "
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 0,
+    "wav": null,
+    "exit": 0
+   }
+  },
+  {
+   "id": "openai-error-and-unfinished",
+   "tags": [
+    "error",
+    "unfinished"
+   ],
+   "engine": "openai",
+   "cmd": "listen",
+   "args": [
+    "--src",
+    "vi",
+    "--dst",
+    "en",
+    "--terms",
+    "Acme"
+   ],
+   "wav": {
+    "rate": 24000,
+    "channels": 1,
+    "frames": 36000,
+    "frame": [
+     -40
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 9600,
+     "send": [
+      {
+       "type": "session.input_transcript.delta",
+       "delta": "Báo cáo quý hai. Doanh"
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "The second quarter report. Reve"
+      }
+     ]
+    },
+    {
+     "after_bytes": 30000,
+     "send": [
+      {
+       "type": "error",
+       "error": {
+        "code": "rate_limited",
+        "message": "Slow down."
+       }
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "nue is up"
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "path": "/v1/realtime/translations?model=gpt-realtime-translate",
+    "session": {
+     "type": "session.update",
+     "session": {
+      "audio": {
+       "input": {
+        "transcription": {
+         "model": "gpt-realtime-whisper"
+        }
+       },
+       "output": {
+        "language": "en"
+       }
+      }
+     }
+    },
+    "audio_bytes": 168000,
+    "lines": [
+     "\u001b[2mVI | Báo cáo quý hai.\u001b[0m",
+     "EN | The second quarter report.",
+     "\u001b[31m!! OpenAI rate_limited: Slow down.\u001b[0m",
+     "\u001b[2mVI | Doanh\u001b[0m",
+     "EN | Revenue is up"
+    ],
+    "log": [
+     [
+      "src",
+      "Báo cáo quý hai. Doanh"
+     ],
+     [
+      "dst",
+      "The second quarter report. Reve"
+     ],
+     [
+      "error",
+      "OpenAI rate_limited: Slow down."
+     ],
+     [
+      "dst",
+      "nue is up"
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 0,
+    "wav": null,
+    "exit": 0
+   }
   }
  ]
 }
