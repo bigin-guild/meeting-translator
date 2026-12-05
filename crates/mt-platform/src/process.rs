@@ -83,6 +83,11 @@ const STOP_LIMIT: Duration = Duration::from_secs(1);
 /// A process-loopback stream: everything captured since the last call.
 pub trait Drain {
     fn read(&mut self) -> std::result::Result<Vec<u8>, String>;
+
+    /// Lets `poll` go by between two reads: the reader's only clock.
+    fn wait(&mut self, poll: Duration) {
+        thread::sleep(poll);
+    }
 }
 
 type Piece = std::result::Result<Vec<u8>, String>;
@@ -124,7 +129,7 @@ where
         }
         let mut pending = Vec::new();
         while !halt.load(Ordering::SeqCst) {
-            thread::sleep(POLL);
+            source.wait(POLL);
             match source.read() {
                 Ok(data) => pending.extend_from_slice(&data),
                 Err(e) => {
