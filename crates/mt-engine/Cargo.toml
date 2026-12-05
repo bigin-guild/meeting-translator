@@ -14,6 +14,9 @@ openai = ["dep:base64"]
 [dependencies]
 base64 = { version = "0.22.1", optional = true }
 futures-util = { version = "0.3.34", default-features = false, features = ["std", "sink"] }
+# Caps every crate linked with mt-engine at info: their debug!/trace! calls are compiled out, since tungstenite traces
+# the handshake (the API key) and every frame. src/lib.rs fails the build if any profile raises it.
+log = { version = "0.4.35", features = ["max_level_info", "release_max_level_info"] }
 mt-core = { path = "../mt-core" }
 mt-dsp = { path = "../mt-dsp" }
 mt-platform = { path = "../mt-platform" }

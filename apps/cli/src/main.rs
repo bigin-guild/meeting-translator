@@ -20,11 +20,11 @@ use clap::{Parser, Subcommand, ValueEnum};
 use futures_util::{Stream, StreamExt};
 use mt_core::events::Event;
 use mt_core::text::strip;
-use mt_engine::openai_rt;
 use mt_engine::soniox::Output;
 use mt_engine::soniox::client::{self, AudioError, Chunk, Count, Meter, Options, Server};
 use mt_engine::soniox::speak::{self, Flush, Live, PitchSource, Replayers, Speak};
 use mt_engine::soniox::tts::TtsServer;
+use mt_engine::{ApiKey, openai_rt};
 use mt_platform::device::DeviceTable;
 use mt_platform::{AudioCapture, CaptureSource, PlatformError};
 
@@ -412,7 +412,7 @@ impl Run {
             .map_err(|e| format!("mt-cli: {e}"))?;
         let result = runtime.block_on(async {
             tokio::select! {
-                r = self.engine(key, audio, sink, servers) => r.map(|()| false).map_err(|e| format!("mt-cli: {e}")),
+                r = self.engine(key.into(), audio, sink, servers) => r.map(|()| false).map_err(|e| format!("mt-cli: {e}")),
                 // as main.py on KeyboardInterrupt: the engine stops, the sink is closed, the run ends normally
                 () = interrupted() => Ok(true),
             }
@@ -423,7 +423,7 @@ impl Run {
 
     async fn engine(
         self,
-        key: String,
+        key: ApiKey,
         audio: Audio,
         sink: &Arc<Mutex<Sink>>,
         servers: Servers,
@@ -449,7 +449,7 @@ impl Run {
                 }
             });
             let mut emit = to_sink;
-            openai_rt::translate(&servers.rt, &key, options, audio, &mut emit).await?;
+            openai_rt::translate(&servers.rt, key.expose(), options, audio, &mut emit).await?;
             return Ok(());
         }
         let mut options = Options::new(&self.src, &self.dst);
@@ -464,7 +464,7 @@ impl Run {
                 };
                 client::translate(
                     &servers.stt,
-                    &key,
+                    key.expose(),
                     options,
                     audio,
                     &clock,

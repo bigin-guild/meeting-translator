@@ -32,6 +32,7 @@ use super::{
     cable_watch, finalize_on_pause, finish, follow_default, mark_finalize, metered, on_demand,
     own_voice_gate, recorded, with_fallback,
 };
+use crate::ApiKey;
 use crate::soniox::Repair;
 use crate::soniox::client::{AudioError, Count, Meter, Options, Server};
 use crate::soniox::speak::{
@@ -110,7 +111,7 @@ impl Platform {
 }
 
 struct Ctx {
-    api_key: String,
+    api_key: ApiKey,
     stt: Server,
     tts: TtsServer,
     platform: Platform,
@@ -171,7 +172,7 @@ impl Session {
         Ok(Session {
             thread_id,
             ctx: Arc::new(Ctx {
-                api_key: api_key.to_string(),
+                api_key: api_key.into(),
                 stt,
                 tts,
                 platform,

@@ -39,6 +39,8 @@ SEC-001 must close before the first run with a real key (M1, D6). Today no binar
 | Decision | Ruled out | Why |
 |---|---|---|
 | Block at the `log` facade: mt-engine depends on `log` 0.4 with features `max_level_info` and `release_max_level_info`, no code using it. Every `trace!`/`debug!` of every crate in any binary that links mt-engine is compiled out | (a) A per-target filter in a logger: there is no logger yet, and the app's logger is out of scope; it would also depend on every future logger being configured right. (b) Doing the HTTP upgrade ourselves and handing the socket to `WebSocketStream::from_raw_socket`: needs `tokio-native-tls` (outside Q5), blocks only the handshake line, and leaves every frame (meeting content) traced. (c) Only `release_max_level_*`: tests and debug builds would still leak | Class-level (the request's "theo lớp lỗi"): one switch covers `tungstenite`, `tokio-tungstenite`, TLS, a later `reqwest`, and the key in any form. A second, conflicting `max_level_*` feature anywhere in the graph is a compile error in `log`, so it fails closed. Cost: no crate's debug or trace output in mt-engine binaries |
+| **The product lead (Danh) allowed `log` 0.4 as an exception to Q5** (answer to the Dừng và hỏi below): a direct dependency of mt-engine and its dev-dependency for the capture logger | Leaving the evidence untested | Recorded answer, 2026-12-05 |
+| **The product lead (Danh) accepted the compile-time cap at info (`max_level_info`, `release_max_level_info`) in mt-engine**: no crate's debug or trace output in any binary linking mt-engine | A runtime filter in a logger | Recorded answer, 2026-12-05 |
 | **Needs `log`, which is not in Q5 → Dừng và hỏi (D7, Quy tắc chung 16).** `log` 0.4.35 is already in `Cargo.lock` (through `tungstenite` and `native-tls`): no new code is downloaded, it only becomes a direct dependency of mt-engine and the dev-dependency the tests need to install a capturing logger | Proceeding without it | No test can observe log records without calling `log::set_logger`; the evidence the request asks for cannot be built from Q5 crates alone |
 | Hold the key as `mt_engine::ApiKey` (new `crates/mt-engine/src/api_key.rs`): `From<&str>`, `From<String>`, `expose(&self) -> &str` used only where the header is built, `Debug` printing `ApiKey(<redacted>)`, no `Display`. Fields `Speak::api_key`, `ReplayOnce::api_key`, `tts::Inner::api_key`, `run::Ctx::api_key` change to it; functions keep `api_key: &str` | Keep `String` (true today only because no holder derives `Debug`); a `Debug` that shows a prefix or length | The request asks that types holding the key never print it; a newtype keeps that true when a holder later derives `Debug`. Test sites already write `api_key: "test-key".into()`, so they keep compiling |
 | Guards that already pass (errors on rejection, mt-cli `--log`, stdout and stderr) are must-never-break lines with tests, not ACs | Making them ACs | `verify.py red` refuses an AC whose test passes before the change; these hold today (no logger is installed in mt-cli), so a red step is impossible for them. The request's "Test thấy đỏ trước khi sửa" holds for AC-001–005 |
@@ -67,10 +69,10 @@ SEC-001 must close before the first run with a real key (M1, D6). Today no binar
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — n/a: no user-visible behaviour changes (no logger is installed by any shipped program)
+- [x] Screenshots of every window a UI change touches — n/a: no UI change
+- [x] build.bat still builds when dependencies, imports or assets change — n/a: build.bat builds the Python app only (PyInstaller), no Rust crate; the Rust dependency change is built by `cargo test --workspace` and `cargo clippy` in verify
+- [x] User guide notes any new meeting data sent to a third party — n/a: nothing new is sent
 
 ## Must never break
 
@@ -93,4 +95,24 @@ SEC-001 must close before the first run with a real key (M1, D6). Today no binar
 - Where the key is stored and read (C26).
 - `tracing` coverage (proposal (1), dropped unless kept).
 - Python `mt/**` (Quy tắc chung 1).
+
+## Review
+
+**What fired:** Security (`Risk: high`, secrets) and Code (`## Public Surface` not `- none`, `Risk: high`). Unattended run: the recommendation (both) was taken without a question and logged (`state.py log`). UI did not fire.
+
+**Round 1**
+- Code (built-in `code-review high --max-findings all`): no correctness bug; six nits, rated low, not bugs: C1 `ApiKey` derived unused `PartialEq, Eq`; C2 redundant `log` dev-dependency; C3 the mt-cli test left scratch folders in %TEMP%; C4 test helpers duplicated from `file_runs.rs`; C5 Cargo.toml comment read as if `log` itself were compiled out; C6 a duplicated deviation line in the state file. `VERDICT: PASS`.
+- Security (`sdlc:code-reviewer`, opus): no path left for the key into a log, error or `Debug`; the cap reaches every crate (one `log` in `Cargo.lock`, features unified, mt-cli the only Rust binary). S1 medium bug: the release half of AC-004 had no check (a later `release_max_level_debug` would stay green). S2 low: `Dial::api_key` and mt-cli's `key` still plain strings. S3 low: same as C2. `VERDICT: FAIL — S1`.
+- Fixed: S1 by a compile-time assertion in `crates/mt-engine/src/lib.rs` (`STATIC_MAX_LEVEL <= Info`), shown failing first (`release_max_level_debug` → `cargo check --release` E0080) and passing after; S2 (`&ApiKey` in `Dial`, `ApiKey` in mt-cli's `engine`); C1, C2/S3, C3, C5. C6: `state.py` only appends, so the combined line stays, superseded by the two per-file lines.
+- No dependency audit ran: neither `cargo audit` nor `cargo deny` is installed on this machine. `log` 0.4.35 was already in `Cargo.lock`; nothing new was downloaded.
+
+**Round 2** (Security closing check, opus): every round-1 fix in place in every instance, none added a bug. `VERDICT: PASS`. F1 (fix in passing): Decisions and the plan still name a `log` dev-dependency, removed in round 1; the integration tests use mt-engine's normal `log` dependency. Left as written above (Define's record), noted here.
+
+**High findings:** none.
+
+**Tickets:** C4, shared helpers for the fake servers and key forms across `apps/cli/tests/` and `crates/mt-engine/tests/` (a leak form added to one copy misses the other); proposal (1), a guard against `tracing` entering `Cargo.lock`, still dropped unless kept.
+
+**Drift:** Base moved 6f80dfe → cfcb46c after `origin/main` was merged into the branch; the two locked test files were re-wrapped by `cargo fmt` and re-shown red at Base (`verify.py red --at cfcb46c`). Golden files unchanged. Manual checks: none (no `manual` AC).
+
+**Lessons filed:** None.
 

@@ -1,7 +1,8 @@
 //! The Soniox STT connection of `mt/soniox.py`'s `translate()`: the configuration message, the audio frames,
 //! `FINALIZE`, the end of the stream, server errors and the usage count, with each server message handed to
 //! [`Transcriber`]. The API key is the caller's: it is only put in the `Authorization` header. `tungstenite` logs
-//! the handshake, key included, and every frame at trace level: a logger must keep its targets at info or above.
+//! the handshake, key included, and every frame at trace level: mt-engine caps the `log` facade at info at compile
+//! time (its Cargo.toml).
 
 use std::fmt;
 use std::pin::pin;

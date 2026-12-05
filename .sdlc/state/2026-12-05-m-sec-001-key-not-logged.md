@@ -1,5 +1,5 @@
 # 2026-12-05-m-sec-001-key-not-logged
-Status: active
+Status: done
 Process: 3
 Change: docs/sdlc/changes/2026-12-05-m-sec-001-key-not-logged.md   (this feature's record for people)
 Track: M   (sized up because: —; footprint: 9 files)
@@ -7,15 +7,16 @@ Risk: high   (secrets: the API key on the connection path)
 Top model: opus   (fable only if the user chose it)
 Commands: test: `python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && cargo test --workspace`
 Started: 2026-12-05
-Base: 6f80dfe
+Base: cfcb46c
 Owner: danh.nguyen@bigin.vn
 Tool: claude-code
-Current: Stage 1 – Define
+Verified: 78a7655 tree a44408f357ded6b9bce1aa4381dcd92cd507cc89
+Current: Stage 4 – Ship
 
 ## Stages
-- [ ] 1 Define   — the change file, the plan sections below
-- [ ] 2 Build
-- [ ] 3 Review   — the change file's ## Review
+- [x] 1 Define   — the change file, the plan sections below
+- [x] 2 Build
+- [x] 3 Review   — the change file's ## Review
 - [ ] 4 Ship     — PR: (Learn: knowledge, recurring-defects.md)
 
 ## How the build runs
@@ -46,12 +47,25 @@ inline: one part; the red step needs the log dev-dependency, so it runs only aft
 - export `mt_engine::ApiKey` — AC-005
 - dependency `log 0.4 (max_level_info, release_max_level_info; dev: capture logger)` — AC-004
 
+## Test lock
+- `crates/mt-engine/tests/api_key.rs` sha256:52aa6d477e4d4276ec66a32691e7657b3717f994472f808f66fbc293e91eb6ab
+- `crates/mt-engine/tests/key_not_logged.rs` sha256:91c8d6360a8b8ab3c6fe5a625e2465b40c2e4ff56a5a8a18bcc6921d124448ec
+
 ## Gate log
 - 2026-12-05 define: change file and plan written; stopped before advance 2 (high risk + log outside Q5); unattended run, no question asked in-session
+- 2026-12-05 Stage 1: pass — plan approved by product lead (approvals.json); log 0.4 allowed (Q5 exception), info cap accepted
+- 2026-12-05 Stage 2: pass
+- 2026-12-05 review: ran security (Risk high) and code (Public Surface not none, Risk high); headless run took the recommendation (no question asked)
+- 2026-12-05 Stage 3: fail — round 1: fix S1 (release cap unguarded), S2 (key as plain str in Dial and mt-cli), lows C1 C2 C3 C5
+- 2026-12-05 round 1 fix S1: compile-time assert in mt-engine/src/lib.rs; proven red by switching to release_max_level_debug (cargo check --release: E0080 assertion failed), green after restoring; C6: the first combined test-change deviation is superseded by the two per-file lines (state.py appends only)
+- 2026-12-05 Stage 2: pass
+- 2026-12-05 Stage 3: pass
 
 ## Deviations
--
+- 2026-12-05 test-change crates/mt-engine/tests/key_not_logged.rs, crates/mt-engine/tests/api_key.rs What: cargo fmt line wrapping only, no assertion changed. Why: lint runs cargo fmt --all --check.
+- 2026-12-05 Base What: Base moved from 6f80dfe to cfcb46c (origin/main merged into the branch, A2-1 and A2-2). Why: the drift check listed the files those merged PRs changed. Effect: the diff and the red-at-Base runs measure only this change.
+- 2026-12-05 test-change crates/mt-engine/tests/key_not_logged.rs What: cargo fmt line wrapping only, no assertion changed. Why: lint runs cargo fmt --all --check.
+- 2026-12-05 test-change crates/mt-engine/tests/api_key.rs What: cargo fmt line wrapping only, no assertion changed. Why: lint runs cargo fmt --all --check.
 
 ## Open questions
-- Dừng và hỏi (D7, Q5): needs crate log 0.4 (already in Cargo.lock at 0.4.35 via tungstenite and native-tls) as a direct dependency of mt-engine with max_level_info + release_max_level_info, and as dev-dependency for the capture logger. Proposal: allow it.
-- High-risk M (secrets): plan approval before Build; not advanced to Build, coordinator asks the product lead.
+-

@@ -430,6 +430,7 @@ version = "0.0.0"
 dependencies = [
  "base64",
  "futures-util",
+ "log",
  "mt-core",
  "mt-dsp",
  "mt-engine",
