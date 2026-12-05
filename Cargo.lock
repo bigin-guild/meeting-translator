@@ -399,6 +399,7 @@ dependencies = [
  "mt-core",
  "mt-dsp",
  "mt-engine",
+ "mt-platform",
  "serde_json",
  "tokio",
  "tokio-tungstenite",

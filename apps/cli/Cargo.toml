@@ -13,8 +13,9 @@ hound = "3.5.1"
 mt-core = { path = "../../crates/mt-core" }
 mt-dsp = { path = "../../crates/mt-dsp" }
 mt-engine = { path = "../../crates/mt-engine", features = ["openai"] }
+mt-platform = { path = "../../crates/mt-platform" }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
-tokio = { version = "1.54.1", features = ["rt", "macros", "time", "signal"] }
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "signal", "sync"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62.2", features = ["Win32_System_Console", "Win32_System_SystemInformation"] }

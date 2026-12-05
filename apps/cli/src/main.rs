@@ -1,28 +1,40 @@
-//! `mt-cli`: `main.py`'s command line on the Rust core, so far `listen` and `speak` from a WAV file, with Soniox or
-//! OpenAI realtime.
+//! `mt-cli`: `main.py`'s command line on the Rust core: `devices`, and `listen` and `speak` from a device or a WAV file,
+//! with Soniox or OpenAI realtime.
 
+mod devices;
 mod display;
 mod env;
+mod live;
 mod sink;
+mod voice;
 mod wav;
 
 use std::io::ErrorKind;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use clap::{Parser, Subcommand, ValueEnum};
-use futures_util::StreamExt;
+use futures_util::{Stream, StreamExt};
 use mt_core::events::Event;
 use mt_core::text::strip;
 use mt_engine::openai_rt;
 use mt_engine::soniox::Output;
-use mt_engine::soniox::client::{self, Chunk, Count, Meter, Options, Server};
+use mt_engine::soniox::client::{self, AudioError, Chunk, Count, Meter, Options, Server};
 use mt_engine::soniox::speak::{self, Flush, Live, PitchSource, Replayers, Speak};
 use mt_engine::soniox::tts::TtsServer;
+use mt_platform::device::DeviceTable;
+use mt_platform::{AudioCapture, CaptureSource, PlatformError};
 
+use crate::live::Failed;
 use crate::sink::Sink;
+
+#[cfg(windows)]
+type Platform = mt_platform::Wasapi;
+#[cfg(not(windows))]
+type Platform = mt_platform::NotSupported;
 
 const TERMS_IGNORED: &str = "[warn] --terms is ignored: gpt-realtime-translate has no glossary.";
 const PACING_IGNORED: &str = "[warn] --max-speed/--max-lag need sentence boundaries: Soniox only.";
@@ -41,6 +53,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// list WASAPI devices
+    Devices,
     /// system audio -> translated captions
     Listen {
         /// source language
@@ -51,6 +65,9 @@ enum Cmd {
         dst: String,
         #[command(flatten)]
         io: Io,
+        /// loopback device idx/name (default: default speakers)
+        #[arg(long)]
+        device: Option<String>,
     },
     /// microphone -> translated speech on an output device
     Speak {
@@ -62,7 +79,10 @@ enum Cmd {
         dst: String,
         #[command(flatten)]
         io: Io,
-        /// output device idx/name, 'speakers', or 'none' (only 'none' so far)
+        /// mic idx/name (default: default mic)
+        #[arg(long)]
+        mic: Option<String>,
+        /// output device idx/name, 'speakers', or 'none'
         #[arg(long, default_value = "CABLE Input")]
         out: String,
         /// Soniox TTS voice
@@ -74,10 +94,11 @@ enum Cmd {
         /// also save the translated speech to this WAV
         #[arg(long)]
         save_wav: Option<PathBuf>,
-        /// play a sentence that had to wait in the queue up to this much faster (needs an output device; Soniox only)
+        /// play a sentence that had to wait in the queue up to this much faster, e.g. 1.2 (on top of --tts-speed;
+        /// Soniox only)
         #[arg(long, default_value_t = 1.0)]
         max_speed: f64,
-        /// skip queued sentences once speech is this many seconds behind (needs an output device; Soniox only)
+        /// skip queued sentences once speech is this many seconds behind, e.g. 5 (0: never; Soniox only)
         #[arg(long, default_value_t = 0.0)]
         max_lag: f64,
     },
@@ -119,6 +140,12 @@ struct Servers {
     rt: openai_rt::Server,
 }
 
+/// Where the audio comes from: a WAV file, else a device (`audio.capture`).
+enum Source {
+    File(PathBuf),
+    Live(CaptureSource),
+}
+
 /// What one run needs once its arguments are checked.
 struct Run {
     engine: Engine,
@@ -127,14 +154,26 @@ struct Run {
     pacing: (f64, f64),
     src: String,
     dst: String,
-    file: PathBuf,
+    source: Source,
     terms: Vec<String>,
 }
+
+type Audio = Pin<Box<dyn Stream<Item = Result<Chunk, AudioError>> + Send>>;
 
 /// Ctrl-C; never, when no handler can be installed (no console), rather than at once.
 async fn interrupted() {
     if tokio::signal::ctrl_c().await.is_err() {
         std::future::pending::<()>().await;
+    }
+}
+
+/// How a run ended: Ctrl-C (`Ok(true)`) stops it as it stands; else an audio error ends it with its message, as
+/// main.py's exception escapes `asyncio.run`, even where the engine lost it to the server's close.
+fn outcome(result: Result<bool, String>, failed: Option<String>) -> Result<bool, String> {
+    match (result, failed) {
+        (Ok(true), _) => Ok(true),
+        (_, Some(message)) => Err(message),
+        (result, None) => result,
     }
 }
 
@@ -160,6 +199,16 @@ fn local_stamp() -> String {
         "{:04}{:02}{:02}-{:02}{:02}{:02}",
         t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
     )
+}
+
+#[cfg(windows)]
+fn table() -> Result<DeviceTable, PlatformError> {
+    mt_platform::Wasapi.table()
+}
+
+#[cfg(not(windows))]
+fn table() -> Result<DeviceTable, PlatformError> {
+    Err(PlatformError::Unsupported("AudioCapture"))
 }
 
 /// UTC off Windows: a shortcut for builds that only have to compile, the CLI being a Windows tool.
@@ -214,17 +263,40 @@ fn main() -> ExitCode {
     {
         return fail(1, &format!("mt-cli: {e}"));
     }
-    let (mode, run, io, save_wav) = match Cli::parse().cmd {
-        Cmd::Listen { src, dst, io } => (
-            "listen",
-            Run::new(None, (1.0, 0.0), src, dst, &io),
+    let (mode, run, io, out, save_wav) = match Cli::parse().cmd {
+        Cmd::Devices => {
+            return match table() {
+                Ok(t) => {
+                    print!("{}", devices::listing(&t));
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(1, &format!("mt-cli: {e}")),
+            };
+        }
+        Cmd::Listen {
+            src,
+            dst,
             io,
+            device,
+        } => (
+            "listen",
+            Run::new(
+                None,
+                (1.0, 0.0),
+                src,
+                dst,
+                &io,
+                CaptureSource::Loopback(device),
+            ),
+            io,
+            None,
             None,
         ),
         Cmd::Speak {
             src,
             dst,
             io,
+            mic,
             out,
             voice,
             tts_speed,
@@ -232,26 +304,18 @@ fn main() -> ExitCode {
             max_speed,
             max_lag,
         } => {
-            if out != "none" {
-                return fail(
-                    2,
-                    "mt-cli: output devices are not ported yet; use --out none",
-                );
-            }
             let run = Run::new(
                 Some((voice, tts_speed)),
                 (max_speed, max_lag),
                 src,
                 dst,
                 &io,
+                CaptureSource::Mic(mic),
             );
-            ("speak", run, io, save_wav)
+            let out = (out != "none").then_some(out);
+            ("speak", run, io, out, save_wav)
         }
     };
-    let Some(file) = io.file.clone() else {
-        return fail(2, "mt-cli: live audio is not ported yet; give --file <WAV>");
-    };
-    let run = Run { file, ..run };
     // main.py compares the raw text with "auto", and an empty name is no log
     let log = match io.log.as_deref() {
         Some(AUTO_LOG) => match auto_log(mode) {
@@ -261,14 +325,21 @@ fn main() -> ExitCode {
         None | Some("") => None,
         Some(name) => Some(PathBuf::from(name)),
     };
-    let sink = match Sink::new(&run.src, &run.dst, log.as_deref(), save_wav.as_deref()) {
+    let platform = Platform::default();
+    let pacing = voice::pacing(run.pacing.0, run.pacing.1);
+    let out = out.as_deref().map(|spec| (&platform as _, spec, pacing));
+    let sink = match Sink::new(&run.src, &run.dst, log.as_deref(), out, save_wav.as_deref()) {
         Ok(s) => Arc::new(Mutex::new(s)),
-        Err(e) => return fail(1, &format!("mt-cli: {e}")),
+        Err(e) => return fail(1, &e),
     };
-    let result = run.go(&sink, servers);
-    sink.lock().unwrap_or_else(PoisonError::into_inner).close();
+    let result = run.go(&sink, servers, Arc::new(platform));
+    // as main.py's `sink.close(wait=not interrupted)`: Ctrl-C drops the voice still queued
+    let wait = !matches!(result, Ok(true));
+    sink.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .close(wait);
     match result {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(_) => ExitCode::SUCCESS,
         Err(e) => fail(1, &e),
     }
 }
@@ -280,6 +351,7 @@ impl Run {
         src: String,
         dst: String,
         io: &Io,
+        device: CaptureSource,
     ) -> Run {
         let terms = io
             .terms
@@ -296,13 +368,21 @@ impl Run {
             pacing,
             src,
             dst,
-            file: PathBuf::new(),
+            source: match &io.file {
+                Some(file) => Source::File(file.clone()),
+                None => Source::Live(device),
+            },
             terms,
         }
     }
 
-    /// The engine on the file until it ends or Ctrl-C; an error is the message to print.
-    fn go(self, sink: &Arc<Mutex<Sink>>, servers: Servers) -> Result<(), String> {
+    /// The engine on the audio until it ends (false) or Ctrl-C (true); an error is the message to print.
+    fn go(
+        self,
+        sink: &Arc<Mutex<Sink>>,
+        servers: Servers,
+        platform: Arc<dyn AudioCapture>,
+    ) -> Result<bool, String> {
         let (key, rate) = match self.engine {
             Engine::Soniox => (need("SONIOX_API_KEY")?, client::IN_RATE),
             Engine::Openai => {
@@ -316,24 +396,35 @@ impl Run {
                 (need("OPENAI_API_KEY")?, openai_rt::IN_RATE)
             }
         };
-        let wav = wav::open(&self.file, rate)?;
+        let failed = Failed::default();
+        let audio: Audio = match &self.source {
+            Source::File(file) => Box::pin(wav::source(wav::open(file, rate)?, rate)),
+            Source::Live(device) => Box::pin(live::capture(
+                platform,
+                device.clone(),
+                rate,
+                failed.clone(),
+            )),
+        };
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .map_err(|e| format!("mt-cli: {e}"))?;
-        runtime.block_on(async {
+        let result = runtime.block_on(async {
             tokio::select! {
-                r = self.engine(key, wav, sink, servers) => r.map_err(|e| format!("mt-cli: {e}")),
+                r = self.engine(key, audio, sink, servers) => r.map(|()| false).map_err(|e| format!("mt-cli: {e}")),
                 // as main.py on KeyboardInterrupt: the engine stops, the sink is closed, the run ends normally
-                () = interrupted() => Ok(()),
+                () = interrupted() => Ok(true),
             }
-        })
+        });
+        let failed = failed.lock().unwrap_or_else(PoisonError::into_inner).take();
+        outcome(result, failed)
     }
 
     async fn engine(
         self,
         key: String,
-        wav: wav::Wav,
+        audio: Audio,
         sink: &Arc<Mutex<Sink>>,
         servers: Servers,
     ) -> Result<(), Box<dyn std::error::Error>> {
@@ -349,8 +440,8 @@ impl Run {
                 near_field: speak,
                 ..openai_rt::Options::new(&self.dst)
             };
-            // a WAV file never asks the engine to finalize
-            let audio = wav::source(wav, openai_rt::IN_RATE).filter_map(|chunk| async move {
+            // neither a WAV file nor a device asks the engine to finalize
+            let audio = audio.filter_map(|chunk| async move {
                 match chunk {
                     Ok(Chunk::Audio(pcm)) => Some(Ok(pcm)),
                     Ok(Chunk::Finalize) => None,
@@ -361,7 +452,6 @@ impl Run {
             openai_rt::translate(&servers.rt, &key, options, audio, &mut emit).await?;
             return Ok(());
         }
-        let audio = wav::source(wav, client::IN_RATE);
         let mut options = Options::new(&self.src, &self.dst);
         options.terms = self.terms;
         match self.speak {
@@ -412,5 +502,30 @@ impl Run {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::outcome;
+
+    #[test]
+    fn ctrl_c_wins_over_an_audio_error_and_an_audio_error_over_the_rest() {
+        let audio = Some("mt-cli: the capture stopped".to_string());
+        // an interrupted run stops at once, as main.py's `wait=not interrupted`, and ends normally
+        assert_eq!(outcome(Ok(true), audio.clone()), Ok(true));
+        assert_eq!(
+            outcome(Ok(false), audio.clone()),
+            Err("mt-cli: the capture stopped".into())
+        );
+        assert_eq!(
+            outcome(Err("mt-cli: closed".into()), audio),
+            Err("mt-cli: the capture stopped".into())
+        );
+        assert_eq!(outcome(Ok(false), None), Ok(false));
+        assert_eq!(
+            outcome(Err("mt-cli: closed".into()), None),
+            Err("mt-cli: closed".into())
+        );
     }
 }

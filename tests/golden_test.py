@@ -2821,9 +2821,40 @@ def test_devices_bad_corpus_is_refused():
             raise AssertionError(f"a bad table was accepted: {bad['ops'][:1]}")
 
 
+def test_device_list_golden_matches_python():
+    from golden.device_list_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_device_list_corpus_covers_marks_and_widths():
+    from golden.device_list_golden import build
+    printed = [t["printed"] for t in build()["tables"]]
+    assert any(" *\n" in p for p in printed), "no default mark"
+    assert any("12345  " in p for p in printed), "no index wider than its column"
+    assert any(p.count("\n") == 3 for p in printed), "no empty table"
+
+
+def test_device_list_bad_corpus_is_refused():
+    from golden import device_list_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = corpus["tables"][0]
+    for what, case in (("an unknown field", dict(base, id="bad", ops=[])),
+                       ("a default that is no device", dict(base, id="bad", default_in=999)),
+                       ("a repeated index", dict(base, id="bad", devices=base["devices"] + base["devices"][:1]))):
+        try:
+            g.build({"tables": [case]})
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a device_list corpus with {what} was accepted")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display")
+                  "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
+                  "device_list")
 
 
 def write_golden(args: list[str]) -> Path:

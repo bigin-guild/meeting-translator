@@ -1,0 +1,33 @@
+{
+  "tables": [
+    {
+      "id": "speakers-mic-and-cable",
+      "devices": [
+        {"index": 10, "name": "Speakers (Nimbus USB Audio)", "in": 0, "out": 2, "loopback": false, "rate": 48000},
+        {"index": 11, "name": "CABLE Input (VB-Audio Virtual Cable)", "in": 0, "out": 2, "loopback": false, "rate": 44100},
+        {"index": 12, "name": "Microphone (Nimbus USB Audio)", "in": 1, "out": 0, "loopback": false, "rate": 48000},
+        {"index": 13, "name": "CABLE Output (VB-Audio Virtual Cable)", "in": 2, "out": 0, "loopback": false, "rate": 44100},
+        {"index": 14, "name": "Speakers (Nimbus USB Audio) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 48000},
+        {"index": 15, "name": "CABLE Input (VB-Audio Virtual Cable) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 44100}
+      ],
+      "default_in": 12,
+      "default_out": 10
+    },
+    {
+      "id": "no-default-mic-wide-index-unicode-name",
+      "devices": [
+        {"index": 3, "name": "Loa (Âm thanh Realtek Nhỏ)", "in": 0, "out": 6, "loopback": false, "rate": 192000},
+        {"index": 12345, "name": "Tai nghe (Bluetooth Ørrin)", "in": 0, "out": 2, "loopback": false, "rate": 16000},
+        {"index": 40, "name": "Loa (Âm thanh Realtek Nhỏ) [Loopback]", "in": 6, "out": 0, "loopback": true, "rate": 192000}
+      ],
+      "default_in": null,
+      "default_out": 12345
+    },
+    {
+      "id": "nothing",
+      "devices": [],
+      "default_in": null,
+      "default_out": null
+    }
+  ]
+}

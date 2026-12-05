@@ -230,6 +230,13 @@ where
     }
 }
 
+impl Wasapi {
+    /// The endpoints with their indexes, rates and the default devices, as `mt-cli devices` lists them.
+    pub fn table(&self) -> Result<DeviceTable> {
+        on_com_thread(|| Ok(list()?.table))
+    }
+}
+
 impl AudioCapture for Wasapi {
     fn supports(&self, kind: CaptureKind) -> bool {
         match kind {

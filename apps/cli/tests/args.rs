@@ -27,25 +27,6 @@ fn run(args: &[&str]) -> (Option<i32>, String) {
 }
 
 #[test]
-fn live_audio_and_output_devices_are_refused_until_ported() {
-    let (code, stderr) = run(&["listen"]);
-    assert_eq!(code, Some(2), "stderr: {stderr}");
-    assert!(stderr.contains("--file"), "stderr: {stderr}");
-
-    let (code, stderr) = run(&["speak", "--file", "in.wav"]);
-    assert_eq!(
-        code,
-        Some(2),
-        "the default --out is a device; stderr: {stderr}"
-    );
-    assert!(stderr.contains("--out none"), "stderr: {stderr}");
-
-    let (code, stderr) = run(&["speak", "--file", "in.wav", "--out", "CABLE Input"]);
-    assert_eq!(code, Some(2), "stderr: {stderr}");
-    assert!(stderr.contains("--out none"), "stderr: {stderr}");
-}
-
-#[test]
 fn arguments_are_checked_as_argparse_does() {
     for args in [
         &["listen", "--file", "in.wav", "--voice", "Maya"][..],
