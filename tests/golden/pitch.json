@@ -1,0 +1,3798 @@
+{
+ "source": "mt/pitch.py",
+ "baseline": "python-baseline-2026-12-03",
+ "frames": [
+  {
+   "id": "from-test-pitch-gender-voice-100",
+   "signal": "voice-100",
+   "rate": 16000,
+   "in": "5afca6f46a16705e.i16",
+   "in_len": 16000,
+   "out": "67cedbdccdfad3fc.f64",
+   "out_len": 49,
+   "sentence": [
+    "m",
+    100,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-voice-120",
+   "signal": "voice-120",
+   "rate": 16000,
+   "in": "c3f79641c45900e1.i16",
+   "in_len": 16000,
+   "out": "4c345983ebd01e8e.f64",
+   "out_len": 49,
+   "sentence": [
+    "m",
+    120,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-voice-140",
+   "signal": "voice-140",
+   "rate": 16000,
+   "in": "9f530a96a133cf74.i16",
+   "in_len": 16000,
+   "out": "b6cdcc02fea77d86.f64",
+   "out_len": 49,
+   "sentence": [
+    null,
+    140,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-voice-190",
+   "signal": "voice-190",
+   "rate": 16000,
+   "in": "c8c0da38790bc631.i16",
+   "in_len": 16000,
+   "out": "dbb9fe5c13d0f95b.f64",
+   "out_len": 49,
+   "sentence": [
+    "f",
+    190,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-voice-210",
+   "signal": "voice-210",
+   "rate": 16000,
+   "in": "2998bc2f78485234.i16",
+   "in_len": 16000,
+   "out": "11d939c8124c0a7c.f64",
+   "out_len": 49,
+   "sentence": [
+    "f",
+    211,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-voice-240",
+   "signal": "voice-240",
+   "rate": 16000,
+   "in": "98e9e0b71b611719.i16",
+   "in_len": 16000,
+   "out": "e702063d9ae25397.f64",
+   "out_len": 49,
+   "sentence": [
+    "f",
+    239,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-silence",
+   "signal": "silence-1s",
+   "rate": 16000,
+   "in": "0c92bddb4e96f3ea.i16",
+   "in_len": 16000,
+   "out": "e3b0c44298fc1c14.f64",
+   "out_len": 0,
+   "sentence": [
+    null,
+    null,
+    0
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-rumble",
+   "signal": "rumble-1s",
+   "rate": 16000,
+   "in": "b995b7cdba6d685e.i16",
+   "in_len": 16000,
+   "out": "e3b0c44298fc1c14.f64",
+   "out_len": 0,
+   "sentence": [
+    null,
+    null,
+    0
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-between",
+   "signal": "voice-162",
+   "rate": 16000,
+   "in": "0128a4fd5ec19b7b.i16",
+   "in_len": 16000,
+   "out": "555539909584059f.f64",
+   "out_len": 49,
+   "sentence": [
+    null,
+    162,
+    49
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-yes",
+   "signal": "voice-210-yes",
+   "rate": 16000,
+   "in": "898604c1bcf8cafe.i16",
+   "in_len": 1600,
+   "out": "05937952eae88657.f64",
+   "out_len": 4,
+   "sentence": [
+    null,
+    213,
+    4
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-short-man",
+   "signal": "voice-113-short",
+   "rate": 16000,
+   "in": "dd4bbe5ec942c3c7.i16",
+   "in_len": 4000,
+   "out": "d3e8add028ef6201.f64",
+   "out_len": 11,
+   "sentence": [
+    "m",
+    113,
+    11
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-short-woman",
+   "signal": "voice-210-short",
+   "rate": 16000,
+   "in": "8ab04e493a461782.i16",
+   "in_len": 3200,
+   "out": "6b9b490d74cb41df.f64",
+   "out_len": 9,
+   "sentence": [
+    "f",
+    211,
+    9
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-short-between",
+   "signal": "voice-180-short",
+   "rate": 16000,
+   "in": "4ed1ed67ae15a27d.i16",
+   "in_len": 4000,
+   "out": "6f0f2d124ce24e4c.f64",
+   "out_len": 11,
+   "sentence": [
+    null,
+    180,
+    11
+   ]
+  },
+  {
+   "id": "from-test-pitch-gender-empty",
+   "signal": "empty",
+   "rate": 16000,
+   "in": "e3b0c44298fc1c14.i16",
+   "in_len": 0,
+   "out": "e3b0c44298fc1c14.f64",
+   "out_len": 0,
+   "sentence": [
+    null,
+    null,
+    0
+   ]
+  },
+  {
+   "id": "below-threshold",
+   "signal": "voice-158",
+   "rate": 16000,
+   "in": "fbe2be9d4801a435.i16",
+   "in_len": 7200,
+   "out": "425671a2a5e938c8.f64",
+   "out_len": 21,
+   "sentence": [
+    null,
+    158,
+    21
+   ]
+  },
+  {
+   "id": "below-sentence-male",
+   "signal": "voice-123",
+   "rate": 16000,
+   "in": "7bc70da355d27c46.i16",
+   "in_len": 7200,
+   "out": "3e87e4664c9ffbe4.f64",
+   "out_len": 21,
+   "sentence": [
+    "m",
+    123,
+    21
+   ]
+  },
+  {
+   "id": "above-sentence-male",
+   "signal": "voice-127",
+   "rate": 16000,
+   "in": "2a8727dae1b98096.i16",
+   "in_len": 7200,
+   "out": "5523e172d17982e4.f64",
+   "out_len": 21,
+   "sentence": [
+    null,
+    127,
+    21
+   ]
+  },
+  {
+   "id": "below-sentence-female",
+   "signal": "voice-188",
+   "rate": 16000,
+   "in": "f9404c041c5f9824.i16",
+   "in_len": 7200,
+   "out": "481e0b7eb5d4aea5.f64",
+   "out_len": 21,
+   "sentence": [
+    null,
+    188,
+    21
+   ]
+  },
+  {
+   "id": "above-sentence-female",
+   "signal": "voice-192",
+   "rate": 16000,
+   "in": "00036a9318306753.i16",
+   "in_len": 7200,
+   "out": "d11a55caebf59cfc.f64",
+   "out_len": 21,
+   "sentence": [
+    "f",
+    193,
+    21
+   ]
+  },
+  {
+   "id": "short-below-short-male",
+   "signal": "voice-128-short",
+   "rate": 16000,
+   "in": "7303d14ef04f761e.i16",
+   "in_len": 4000,
+   "out": "e31f4cc05af975d7.f64",
+   "out_len": 11,
+   "sentence": [
+    "m",
+    128,
+    11
+   ]
+  },
+  {
+   "id": "short-above-short-male",
+   "signal": "voice-132-short",
+   "rate": 16000,
+   "in": "f9a5b153aee47ae0.i16",
+   "in_len": 4000,
+   "out": "05b5db56789ce4cb.f64",
+   "out_len": 11,
+   "sentence": [
+    null,
+    132,
+    11
+   ]
+  },
+  {
+   "id": "short-below-short-female",
+   "signal": "voice-198-short",
+   "rate": 16000,
+   "in": "966910433cdf8900.i16",
+   "in_len": 4000,
+   "out": "816472cf8e4524fc.f64",
+   "out_len": 11,
+   "sentence": [
+    null,
+    198,
+    11
+   ]
+  },
+  {
+   "id": "short-above-short-female",
+   "signal": "voice-202-short",
+   "rate": 16000,
+   "in": "9a45d686ec89f202.i16",
+   "in_len": 4000,
+   "out": "22aeebd1a6fb285e.f64",
+   "out_len": 11,
+   "sentence": [
+    "f",
+    203,
+    11
+   ]
+  },
+  {
+   "id": "rate-8k",
+   "signal": "voice-150-8k",
+   "rate": 8000,
+   "in": "505c424ad7195a71.i16",
+   "in_len": 4000,
+   "out": "d1faf8e0bebe49cf.f64",
+   "out_len": 11,
+   "sentence": [
+    null,
+    151,
+    11
+   ]
+  },
+  {
+   "id": "under-a-frame",
+   "signal": "voice-under-a-frame",
+   "rate": 16000,
+   "in": "f2a0a35c15c504f0.i16",
+   "in_len": 600,
+   "out": "e3b0c44298fc1c14.f64",
+   "out_len": 0,
+   "sentence": [
+    null,
+    null,
+    0
+   ]
+  },
+  {
+   "id": "lowest-pitch",
+   "signal": "voice-65",
+   "rate": 16000,
+   "in": "a21085d2b38aafd4.i16",
+   "in_len": 3200,
+   "out": "2ed95ee412a537c9.f64",
+   "out_len": 9,
+   "sentence": [
+    "m",
+    65,
+    9
+   ]
+  },
+  {
+   "id": "highest-pitch",
+   "signal": "voice-390",
+   "rate": 16000,
+   "in": "a3f0f1d6e9c126c8.i16",
+   "in_len": 3200,
+   "out": "85436cc705c28226.f64",
+   "out_len": 9,
+   "sentence": [
+    "f",
+    390,
+    9
+   ]
+  },
+  {
+   "id": "pure-tone",
+   "signal": "tone-200",
+   "rate": 16000,
+   "in": "1cb42db71dba11ff.i16",
+   "in_len": 3200,
+   "out": "c58ec332280d3b9e.f64",
+   "out_len": 9,
+   "sentence": [
+    null,
+    200,
+    9
+   ]
+  },
+  {
+   "id": "white-noise",
+   "signal": "noise-lcg",
+   "rate": 16000,
+   "in": "38f3a4239f09f266.i16",
+   "in_len": 3200,
+   "out": "e3b0c44298fc1c14.f64",
+   "out_len": 0,
+   "sentence": [
+    null,
+    null,
+    0
+   ]
+  }
+ ],
+ "tape": [
+  {
+   "id": "from-test-pitch-gender-tape",
+   "keep_s": 2.0,
+   "rate": 16000,
+   "ops": [
+    {
+     "op": [
+      "write",
+      0,
+      9600
+     ],
+     "total": 9600
+    },
+    {
+     "op": [
+      "write",
+      0,
+      9600
+     ],
+     "total": 19200
+    },
+    {
+     "op": [
+      "write",
+      0,
+      9600
+     ],
+     "total": 28800
+    },
+    {
+     "op": [
+      "write",
+      0,
+      9600
+     ],
+     "total": 38400
+    },
+    {
+     "op": [
+      "write",
+      0,
+      9600
+     ],
+     "total": 48000
+    },
+    {
+     "op": [
+      "get",
+      0,
+      3000
+     ],
+     "out": [
+      [
+       6400,
+       3200
+      ],
+      [
+       0,
+       9600
+      ],
+      [
+       0,
+       9600
+      ],
+      [
+       0,
+       9600
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      2400,
+      2401
+     ],
+     "out": [
+      [
+       0,
+       16
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "small-ring",
+   "keep_s": 0.01,
+   "rate": 1000,
+   "ops": [
+    {
+     "op": [
+      "get",
+      0,
+      10
+     ],
+     "out": []
+    },
+    {
+     "op": [
+      "write",
+      0,
+      4
+     ],
+     "total": 4
+    },
+    {
+     "op": [
+      "get",
+      0,
+      4
+     ],
+     "out": [
+      [
+       0,
+       4
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      1,
+      3
+     ],
+     "out": [
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "op": [
+      "write",
+      4,
+      8
+     ],
+     "total": 12
+    },
+    {
+     "op": [
+      "get",
+      0,
+      20
+     ],
+     "out": [
+      [
+       2,
+       10
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      10,
+      5
+     ],
+     "out": []
+    },
+    {
+     "op": [
+      "get",
+      5.5,
+      7.9
+     ],
+     "out": [
+      [
+       5,
+       2
+      ]
+     ]
+    },
+    {
+     "op": [
+      "write",
+      100,
+      25
+     ],
+     "total": 37
+    },
+    {
+     "op": [
+      "get",
+      0,
+      200
+     ],
+     "out": [
+      [
+       115,
+       10
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      30,
+      33
+     ],
+     "out": [
+      [
+       118,
+       3
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      -10,
+      30
+     ],
+     "out": [
+      [
+       115,
+       3
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      500,
+      600
+     ],
+     "out": []
+    },
+    {
+     "op": [
+      "write",
+      200,
+      0
+     ],
+     "total": 37
+    },
+    {
+     "op": [
+      "get",
+      36,
+      37
+     ],
+     "out": [
+      [
+       124,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "int16-wrap",
+   "keep_s": 1.0,
+   "rate": 100,
+   "ops": [
+    {
+     "op": [
+      "write",
+      32760,
+      20
+     ],
+     "total": 20
+    },
+    {
+     "op": [
+      "get",
+      0,
+      1000
+     ],
+     "out": [
+      [
+       32760,
+       20
+      ]
+     ]
+    },
+    {
+     "op": [
+      "write",
+      65530,
+      10
+     ],
+     "total": 30
+    },
+    {
+     "op": [
+      "get",
+      150,
+      300
+     ],
+     "out": [
+      [
+       -32761,
+       5
+      ],
+      [
+       -6,
+       10
+      ]
+     ]
+    },
+    {
+     "op": [
+      "get",
+      0.01,
+      299.99
+     ],
+     "out": [
+      [
+       32760,
+       20
+      ],
+      [
+       -6,
+       9
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "genders": [
+  {
+   "id": "from-test-pitch-gender-genders",
+   "f0": [
+    [
+     0,
+     1000,
+     120.0
+    ],
+    [
+     1000,
+     2000,
+     210.0
+    ],
+    [
+     2000,
+     3000,
+     120.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      100
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      100,
+      200
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      200,
+      300
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      300,
+      400
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      400,
+      500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      500,
+      600
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      600,
+      700
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      700,
+      800
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      800,
+      900
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      900,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "2",
+      1000,
+      1900
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       49,
+       "m",
+       false
+      ],
+      "2": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "2"
+     ],
+     "stats": {
+      "2": [
+       210,
+       44,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "gender",
+      "1"
+     ],
+     "out": "m"
+    },
+    {
+     "op": [
+      "gender",
+      "2"
+     ],
+     "out": "f"
+    },
+    {
+     "op": [
+      "gender",
+      null
+     ],
+     "out": null
+    }
+   ],
+   "end": {
+    "1": [
+     120,
+     49,
+     "m",
+     false
+    ],
+    "2": [
+     210,
+     44,
+     "f",
+     false
+    ]
+   }
+  },
+  {
+   "id": "measured-as-it-grows",
+   "f0": [
+    [
+     0,
+     5000,
+     130.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      250
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      250,
+      500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      500,
+      750
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      750,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1000,
+      1250
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1250,
+      1500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       130,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1500,
+      1750
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1750,
+      2000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2000,
+      2250
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2250,
+      2500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2500,
+      2750
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2750,
+      3000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       130,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3000,
+      3250
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3250,
+      3500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3500,
+      3750
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3750,
+      4000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       130,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       130,
+       197,
+       "m",
+       false
+      ]
+     }
+    }
+   ],
+   "end": {
+    "1": [
+     130,
+     197,
+     "m",
+     false
+    ]
+   }
+  },
+  {
+   "id": "gap-splits-stretches",
+   "f0": [
+    [
+     0,
+     4000,
+     140.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      800,
+      1300
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1601,
+      2000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       140,
+       64,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      400,
+      900
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       140,
+       64,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "2",
+      2000,
+      2500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       140,
+       82,
+       "m",
+       false
+      ],
+      "2": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2500,
+      3500
+     ],
+     "out": [
+      "2"
+     ],
+     "stats": {
+      "2": [
+       140,
+       24,
+       null,
+       false
+      ],
+      "1": [
+       140,
+       82,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       140,
+       131,
+       "m",
+       false
+      ]
+     }
+    }
+   ],
+   "end": {
+    "1": [
+     140,
+     131,
+     "m",
+     false
+    ],
+    "2": [
+     140,
+     24,
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "id": "end-kept-and-fractional",
+   "f0": [
+    [
+     0,
+     3000,
+     150.5
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      500,
+      800
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      0.5,
+      640.7
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      940.6,
+      1299.99
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       112,
+       "m",
+       false
+      ]
+     }
+    }
+   ],
+   "end": {
+    "1": [
+     150,
+     112,
+     "m",
+     false
+    ]
+   }
+  },
+  {
+   "id": "too-few-frames",
+   "f0": [
+    [
+     0,
+     2000,
+     150.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      640
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       31,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1000,
+      1200
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       31,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       40,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1300,
+      1340
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       40,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       41,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1400,
+      1439
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       41,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [],
+     "stats": {}
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      5000,
+      5500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       41,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [],
+     "stats": {}
+    }
+   ],
+   "end": {
+    "1": [
+     150,
+     41,
+     "m",
+     false
+    ]
+   }
+  },
+  {
+   "id": "hysteresis-keeps",
+   "f0": [
+    [
+     0,
+     1000,
+     150.0
+    ],
+    [
+     1000,
+     2300,
+     163.0
+    ],
+    [
+     3000,
+     4000,
+     175.0
+    ],
+    [
+     4000,
+     5300,
+     157.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1000,
+      2300
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       163,
+       113,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "2",
+      3000,
+      4000
+     ],
+     "out": [],
+     "stats": {
+      "2": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "2"
+     ],
+     "stats": {
+      "2": [
+       175,
+       49,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "2",
+      4000,
+      5300
+     ],
+     "out": [],
+     "stats": {
+      "2": [
+       175,
+       49,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "2"
+     ],
+     "stats": {
+      "2": [
+       157,
+       113,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "gender",
+      "1"
+     ],
+     "out": "m"
+    },
+    {
+     "op": [
+      "gender",
+      "2"
+     ],
+     "out": "f"
+    }
+   ],
+   "end": {
+    "1": [
+     163,
+     113,
+     "m",
+     false
+    ],
+    "2": [
+     157,
+     113,
+     "f",
+     false
+    ]
+   }
+  },
+  {
+   "id": "hysteresis-flips",
+   "f0": [
+    [
+     0,
+     1000,
+     150.0
+    ],
+    [
+     1000,
+     3000,
+     170.0
+    ],
+    [
+     3000,
+     7000,
+     140.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1000,
+      1500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1500,
+      2000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2000,
+      2500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       170,
+       123,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2500,
+      3000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       170,
+       123,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       170,
+       147,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3000,
+      3500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       170,
+       147,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3500,
+      4000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       170,
+       147,
+       "f",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      4000,
+      4500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       150,
+       221,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      4500,
+      5000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       221,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      5000,
+      5500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       150,
+       221,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      5500,
+      6000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       140,
+       295,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      6000,
+      6500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       140,
+       295,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      6500,
+      7000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       140,
+       295,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       140,
+       344,
+       "m",
+       true
+      ]
+     }
+    }
+   ],
+   "end": {
+    "1": [
+     140,
+     344,
+     "m",
+     true
+    ]
+   }
+  },
+  {
+   "id": "settled",
+   "f0": [
+    [
+     0,
+     8000,
+     120.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "settled",
+      "1"
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      500,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1000,
+      1500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1500,
+      2000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2000,
+      2500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       74,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2500,
+      3000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3000,
+      3500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3500,
+      4000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       148,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      4000,
+      4500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       222,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      4500,
+      5000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       222,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      5000,
+      5500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       222,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      5500,
+      6000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       296,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      6000,
+      6500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       296,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      6500,
+      7000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       296,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      7000,
+      7500
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       370,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      7500,
+      8000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       370,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       394,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "settled",
+      "1"
+     ],
+     "out": true
+    },
+    {
+     "op": [
+      "settled",
+      "2"
+     ],
+     "out": false
+    }
+   ],
+   "end": {
+    "1": [
+     120,
+     394,
+     "m",
+     true
+    ]
+   }
+  },
+  {
+   "id": "keep-frames-window",
+   "f0": [
+    [
+     0,
+     20000,
+     120.0
+    ],
+    [
+     20000,
+     50000,
+     200.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      1000,
+      2000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       99,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      2000,
+      3000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       99,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      3000,
+      4000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       198,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      4000,
+      5000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       198,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      5000,
+      6000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       297,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      6000,
+      7000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       297,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      7000,
+      8000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       396,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      8000,
+      9000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       396,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      9000,
+      10000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       495,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      10000,
+      11000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       495,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      11000,
+      12000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       594,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      12000,
+      13000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       594,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      13000,
+      14000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       693,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      14000,
+      15000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       693,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      15000,
+      16000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       792,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      16000,
+      17000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       792,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      17000,
+      18000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       891,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      18000,
+      19000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       891,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      19000,
+      20000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       990,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      20000,
+      21000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       990,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      21000,
+      22000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1089,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      22000,
+      23000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1089,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      23000,
+      24000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1188,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      24000,
+      25000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1188,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      25000,
+      26000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1287,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      26000,
+      27000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1287,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      27000,
+      28000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1386,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      28000,
+      29000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1386,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      29000,
+      30000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1485,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      30000,
+      31000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1485,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      31000,
+      32000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1500,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      32000,
+      33000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1500,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      33000,
+      34000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       1500,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      34000,
+      35000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       1500,
+       "m",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      35000,
+      36000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      36000,
+      37000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      37000,
+      38000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      38000,
+      39000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      39000,
+      40000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      40000,
+      41000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      41000,
+      42000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      42000,
+      43000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      43000,
+      44000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      44000,
+      45000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      45000,
+      46000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      46000,
+      47000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      47000,
+      48000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      48000,
+      49000
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      49000,
+      50000
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       200,
+       1500,
+       "f",
+       true
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [],
+     "stats": {}
+    }
+   ],
+   "end": {
+    "1": [
+     200,
+     1500,
+     "f",
+     true
+    ]
+   }
+  },
+  {
+   "id": "median-ties-to-even",
+   "f0": [
+    [
+     0,
+     100,
+     120.0
+    ],
+    [
+     400,
+     500,
+     121.0
+    ],
+    [
+     1000,
+     1100,
+     121.0
+    ],
+    [
+     1400,
+     1500,
+     122.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "speech",
+      "1",
+      0,
+      100
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       4,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "1",
+      400,
+      500
+     ],
+     "out": [],
+     "stats": {
+      "1": [
+       120,
+       4,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "1"
+     ],
+     "stats": {
+      "1": [
+       120,
+       8,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "2",
+      1000,
+      1100
+     ],
+     "out": [],
+     "stats": {
+      "2": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "2"
+     ],
+     "stats": {
+      "2": [
+       121,
+       4,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "speech",
+      "2",
+      1400,
+      1500
+     ],
+     "out": [],
+     "stats": {
+      "2": [
+       121,
+       4,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      "2"
+     ],
+     "stats": {
+      "2": [
+       122,
+       8,
+       null,
+       false
+      ]
+     }
+    }
+   ],
+   "end": {
+    "1": [
+     120,
+     8,
+     null,
+     false
+    ],
+    "2": [
+     122,
+     8,
+     null,
+     false
+    ]
+   }
+  },
+  {
+   "id": "no-speaker",
+   "f0": [
+    [
+     0,
+     2000,
+     130.0
+    ]
+   ],
+   "ops": [
+    {
+     "op": [
+      "gender",
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "settled",
+      null
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "speech",
+      "",
+      0,
+      1000
+     ],
+     "out": [],
+     "stats": {
+      "": [
+       null,
+       0,
+       null,
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "flush"
+     ],
+     "out": [
+      ""
+     ],
+     "stats": {
+      "": [
+       130,
+       49,
+       "m",
+       false
+      ]
+     }
+    },
+    {
+     "op": [
+      "gender",
+      ""
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "settled",
+      ""
+     ],
+     "out": false
+    },
+    {
+     "op": [
+      "gender",
+      null
+     ],
+     "out": null
+    },
+    {
+     "op": [
+      "settled",
+      null
+     ],
+     "out": false
+    }
+   ],
+   "end": {
+    "": [
+     130,
+     49,
+     "m",
+     false
+    ]
+   }
+  }
+ ]
+}

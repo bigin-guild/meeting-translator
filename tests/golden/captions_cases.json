@@ -1,0 +1,1507 @@
+{
+ "speaker_name": [
+  {
+   "id": "man",
+   "speaker": "2",
+   "gender": "m"
+  },
+  {
+   "id": "woman",
+   "speaker": "3",
+   "gender": "f"
+  },
+  {
+   "id": "unknown",
+   "speaker": "1",
+   "gender": null
+  },
+  {
+   "id": "empty-gender",
+   "speaker": "4",
+   "gender": ""
+  },
+  {
+   "id": "other-gender",
+   "speaker": "5",
+   "gender": "x"
+  },
+  {
+   "id": "upper-gender",
+   "speaker": "12",
+   "gender": "M"
+  }
+ ],
+ "scripts": [
+  {
+   "id": "from-test-captions-pairs",
+   "tags": [
+    "from-test-captions"
+   ],
+   "ops": [
+    [
+     "src",
+     "Good morning, everyone."
+    ],
+    [
+     "dst",
+     "Chào buổi sáng mọi người."
+    ],
+    [
+     "src",
+     " Revenue grew"
+    ],
+    [
+     "src_partial",
+     " 12.5"
+    ],
+    [
+     "src",
+     " 12.5% this quarter."
+    ],
+    [
+     "dst",
+     " Doanh thu"
+    ],
+    [
+     "dst_partial",
+     " tăng 12"
+    ],
+    [
+     "dst",
+     " tăng 12,5% trong quý này."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "from-test-captions-translation-first",
+   "tags": [
+    "from-test-captions",
+    "late-translation"
+   ],
+   "ops": [
+    [
+     "src",
+     "Revenue grew 12.5%."
+    ],
+    [
+     "dst",
+     "Doanh thu tăng 12,5%."
+    ],
+    [
+     "dst",
+     " Chúng tôi"
+    ],
+    [
+     "src",
+     " We plan"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-captions-same-history",
+   "tags": [
+    "from-test-captions",
+    "same"
+   ],
+   "ops": [
+    [
+     "same",
+     "One."
+    ],
+    [
+     "same",
+     " Two."
+    ],
+    [
+     "same",
+     " Three."
+    ],
+    [
+     "dst_partial",
+     " Fo"
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "from-test-captions-fin",
+   "tags": [
+    "from-test-captions"
+   ],
+   "ops": [
+    [
+     "src",
+     "If you click, you're directly listen"
+    ],
+    [
+     "dst",
+     "Nếu bạn nhấp vào,"
+    ],
+    [
+     "fin",
+     ""
+    ],
+    [
+     "src",
+     "ing."
+    ],
+    [
+     "dst",
+     " bạn đang nghe trực tiếp."
+    ],
+    [
+     "fin",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "from-test-caption-speakers-alone",
+   "tags": [
+    "from-test-caption-speakers"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Một mình."
+    ],
+    [
+     "dst",
+     "Alone."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "from-test-caption-speakers",
+   "tags": [
+    "from-test-caption-speakers",
+    "new-connection"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Chào cháu."
+    ],
+    [
+     "dst",
+     "Hi grandson."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "src",
+     "Cháu chào ông."
+    ],
+    [
+     "dst",
+     "Hello grandpa."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "src",
+     "Ông khỏe không?"
+    ],
+    [
+     "dst",
+     "How are you?"
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Khỏe"
+    ],
+    [
+     "new_connection",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "from-test-caption-paragraphs",
+   "tags": [
+    "from-test-caption-paragraphs",
+    "same-partial",
+    "new-connection"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Good morning everyone."
+    ],
+    [
+     "pause",
+     800
+    ],
+    [
+     "dst",
+     "Chào buổi sáng mọi người."
+    ],
+    [
+     "src",
+     " Let's start."
+    ],
+    [
+     "dst",
+     " Hãy bắt đầu."
+    ],
+    [
+     "pause",
+     700
+    ],
+    [
+     "src",
+     "Revenue is up"
+    ],
+    [
+     "dst",
+     "Doanh thu tăng"
+    ],
+    [
+     "pause",
+     700
+    ],
+    [
+     "dst",
+     " mười hai phần trăm."
+    ],
+    [
+     "speaker",
+     "4"
+    ],
+    [
+     "same",
+     "Dạ, bên em"
+    ],
+    [
+     "same_partial",
+     " đã tổng hợp"
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "new_connection",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "from-test-paragraphs-late-sentence",
+   "tags": [
+    "from-test-caption-paragraphs-late-translation",
+    "late-translation",
+    "speaker-change-mid-sentence"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "We ship next month."
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "src",
+     "Sounds"
+    ],
+    [
+     "dst",
+     "Chúng ta ra mắt"
+    ],
+    [
+     "dst",
+     " vào tháng sau."
+    ],
+    [
+     "src",
+     " good."
+    ],
+    [
+     "dst",
+     "Nghe ổn đấy."
+    ]
+   ]
+  },
+  {
+   "id": "from-test-paragraphs-late-no-end",
+   "tags": [
+    "from-test-caption-paragraphs-late-translation",
+    "late-translation"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Okay so"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "dst",
+     "Được rồi"
+    ],
+    [
+     "src",
+     "Right."
+    ],
+    [
+     "dst",
+     "Đúng."
+    ]
+   ]
+  },
+  {
+   "id": "from-test-paragraphs-late-none",
+   "tags": [
+    "from-test-caption-paragraphs-late-translation"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Hi."
+    ],
+    [
+     "dst",
+     "Chào."
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "src",
+     "Hello."
+    ],
+    [
+     "dst",
+     "Xin chào."
+    ]
+   ]
+  },
+  {
+   "id": "from-test-paragraphs-late-dst-speaker",
+   "tags": [
+    "from-test-caption-paragraphs-late-translation",
+    "late-translation"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "dst_speaker",
+     "1"
+    ],
+    [
+     "src",
+     "ok so the plan"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "src",
+     "I disagree"
+    ],
+    [
+     "dst",
+     "vậy kế"
+    ],
+    [
+     "src",
+     " strongly"
+    ],
+    [
+     "dst",
+     " hoạch"
+    ],
+    [
+     "dst_speaker",
+     "2"
+    ],
+    [
+     "dst",
+     "Tôi không đồng ý"
+    ]
+   ]
+  },
+  {
+   "id": "from-test-live-caption-fillers",
+   "tags": [
+    "from-test-live-caption-fillers",
+    "same"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "same",
+     "Và, ừm, và các ticket liên quan, ừm."
+    ],
+    [
+     "same",
+     " Ừm, ừm, một trong những câu hỏi"
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "src",
+     "But it will come, like,"
+    ],
+    [
+     "dst",
+     "nhưng rồi sẽ có, kiểu như,"
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "same",
+     "Ừm."
+    ],
+    [
+     "same",
+     " Ừ."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "same",
+     "Xong rồi. Kiểu như, tuần sau."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "late-translation-two-behind",
+   "tags": [
+    "late-translation"
+   ],
+   "ops": [
+    [
+     "src",
+     "First point is cost."
+    ],
+    [
+     "src",
+     " Second is time."
+    ],
+    [
+     "dst",
+     "Điểm đầu tiên là chi phí."
+    ],
+    [
+     "src",
+     " Third"
+    ],
+    [
+     "dst",
+     " Thứ hai là thời gian."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "dst",
+     " Thứ ba."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "dst-release-takes-src-at-end",
+   "tags": [],
+   "ops": [
+    [
+     "src",
+     "Done."
+    ],
+    [
+     "dst",
+     "Xong. "
+    ],
+    [
+     "src",
+     "Next one"
+    ],
+    [
+     "dst",
+     "Câu sau"
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "same-language-partials",
+   "tags": [
+    "same",
+    "same-partial"
+   ],
+   "ops": [
+    [
+     "src",
+     "Let's begin."
+    ],
+    [
+     "dst",
+     "Bắt đầu nhé."
+    ],
+    [
+     "same_partial",
+     "Dạ"
+    ],
+    [
+     "same_partial",
+     "Dạ vâng"
+    ],
+    [
+     "same",
+     " Dạ vâng,"
+    ],
+    [
+     "same_partial",
+     " em nghe"
+    ],
+    [
+     "src_partial",
+     " x"
+    ],
+    [
+     "same_partial",
+     "   "
+    ],
+    [
+     "same",
+     " em nghe rõ."
+    ],
+    [
+     "same_partial",
+     ""
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "same_partial",
+     " còn lại"
+    ]
+   ]
+  },
+  {
+   "id": "speaker-change-mid-sentence",
+   "tags": [
+    "speaker-change-mid-sentence"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "We should move the"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "src",
+     " deadline."
+    ],
+    [
+     "dst",
+     "Chúng ta nên dời hạn chót."
+    ],
+    [
+     "src",
+     " No way."
+    ],
+    [
+     "dst",
+     " Không được."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "dst",
+     "Lời dịch"
+    ],
+    [
+     "speaker",
+     "3"
+    ],
+    [
+     "dst",
+     " tiếp."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "speaker-repeated-and-dst-speaker",
+   "tags": [
+    "speaker-change-mid-sentence"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Alpha"
+    ],
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     " beta."
+    ],
+    [
+     "dst_speaker",
+     "1"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "dst",
+     "An-pha bê-ta."
+    ],
+    [
+     "dst_speaker",
+     "1"
+    ],
+    [
+     "dst",
+     " thêm"
+    ],
+    [
+     "dst_speaker",
+     "2"
+    ],
+    [
+     "src",
+     "Gamma."
+    ],
+    [
+     "dst",
+     "Gam-ma."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "new-connection-mid-utterance",
+   "tags": [
+    "new-connection"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Hello"
+    ],
+    [
+     "src_partial",
+     " there"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "src",
+     " friend"
+    ],
+    [
+     "new_connection",
+     null
+    ],
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     " again."
+    ],
+    [
+     "dst",
+     "Xin chào lần nữa."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Wait"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "new_connection",
+     null
+    ],
+    [
+     "dst",
+     "Chờ đã."
+    ],
+    [
+     "src",
+     "Fine."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "clear-mid-utterance",
+   "tags": [
+    "clear"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Something pending."
+    ],
+    [
+     "src",
+     " More"
+    ],
+    [
+     "dst",
+     "Gì đó"
+    ],
+    [
+     "dst_partial",
+     " đang"
+    ],
+    [
+     "src_partial",
+     " here"
+    ],
+    [
+     "same_partial",
+     " x"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "clear",
+     null
+    ],
+    [
+     "src",
+     "Fresh start."
+    ],
+    [
+     "dst",
+     "Bắt đầu lại."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "clear",
+     null
+    ],
+    [
+     "clear",
+     null
+    ],
+    [
+     "speaker",
+     "5"
+    ],
+    [
+     "src",
+     "After"
+    ],
+    [
+     "speaker",
+     "6"
+    ],
+    [
+     "clear",
+     null
+    ],
+    [
+     "dst",
+     "Sau"
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "long-talk-no-break",
+   "tags": [
+    "long-talk"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "and then we check the numbers and then we check the numbers and then we check the numbers and then w"
+    ],
+    [
+     "src",
+     "e check the numbers and then we check the numbers and then we check the numbers and then we check th"
+    ],
+    [
+     "dst",
+     "và sau đó chúng ta kiểm tra số liệu và sau đó chúng ta kiểm tra số liệu và sau đó chúng ta kiểm tra số liệu và sau đó ch"
+    ],
+    [
+     "src",
+     "e numbers and then we check the numbers and then we check the numbers"
+    ],
+    [
+     "dst",
+     "úng ta kiểm tra số liệu và sau đó chúng ta kiểm tra số liệu và sau đó chúng ta kiểm tra số liệu và sau đó chúng ta kiểm tra số liệu và sau đó chúng ta kiểm tra số liệu"
+    ],
+    [
+     "pause",
+     900
+    ],
+    [
+     "src",
+     " and more"
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "long-same-and-dst-paragraphs",
+   "tags": [
+    "long-talk",
+    "same"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "same",
+     "Câu số 1 của một lượt nói rất dài. Câu số 2 của một lượt nói rất dài. Câu số 3 của một lượt nói rất dài. Câu số 4 của một lượt nói rất dài. Câu số 5 của một lượt nói rất dài. Câu số 6 của một lượt nói rất dài. Câu số 7 của một lượt nói rất dài. Câu số 8 của một lượt nói rất dài. Câu số 9 của một lượ"
+    ],
+    [
+     "same",
+     "t nói rất dài. Câu số 10 của một lượt nói rất dài. Câu số 11 của một lượt nói rất dài. Câu số 12 của một lượt nói rất dài. Câu số 13 của một lượt nói rất dài. Câu số 14 của một lượt nói rất dài. Câu số 15 của một lượt nói rất dài. Câu số 16 của một lượt nói rất dài. Câu số 17 của một lượt nói rất dài. Câu số 18 của một lượt nói rất dài. Câu số 19 của một lượt nói rất dài. Câu số 20 của một lượt nói rất dài."
+    ],
+    [
+     "same",
+     " Tiếp nữa"
+    ],
+    [
+     "pause",
+     650.5
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "src",
+     "Then we plan"
+    ],
+    [
+     "dst",
+     "rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp "
+    ],
+    [
+     "dst",
+     "về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau rồi chúng ta bàn tiếp về kế hoạch quý sau"
+    ],
+    [
+     "pause",
+     700
+    ],
+    [
+     "dst",
+     " cuối"
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "two-directions-interleaved",
+   "tags": [
+    "two-directions"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1",
+     "listen"
+    ],
+    [
+     "src",
+     "Can you hear me?",
+     "listen"
+    ],
+    [
+     "src",
+     "Tôi nghe rõ.",
+     "speak"
+    ],
+    [
+     "dst",
+     "Bạn nghe tôi không?",
+     "listen"
+    ],
+    [
+     "dst",
+     "I hear you clearly.",
+     "speak"
+    ],
+    [
+     "src_partial",
+     " ok",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ],
+    [
+     "src",
+     " Good.",
+     "listen"
+    ],
+    [
+     "dst_partial",
+     " Tốt",
+     "listen"
+    ],
+    [
+     "same",
+     "OK.",
+     "speak"
+    ],
+    [
+     "speaker",
+     "2",
+     "listen"
+    ],
+    [
+     "src",
+     " Agreed.",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "dst",
+     " Đồng ý.",
+     "listen"
+    ],
+    [
+     "clear",
+     null,
+     "speak"
+    ],
+    [
+     "src",
+     "Một câu nữa",
+     "speak"
+    ],
+    [
+     "endpoint",
+     "",
+     "listen"
+    ],
+    [
+     "endpoint",
+     "",
+     "speak"
+    ]
+   ]
+  },
+  {
+   "id": "ignored-events-and-pauses",
+   "tags": [
+    "ignored"
+   ],
+   "ops": [
+    [
+     "language",
+     "en"
+    ],
+    [
+     "error",
+     "boom"
+    ],
+    [
+     "connect",
+     ""
+    ],
+    [
+     "same_echo",
+     "x"
+    ],
+    [
+     "echo",
+     "y"
+    ],
+    [
+     "warning",
+     "w"
+    ],
+    [
+     "pause",
+     500
+    ],
+    [
+     "src",
+     "A"
+    ],
+    [
+     "pause",
+     1200.5
+    ],
+    [
+     "dst",
+     "B."
+    ],
+    [
+     "pause",
+     300
+    ],
+    [
+     "fin",
+     ""
+    ],
+    [
+     "dst_speaker",
+     "3"
+    ],
+    [
+     "src",
+     "C"
+    ],
+    [
+     "dst",
+     "D"
+    ],
+    [
+     "pause",
+     400
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "keep-small-evicts",
+   "tags": [
+    "keep"
+   ],
+   "keep": 2,
+   "ops": [
+    [
+     "same",
+     "One."
+    ],
+    [
+     "same",
+     " Two."
+    ],
+    [
+     "same",
+     " Three."
+    ],
+    [
+     "same",
+     " Four."
+    ],
+    [
+     "same",
+     " Five."
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "src",
+     "Six."
+    ],
+    [
+     "dst",
+     "Sáu."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "keep-zero",
+   "tags": [
+    "keep"
+   ],
+   "keep": 0,
+   "ops": [
+    [
+     "src",
+     "Only live."
+    ],
+    [
+     "dst",
+     "Chỉ trực tiếp."
+    ],
+    [
+     "dst_partial",
+     " x"
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "paragraph-waiting-evicted",
+   "tags": [
+    "late-translation",
+    "eviction"
+   ],
+   "ops": [
+    [
+     "speaker",
+     "1"
+    ],
+    [
+     "src",
+     "Opening words"
+    ],
+    [
+     "speaker",
+     "2"
+    ],
+    [
+     "same",
+     "Câu 2."
+    ],
+    [
+     "speaker",
+     "3"
+    ],
+    [
+     "same",
+     "Câu 3."
+    ],
+    [
+     "speaker",
+     "4"
+    ],
+    [
+     "same",
+     "Câu 4."
+    ],
+    [
+     "speaker",
+     "5"
+    ],
+    [
+     "same",
+     "Câu 5."
+    ],
+    [
+     "speaker",
+     "6"
+    ],
+    [
+     "same",
+     "Câu 6."
+    ],
+    [
+     "speaker",
+     "7"
+    ],
+    [
+     "same",
+     "Câu 7."
+    ],
+    [
+     "speaker",
+     "8"
+    ],
+    [
+     "same",
+     "Câu 8."
+    ],
+    [
+     "speaker",
+     "9"
+    ],
+    [
+     "same",
+     "Câu 9."
+    ],
+    [
+     "speaker",
+     "10"
+    ],
+    [
+     "same",
+     "Câu 10."
+    ],
+    [
+     "speaker",
+     "11"
+    ],
+    [
+     "same",
+     "Câu 11."
+    ],
+    [
+     "dst",
+     "Lời mở đầu"
+    ],
+    [
+     "dst",
+     " xong."
+    ],
+    [
+     "dst",
+     " Mới."
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "cjk-and-vietnamese-words",
+   "tags": [
+    "cjk"
+   ],
+   "ops": [
+    [
+     "src",
+     "これはテストです。"
+    ],
+    [
+     "dst",
+     "Đây là bài kiểm tra."
+    ],
+    [
+     "src",
+     " 次の文"
+    ],
+    [
+     "dst",
+     " 다음 문장"
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "same",
+     "Tiếng Việt có dấu đầy đủ. "
+    ],
+    [
+     "endpoint",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "python-whitespace",
+   "tags": [
+    "py-space"
+   ],
+   "ops": [
+    [
+     "src_partial",
+     "\u001f"
+    ],
+    [
+     "dst_partial",
+     "　"
+    ],
+    [
+     "same_partial",
+     "\u001c"
+    ],
+    [
+     "dst",
+     " "
+    ],
+    [
+     "src",
+     "\u001f"
+    ],
+    [
+     "same",
+     "Hi.\u001f"
+    ],
+    [
+     "src",
+     "Yo. "
+    ],
+    [
+     "endpoint",
+     ""
+    ],
+    [
+     "dst",
+     "Câu.\u001e"
+    ],
+    [
+     "pause",
+     700
+    ],
+    [
+     "dst",
+     "\"Quoted.\")"
+    ],
+    [
+     "pause",
+     700
+    ],
+    [
+     "dst",
+     "Hỏi？"
+    ],
+    [
+     "pause",
+     700
+    ]
+   ]
+  }
+ ]
+}

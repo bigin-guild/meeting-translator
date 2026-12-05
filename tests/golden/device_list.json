@@ -1,0 +1,101 @@
+{
+ "source": "mt/audio.py",
+ "baseline": "python-baseline-2026-12-03",
+ "tables": [
+  {
+   "id": "speakers-mic-and-cable",
+   "devices": [
+    {
+     "index": 10,
+     "name": "Speakers (Nimbus USB Audio)",
+     "in": 0,
+     "out": 2,
+     "loopback": false,
+     "rate": 48000
+    },
+    {
+     "index": 11,
+     "name": "CABLE Input (VB-Audio Virtual Cable)",
+     "in": 0,
+     "out": 2,
+     "loopback": false,
+     "rate": 44100
+    },
+    {
+     "index": 12,
+     "name": "Microphone (Nimbus USB Audio)",
+     "in": 1,
+     "out": 0,
+     "loopback": false,
+     "rate": 48000
+    },
+    {
+     "index": 13,
+     "name": "CABLE Output (VB-Audio Virtual Cable)",
+     "in": 2,
+     "out": 0,
+     "loopback": false,
+     "rate": 44100
+    },
+    {
+     "index": 14,
+     "name": "Speakers (Nimbus USB Audio) [Loopback]",
+     "in": 2,
+     "out": 0,
+     "loopback": true,
+     "rate": 48000
+    },
+    {
+     "index": 15,
+     "name": "CABLE Input (VB-Audio Virtual Cable) [Loopback]",
+     "in": 2,
+     "out": 0,
+     "loopback": true,
+     "rate": 44100
+    }
+   ],
+   "default_in": 12,
+   "default_out": 10,
+   "printed": " idx  kind        rate  name\n  10  out        48000  Speakers (Nimbus USB Audio) *\n  11  out        44100  CABLE Input (VB-Audio Virtual Cable)\n  12  mic        48000  Microphone (Nimbus USB Audio) *\n  13  mic        44100  CABLE Output (VB-Audio Virtual Cable)\n  14  loopback   48000  Speakers (Nimbus USB Audio) [Loopback]\n  15  loopback   44100  CABLE Input (VB-Audio Virtual Cable) [Loopback]\n\n* = default device. Pass idx or part of the name to --device / --mic / --out.\n"
+  },
+  {
+   "id": "no-default-mic-wide-index-unicode-name",
+   "devices": [
+    {
+     "index": 3,
+     "name": "Loa (Âm thanh Realtek Nhỏ)",
+     "in": 0,
+     "out": 6,
+     "loopback": false,
+     "rate": 192000
+    },
+    {
+     "index": 12345,
+     "name": "Tai nghe (Bluetooth Ørrin)",
+     "in": 0,
+     "out": 2,
+     "loopback": false,
+     "rate": 16000
+    },
+    {
+     "index": 40,
+     "name": "Loa (Âm thanh Realtek Nhỏ) [Loopback]",
+     "in": 6,
+     "out": 0,
+     "loopback": true,
+     "rate": 192000
+    }
+   ],
+   "default_in": null,
+   "default_out": 12345,
+   "printed": " idx  kind        rate  name\n   3  out       192000  Loa (Âm thanh Realtek Nhỏ)\n  40  loopback  192000  Loa (Âm thanh Realtek Nhỏ) [Loopback]\n12345  out        16000  Tai nghe (Bluetooth Ørrin) *\n\n* = default device. Pass idx or part of the name to --device / --mic / --out.\n"
+  },
+  {
+   "id": "nothing",
+   "devices": [],
+   "default_in": null,
+   "default_out": null,
+   "printed": " idx  kind        rate  name\n\n* = default device. Pass idx or part of the name to --device / --mic / --out.\n"
+  }
+ ]
+}

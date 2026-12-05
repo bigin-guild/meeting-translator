@@ -11,7 +11,7 @@ use regex::Regex;
 /// Python's `\s` inside a character class.
 pub(crate) const SPACE: &str = r"\s\x1C-\x1F";
 /// Kana, CJK ideographs and Hangul syllables: each character is one word.
-const CJK: &str = r"\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{AC00}-\x{D7AF}";
+pub(crate) const CJK: &str = r"\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{AC00}-\x{D7AF}";
 
 static TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"[{SPACE}]*(?:[{CJK}]|[^{SPACE}{CJK}]+)")).unwrap());
@@ -20,11 +20,13 @@ static END: LazyLock<Regex> =
 static TAIL_END: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r#"[.!?…]+["')\]]*[{SPACE}]*\z"#)).unwrap());
 
-pub(crate) fn is_space(c: char) -> bool {
+/// Python's `str.isspace` for one character.
+pub fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1C'..='\x1F').contains(&c)
 }
 
-pub(crate) fn strip(s: &str) -> &str {
+/// Python's `str.strip()`.
+pub fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 

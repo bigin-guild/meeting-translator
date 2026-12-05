@@ -63,7 +63,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_llm_deepseek_openrouter` | DeepSeek and OpenRouter: reasoning off for fast calls, asked again without it when refused, errors | F-45 | rust | mt-engine | 3 | C31 |
 | `tests/app_test.py › test_process_capture_init_failure_releases_interfaces` | A failed per-app capture start releases its COM interfaces | F-03 | rust | mt-platform | test | C25 |
 | `tests/app_test.py › test_process_capture` | Real per-process loopback hears a child's tone; excluding ourselves too (skips without VB-Cable) | F-03 | rust | mt-platform | test, manual | C25 |
-| `tests/app_test.py › test_process_capture_keeps_up` | The per-app capture reader drains often enough that the stream is as long as the wall clock | F-03 | rust | mt-platform | test | C25 |
+| `tests/app_test.py › test_process_capture_keeps_up` | The per-app capture reader drains often enough that the whole stream arrives | F-03 | rust | mt-platform | test | C25 |
 | `tests/app_test.py › test_cancel_once` | Stop then Start quickly cancels a run once; devices are not left open | F-01 | rust | mt-engine | test | C33 |
 | `tests/app_test.py › test_on_demand` | Push-to-translate connects per press with the audio from just before it and a short tail | F-11 | rust | mt-engine | test | C33 |
 | `tests/app_test.py › test_caption_speakers` | Each caption line knows its speaker; a label shows at a speaker change once two have spoken, not when off | F-32 | rust | mt-core | 1 | C07 (model; the drawing goes to UI) |
@@ -115,14 +115,15 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_echo_guard` | `EchoGuard`: speech heard through the speakers is an echo even when recognized a little differently | F-16 | rust | mt-core | 1 | C20 |
 | `tests/app_test.py › test_language_hints` | `language_hints` for `auto` and fixed source languages | F-02 | rust | mt-engine | 1 | C10 |
 | `tests/app_test.py › test_metered` | `metered` reports the level of the audio passing through: silence 0, loud near 1 | F-08 | rust | mt-engine | test | C33 |
-| `tests/app_test.py › test_hidden_stream_fallback` | Teams audio invisible to per-app capture: switch to the speaker loopback; real sound or a quiet app stays | F-04 | rust | mt-engine | test | C24, C33 |
-| `tests/app_test.py › test_cable_relay` | "Qua cáp ảo": the original from the cable to the speakers, stereo, ramped, cable ends paired by name | F-07 | rust | mt-platform | test, manual | C30 |
+| `tests/app_test.py › test_hidden_stream_fallback` | Teams audio invisible to per-app capture: switch to the speaker loopback; real sound or a quiet app stays | F-04 | rust | mt-engine | test | C24, C33 (C24: the device it falls back to, the default speakers' loopback; C33: `with_fallback` and the rest) |
+| `tests/app_test.py › test_cable_relay` | "Qua cáp ảo": the original from the cable to the speakers, stereo, ramped, cable ends paired by name | F-07 | rust | mt-platform | test, manual | C30 (the relay; cable ends paired by name: C24; `session.cable_watch`, the silent-cable notice: the session changes, C33–C35) |
 | `tests/app_test.py › test_app_router` | Playing programs and meeting apps sent into the cable, backup before the change, restore, crash recovery | F-06 | rust | mt-platform | test | C28 |
 | `tests/app_test.py › test_relay_follows_default` | The relay follows a new Windows default device, never the cable; an unknown device said once | F-07 | rust | mt-platform | test | C30 |
 | `tests/app_test.py › test_mixer_levels_on_the_way` | Our own mixer level put back to 100% on the cable; a meeting app turned down is said, not changed | F-06, F-26 | rust | mt-platform | test | C27 |
 | `tests/app_test.py › test_mic_router` | Only meeting apps get the cable as their input; moved when the cable changes; restore and recovery | F-12 | rust | mt-platform | test | C28 |
 | `tests/app_test.py › test_mixer_peaks` | `volume.peaks()` sees an app playing (real Windows mixer; skips without it) | F-26 | rust | mt-platform | test, manual | C27 |
 | `tests/app_test.py › test_echo_cancel` | Our voice in the speaker loopback (delayed, resampled, quieter) is subtracted; the meeting stays | F-05 | rust | mt-dsp | 4 | C22 |
+| `tests/app_test.py › test_timed_tests_ignore_the_machine` | Added after the tag: the Python tests of timed behaviour keep their verdict when the machine's clock and sleeps stall | — | drop-tool | — | — | — |
 | `tests/app_test.py › test_finalize_on_pause` | A short pause after speech sends one finalize; silence before speech or a long pause sends nothing | F-20 | rust | mt-engine | test | C33 |
 | `tests/app_test.py › test_typer` | The overlay's word-by-word reveal never changes or removes words on screen; `Captions` moves a finished sentence into the history and leaves drafts out of `lines(partials=False)` | F-30, F-31 | ui | ui (Tauri) | test | UI, C07 (the `Captions` assertions: history, drafts, `hearing`, `total`) |
 | `tests/app_test.py › test_no_translation` | `translate=False` sends no translation request; recognized speech becomes the caption | F-02 | rust | mt-engine | 2, 3 | C10 |
@@ -130,7 +131,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_voice_recording` | The translated voice is saved as played, on the run's clock, until the direction stops | F-57 | rust | mt-engine | test | C34 |
 | `tests/app_test.py › test_diagnostics_switches` | Finalize requests are reported for the raw log; translation terms reach Soniox's context | F-57, F-58 | rust | mt-engine | test | C37 |
 | `tests/app_test.py › test_gui_smoke` | The whole Tk app window: controls, overlays, hotkeys, profiles, compact bar, pause and stop, settings pages | F-33, F-34, F-51, F-53, F-54 | ui | ui (Tauri) | screenshot, manual | UI (logic parts: see "Points for the port") |
-| `tests/app_test.py › test_hotkey_specs` | Translate hotkeys: a combination or a single key nobody types with; invalid ones refused | F-53 | rust | mt-core | 1 | C29 |
+| `tests/app_test.py › test_hotkey_specs` | Translate hotkeys: a combination or a single key nobody types with; invalid ones refused | F-53 | rust | mt-core, mt-platform | 1, test, manual | C29 (C29a: parsing, `mt_core::hotkeys` golden; C29b: the register-again loop and the Windows `Hotkeys`, `mt-platform`) |
 | `tests/app_test.py › test_usage_counts_tokens_per_feature` | Every AI call counted with feature, tokens, retries and failures; the report groups them | F-56 | rust | mt-core | 1 | C09 |
 | `tests/app_test.py › test_usage_window` | The usage window groups calls, lists the latest, follows period and grouping, clears only on confirm | F-56 | ui | ui (Tauri) | screenshot | UI |
 | `tests/app_test.py › test_raw_log_write_failure_closes_handle` | A raw log write that fails closes the file | F-57 | rust | mt-engine | test | C34 |

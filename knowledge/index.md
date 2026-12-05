@@ -26,6 +26,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [decisions/2026-12-transcript-replay-via-speak.md](decisions/2026-12-transcript-replay-via-speak.md) — replaying transcript lines through the speak direction
 - [decisions/2026-12-mishear-retranslation.md](decisions/2026-12-mishear-retranslation.md) — AI retranslation of misheard sentences, 2 s cap, toggle
 - [decisions/2026-12-rust-core-rewrite.md](decisions/2026-12-rust-core-rewrite.md) — Rust replaces the whole core under Tauri; no Python sidecar
+- [decisions/2026-12-resample-libsoxr.md](decisions/2026-12-resample-libsoxr.md) — libsoxr via soxr-sys over rubato, with Python's dither; measured gaps
 
 ## Gotchas
 - [gotchas/portaudio-com-threading.md](gotchas/portaudio-com-threading.md) — PyAudio crashes and device errors from the wrong thread

@@ -1,0 +1,891 @@
+{
+ "source": "main.py",
+ "baseline": "python-baseline-2026-12-03",
+ "sessions": [
+  {
+   "id": "soniox-listen",
+   "tags": [
+    "mock-soniox-listen"
+   ],
+   "cmd": "listen",
+   "args": [],
+   "wav": {
+    "rate": 48000,
+    "channels": 2,
+    "frames": 72000,
+    "frame": [
+     16,
+     32
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 16000,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Xin",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " chào",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " mọi người.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Hello every",
+         "is_final": false,
+         "translation_status": "translation"
+        }
+       ]
+      },
+      {
+       "tokens": [
+        {
+         "text": "Hello everyone.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": " Version 3",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": ".",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "5 is ready",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "stt_config": {
+     "model": "stt-rt-v6",
+     "audio_format": "pcm_s16le",
+     "sample_rate": 16000,
+     "num_channels": 1,
+     "language_hints": [
+      "en",
+      "vi"
+     ],
+     "enable_language_identification": true,
+     "enable_endpoint_detection": true,
+     "max_endpoint_delay_ms": 1500,
+     "endpoint_latency_adjustment_level": 2,
+     "endpoint_sensitivity": 0.3,
+     "translation": {
+      "type": "one_way",
+      "target_language": "vi"
+     }
+    },
+    "stt_bytes": 110976,
+    "tts": [],
+    "lines": [
+     "VI | Hello everyone.",
+     "\u001b[2mEN | Xin chào mọi người.\u001b[0m",
+     "VI | Version 3.5 is ready"
+    ],
+    "log": [
+     [
+      "src",
+      "Xin"
+     ],
+     [
+      "src",
+      " chào"
+     ],
+     [
+      "src",
+      " mọi người."
+     ],
+     [
+      "dst",
+      "Hello everyone."
+     ],
+     [
+      "dst",
+      " Version 3"
+     ],
+     [
+      "dst",
+      "."
+     ],
+     [
+      "dst",
+      "5 is ready"
+     ],
+     [
+      "endpoint",
+      ""
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 0,
+    "wav": null,
+    "exit": 0
+   }
+  },
+  {
+   "id": "soniox-speak",
+   "tags": [
+    "mock-soniox-speak"
+   ],
+   "cmd": "speak",
+   "args": [
+    "--terms",
+    "BigIn, corBase"
+   ],
+   "wav": {
+    "rate": 48000,
+    "channels": 2,
+    "frames": 72000,
+    "frame": [
+     16,
+     32
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 16000,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Xin",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " chào",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": " mọi người.",
+         "is_final": true,
+         "translation_status": "original"
+        },
+        {
+         "text": "Hello every",
+         "is_final": false,
+         "translation_status": "translation"
+        }
+       ]
+      },
+      {
+       "tokens": [
+        {
+         "text": "Hello everyone.",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": " Version 3",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": ".",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "5 is ready",
+         "is_final": true,
+         "translation_status": "translation"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "stt_config": {
+     "model": "stt-rt-v6",
+     "audio_format": "pcm_s16le",
+     "sample_rate": 16000,
+     "num_channels": 1,
+     "language_hints": [
+      "vi",
+      "en"
+     ],
+     "enable_language_identification": true,
+     "enable_endpoint_detection": true,
+     "max_endpoint_delay_ms": 1500,
+     "endpoint_latency_adjustment_level": 2,
+     "endpoint_sensitivity": 0.3,
+     "translation": {
+      "type": "one_way",
+      "target_language": "en"
+     },
+     "context": {
+      "terms": [
+       "BigIn",
+       "corBase"
+      ]
+     }
+    },
+    "stt_bytes": 110976,
+    "tts": [
+     [
+      {
+       "model": "tts-rt-v2",
+       "language": "en",
+       "voice": "Adrian",
+       "audio_format": "pcm_s16le",
+       "sample_rate": 24000,
+       "speed": 1.1
+      },
+      {
+       "text": "Hello everyone.",
+       "text_end": true
+      }
+     ],
+     [
+      {
+       "model": "tts-rt-v2",
+       "language": "en",
+       "voice": "Adrian",
+       "audio_format": "pcm_s16le",
+       "sample_rate": 24000,
+       "speed": 1.1
+      },
+      {
+       "text": "Version 3.5 is ready",
+       "text_end": true
+      }
+     ]
+    ],
+    "lines": [
+     "EN | Hello everyone.",
+     "\u001b[2mVI | Xin chào mọi người.\u001b[0m",
+     "EN | Version 3.5 is ready"
+    ],
+    "log": [
+     [
+      "src",
+      "Xin"
+     ],
+     [
+      "src",
+      " chào"
+     ],
+     [
+      "src",
+      " mọi người."
+     ],
+     [
+      "dst",
+      "Hello everyone."
+     ],
+     [
+      "dst",
+      " Version 3"
+     ],
+     [
+      "dst",
+      "."
+     ],
+     [
+      "dst",
+      "5 is ready"
+     ],
+     [
+      "endpoint",
+      ""
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 1,
+    "wav": {
+     "channels": 1,
+     "sampwidth": 2,
+     "rate": 24000,
+     "frames": 9600
+    },
+    "exit": 0
+   }
+  },
+  {
+   "id": "speak-flags-en-vi",
+   "tags": [
+    "flags",
+    "pause",
+    "language",
+    "same",
+    "two-utterances"
+   ],
+   "cmd": "speak",
+   "args": [
+    "--src",
+    "en",
+    "--dst",
+    "vi",
+    "--voice",
+    "Maya",
+    "--tts-speed",
+    "0.9",
+    "--max-speed",
+    "1.2",
+    "--max-lag",
+    "5",
+    "--terms",
+    "Acme"
+   ],
+   "wav": {
+    "rate": 16000,
+    "channels": 1,
+    "frames": 32000,
+    "frame": [
+     100
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 8000,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Good",
+         "start_ms": 100,
+         "end_ms": 300,
+         "is_final": true,
+         "translation_status": "original",
+         "language": "en"
+        },
+        {
+         "text": " morning.",
+         "start_ms": 320,
+         "end_ms": 700,
+         "is_final": true,
+         "translation_status": "original",
+         "language": "en"
+        },
+        {
+         "text": "Chào buổi sáng.",
+         "is_final": true,
+         "translation_status": "translation",
+         "language": "vi"
+        },
+        {
+         "text": " Cảm ơn",
+         "start_ms": 1500,
+         "end_ms": 1800,
+         "is_final": true,
+         "translation_status": "none",
+         "language": "vi"
+        },
+        {
+         "text": " nhé.",
+         "start_ms": 1820,
+         "end_ms": 2000,
+         "is_final": true,
+         "translation_status": "none",
+         "language": "vi"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "after_bytes": 40000,
+     "send": [
+      {
+       "tokens": [
+        {
+         "text": "Next",
+         "start_ms": 2600,
+         "end_ms": 2800,
+         "is_final": true,
+         "translation_status": "original",
+         "language": "en"
+        },
+        {
+         "text": " item.",
+         "start_ms": 2820,
+         "end_ms": 3100,
+         "is_final": true,
+         "translation_status": "original",
+         "language": "en"
+        },
+        {
+         "text": "Mục tiếp theo.",
+         "is_final": true,
+         "translation_status": "translation",
+         "language": "vi"
+        },
+        {
+         "text": "<end>",
+         "is_final": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "stt_config": {
+     "model": "stt-rt-v6",
+     "audio_format": "pcm_s16le",
+     "sample_rate": 16000,
+     "num_channels": 1,
+     "language_hints": [
+      "en",
+      "vi"
+     ],
+     "enable_language_identification": true,
+     "enable_endpoint_detection": true,
+     "max_endpoint_delay_ms": 1500,
+     "endpoint_latency_adjustment_level": 2,
+     "endpoint_sensitivity": 0.3,
+     "translation": {
+      "type": "one_way",
+      "target_language": "vi"
+     },
+     "context": {
+      "terms": [
+       "Acme"
+      ]
+     }
+    },
+    "stt_bytes": 128000,
+    "tts": [
+     [
+      {
+       "model": "tts-rt-v2",
+       "language": "vi",
+       "voice": "Maya",
+       "audio_format": "pcm_s16le",
+       "sample_rate": 24000,
+       "speed": 0.9
+      },
+      {
+       "text": "Chào buổi sáng.",
+       "text_end": true
+      }
+     ],
+     [
+      {
+       "model": "tts-rt-v2",
+       "language": "vi",
+       "voice": "Maya",
+       "audio_format": "pcm_s16le",
+       "sample_rate": 24000,
+       "speed": 0.9
+      },
+      {
+       "text": "Mục tiếp theo.",
+       "text_end": true
+      }
+     ]
+    ],
+    "lines": [
+     "VI | Chào buổi sáng.",
+     "\u001b[2mEN | Good morning.\u001b[0m",
+     "VI | Cảm ơn nhé.",
+     "\u001b[2mEN | Next item.\u001b[0m",
+     "VI | Mục tiếp theo."
+    ],
+    "log": [
+     [
+      "language",
+      "en"
+     ],
+     [
+      "src",
+      "Good"
+     ],
+     [
+      "src",
+      " morning."
+     ],
+     [
+      "dst",
+      "Chào buổi sáng."
+     ],
+     [
+      "language",
+      "vi"
+     ],
+     [
+      "pause",
+      800
+     ],
+     [
+      "same",
+      " Cảm ơn"
+     ],
+     [
+      "same",
+      " nhé."
+     ],
+     [
+      "endpoint",
+      ""
+     ],
+     [
+      "language",
+      "en"
+     ],
+     [
+      "pause",
+      600
+     ],
+     [
+      "src",
+      "Next"
+     ],
+     [
+      "src",
+      " item."
+     ],
+     [
+      "dst",
+      "Mục tiếp theo."
+     ],
+     [
+      "endpoint",
+      ""
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 2,
+    "wav": {
+     "channels": 1,
+     "sampwidth": 2,
+     "rate": 24000,
+     "frames": 9600
+    },
+    "exit": 0
+   }
+  },
+  {
+   "id": "openai-speak",
+   "tags": [
+    "mock-openai-speak"
+   ],
+   "engine": "openai",
+   "cmd": "speak",
+   "args": [],
+   "wav": {
+    "rate": 48000,
+    "channels": 2,
+    "frames": 72000,
+    "frame": [
+     16,
+     32
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 24000,
+     "send": [
+      {
+       "type": "session.input_transcript.delta",
+       "delta": "Xin chào mọi người. "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "Hello "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "everyone. "
+      },
+      {
+       "type": "session.output_audio.delta",
+       "delta": "<pcm_200ms>"
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "path": "/v1/realtime/translations?model=gpt-realtime-translate",
+    "session": {
+     "type": "session.update",
+     "session": {
+      "audio": {
+       "input": {
+        "transcription": {
+         "model": "gpt-realtime-whisper"
+        },
+        "noise_reduction": {
+         "type": "near_field"
+        }
+       },
+       "output": {
+        "language": "en"
+       }
+      }
+     }
+    },
+    "audio_bytes": 167380,
+    "lines": [
+     "\u001b[2mVI | Xin chào mọi người.\u001b[0m",
+     "EN | Hello everyone."
+    ],
+    "log": [
+     [
+      "src",
+      "Xin chào mọi người. "
+     ],
+     [
+      "dst",
+      "Hello "
+     ],
+     [
+      "dst",
+      "everyone. "
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 1,
+    "wav": {
+     "channels": 1,
+     "sampwidth": 2,
+     "rate": 24000,
+     "frames": 4800
+    },
+    "exit": 0
+   }
+  },
+  {
+   "id": "openai-listen",
+   "tags": [
+    "mock-openai-listen"
+   ],
+   "engine": "openai",
+   "cmd": "listen",
+   "args": [],
+   "wav": {
+    "rate": 48000,
+    "channels": 2,
+    "frames": 72000,
+    "frame": [
+     16,
+     32
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 24000,
+     "send": [
+      {
+       "type": "session.input_transcript.delta",
+       "delta": "Xin chào mọi người. "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "Hello "
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "everyone. "
+      },
+      {
+       "type": "session.output_audio.delta",
+       "delta": "<pcm_200ms>"
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "path": "/v1/realtime/translations?model=gpt-realtime-translate",
+    "session": {
+     "type": "session.update",
+     "session": {
+      "audio": {
+       "input": {
+        "transcription": {
+         "model": "gpt-realtime-whisper"
+        }
+       },
+       "output": {
+        "language": "vi"
+       }
+      }
+     }
+    },
+    "audio_bytes": 167380,
+    "lines": [
+     "\u001b[2mEN | Xin chào mọi người.\u001b[0m",
+     "VI | Hello everyone."
+    ],
+    "log": [
+     [
+      "src",
+      "Xin chào mọi người. "
+     ],
+     [
+      "dst",
+      "Hello "
+     ],
+     [
+      "dst",
+      "everyone. "
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 0,
+    "wav": null,
+    "exit": 0
+   }
+  },
+  {
+   "id": "openai-error-and-unfinished",
+   "tags": [
+    "error",
+    "unfinished"
+   ],
+   "engine": "openai",
+   "cmd": "listen",
+   "args": [
+    "--src",
+    "vi",
+    "--dst",
+    "en",
+    "--terms",
+    "Acme"
+   ],
+   "wav": {
+    "rate": 24000,
+    "channels": 1,
+    "frames": 36000,
+    "frame": [
+     -40
+    ]
+   },
+   "stt": [
+    {
+     "after_bytes": 9600,
+     "send": [
+      {
+       "type": "session.input_transcript.delta",
+       "delta": "Báo cáo quý hai. Doanh"
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "The second quarter report. Reve"
+      }
+     ]
+    },
+    {
+     "after_bytes": 30000,
+     "send": [
+      {
+       "type": "error",
+       "error": {
+        "code": "rate_limited",
+        "message": "Slow down."
+       }
+      },
+      {
+       "type": "session.output_transcript.delta",
+       "delta": "nue is up"
+      }
+     ]
+    }
+   ],
+   "run": {
+    "auth": "Bearer test-key",
+    "path": "/v1/realtime/translations?model=gpt-realtime-translate",
+    "session": {
+     "type": "session.update",
+     "session": {
+      "audio": {
+       "input": {
+        "transcription": {
+         "model": "gpt-realtime-whisper"
+        }
+       },
+       "output": {
+        "language": "en"
+       }
+      }
+     }
+    },
+    "audio_bytes": 168000,
+    "lines": [
+     "\u001b[2mVI | Báo cáo quý hai.\u001b[0m",
+     "EN | The second quarter report.",
+     "\u001b[31m!! OpenAI rate_limited: Slow down.\u001b[0m",
+     "\u001b[2mVI | Doanh\u001b[0m",
+     "EN | Revenue is up"
+    ],
+    "log": [
+     [
+      "src",
+      "Báo cáo quý hai. Doanh"
+     ],
+     [
+      "dst",
+      "The second quarter report. Reve"
+     ],
+     [
+      "error",
+      "OpenAI rate_limited: Slow down."
+     ],
+     [
+      "dst",
+      "nue is up"
+     ],
+     [
+      "endpoint",
+      ""
+     ]
+    ],
+    "audio_starts": 0,
+    "wav": null,
+    "exit": 0
+   }
+  }
+ ]
+}

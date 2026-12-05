@@ -1,0 +1,162 @@
+{
+ "best_match": [
+  {"id": "cable-input-not-hifi", "names": ["Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "CABLE Input (VB-Audio Virtual Cable)"], "spec": "CABLE Input"},
+  {"id": "exact-before-prefix", "names": ["Speakers (Nimbus USB Audio) 2", "Speakers (Nimbus USB Audio)"], "spec": "speakers (nimbus usb audio)"},
+  {"id": "prefix-before-contains", "names": ["Desk Speakers (Orrin)", "Speakers (Orrin)"], "spec": "Speakers"},
+  {"id": "contains-ignoring-case", "names": ["Headphones (Kestrel BT Stereo)", "Microphone (Kestrel BT)"], "spec": "KESTREL bt s"},
+  {"id": "first-of-equal", "names": ["Line 1 (Tamsin Box)", "Line 1 (Tamsin Box)"], "spec": "line 1"},
+  {"id": "no-match", "names": ["Speakers (Orrin)"], "spec": "Headphones"},
+  {"id": "empty-list", "names": [], "spec": "Speakers"},
+  {"id": "empty-spec-is-first", "names": ["Speakers (Orrin)", "Headphones (Orrin)"], "spec": ""},
+  {"id": "vietnamese-name", "names": ["Tai nghe (Âm thanh USB)", "Loa (Âm Thanh USB)"], "spec": "LOA (ÂM"},
+  {"id": "saved-spec-longer-than-name", "names": ["CABLE Input"], "spec": "CABLE Input (VB-Audio Virtual Cable)"}
+ ],
+ "tables": [
+  {
+   "id": "two-cables-and-headphones",
+   "devices": [
+    {"index": 10, "name": "Speakers (Nimbus USB Audio)", "in": 0, "out": 2, "loopback": false, "rate": 48000},
+    {"index": 11, "name": "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "in": 0, "out": 2, "loopback": false, "rate": 96000},
+    {"index": 12, "name": "CABLE Input (VB-Audio Virtual Cable)", "in": 0, "out": 2, "loopback": false, "rate": 44100},
+    {"index": 13, "name": "Headphones (Kestrel BT Stereo)", "in": 0, "out": 2, "loopback": false, "rate": 48000},
+    {"index": 14, "name": "Microphone (Nimbus USB Audio)", "in": 1, "out": 0, "loopback": false, "rate": 48000},
+    {"index": 15, "name": "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", "in": 2, "out": 0, "loopback": false, "rate": 96000},
+    {"index": 16, "name": "CABLE Output (VB-Audio Virtual Cable)", "in": 2, "out": 0, "loopback": false, "rate": 44100},
+    {"index": 17, "name": "Speakers (Nimbus USB Audio) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 48000},
+    {"index": 18, "name": "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 96000},
+    {"index": 19, "name": "CABLE Input (VB-Audio Virtual Cable) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 44100},
+    {"index": 20, "name": "Headphones (Kestrel BT Stereo) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 48000}
+   ],
+   "default_in": 14,
+   "default_out": 13,
+   "ops": [
+    ["find_device", "mic", null],
+    ["find_device", "out", null],
+    ["find_device", "loopback", null],
+    ["find_device", "out", "CABLE Input"],
+    ["find_device", "mic", "cable output"],
+    ["find_device", "mic", "Hi-Fi"],
+    ["find_device", "mic", "15"],
+    ["find_device", "mic", "12"],
+    ["find_device", "out", "12"],
+    ["find_device", "loopback", "13"],
+    ["find_device", "loopback", "20"],
+    ["find_device", "out", "007"],
+    ["find_device", "out", "99"],
+    ["find_device", "out", "speakers"],
+    ["find_device", "loopback", "speakers"],
+    ["find_device", "out", "KESTREL"],
+    ["find_device", "out", ""],
+    ["find_device", "mic", "Nowhere (Orrin)"],
+    ["find_device", "loopback", "Microphone"],
+    ["find_device", "out", "Loopback"],
+    ["device_name", "out", "speakers"],
+    ["device_name", "loopback", "speakers"],
+    ["device_name", "loopback", null],
+    ["device_name", "mic", "CABLE"],
+    ["device_name", "out", "Speakers (Nimbus"]
+   ]
+  },
+  {
+   "id": "hidden-stream-fallback-default-speakers",
+   "devices": [
+    {"index": 0, "name": "Speakers", "in": 0, "out": 2, "loopback": false, "rate": 48000},
+    {"index": 1, "name": "Desk Speakers (Orrin Dock)", "in": 0, "out": 6, "loopback": false, "rate": 44100},
+    {"index": 2, "name": "Microphone Array (Orrin Dock)", "in": 4, "out": 0, "loopback": false, "rate": 16000},
+    {"index": 3, "name": "Desk Speakers (Orrin Dock) [Loopback]", "in": 6, "out": 0, "loopback": true, "rate": 44100},
+    {"index": 4, "name": "Speakers [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 48000}
+   ],
+   "default_in": 2,
+   "default_out": 0,
+   "ops": [
+    ["find_device", "loopback", null],
+    ["device_name", "loopback", null],
+    ["device_name", "loopback", "speakers"],
+    ["find_device", "out", null],
+    ["find_device", "mic", null]
+   ]
+  },
+  {
+   "id": "default-speakers-without-loopback-twin",
+   "devices": [
+    {"index": 3, "name": "Headset Earphone (Tamsin Duo)", "in": 1, "out": 2, "loopback": false, "rate": 16000},
+    {"index": 5, "name": "Monitor Out (Tamsin Duo)", "in": 0, "out": 2, "loopback": false, "rate": 48000},
+    {"index": 6, "name": "Line In (Tamsin Duo)", "in": 2, "out": 0, "loopback": false, "rate": 48000},
+    {"index": 8, "name": "Headset Earphone [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 16000}
+   ],
+   "default_in": 6,
+   "default_out": 5,
+   "ops": [
+    ["find_device", "loopback", null],
+    ["device_name", "loopback", "speakers"],
+    ["find_device", "out", "Headset"],
+    ["find_device", "mic", "Headset"],
+    ["find_device", "out", "3"],
+    ["find_device", "mic", "3"],
+    ["find_device", "loopback", "Headset"],
+    ["find_device", "out", null]
+   ]
+  },
+  {
+   "id": "default-input-is-a-headset",
+   "devices": [
+    {"index": 0, "name": "Headset (Tamsin Duo)", "in": 1, "out": 2, "loopback": false, "rate": 16000},
+    {"index": 1, "name": "Microphone (Nimbus USB Audio)", "in": 1, "out": 0, "loopback": false, "rate": 48000},
+    {"index": 2, "name": "Speakers (Nimbus USB Audio)", "in": 0, "out": 2, "loopback": false, "rate": 48000},
+    {"index": 3, "name": "Headset (Tamsin Duo) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 16000},
+    {"index": 4, "name": "Speakers (Nimbus USB Audio) [Loopback]", "in": 2, "out": 0, "loopback": true, "rate": 48000}
+   ],
+   "default_in": 0,
+   "default_out": 2,
+   "ops": [
+    ["find_device", "mic", null],
+    ["find_device", "out", null],
+    ["find_device", "loopback", null],
+    ["find_device", "out", "head"]
+   ]
+  }
+ ],
+ "cable_key": [
+  {"id": "cable-a-output", "in": "CABLE-A Output (VB-Audio Cable A)"},
+  {"id": "cable-a-input", "in": "CABLE-A Input (VB-Audio Cable A)"},
+  {"id": "cable-b-input", "in": "CABLE-B Input (VB-Audio Cable B)"},
+  {"id": "virtual-cable-input", "in": "CABLE Input (VB-Audio Virtual Cable)"},
+  {"id": "hifi-output", "in": "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"},
+  {"id": "not-a-cable", "in": "Speakers (Nimbus USB Audio)"},
+  {"id": "both-words", "in": "Input/Output Mixer (Orrin)"},
+  {"id": "word-with-suffix", "in": "Inputs Outputting (Orrin)"},
+  {"id": "underscore-is-a-word", "in": "Line_Input 2"},
+  {"id": "digit-is-a-word", "in": "Input2 Output"},
+  {"id": "letter-with-diacritic", "in": "Bộinput Đầu Output"},
+  {"id": "spaces-collapse", "in": "  CABLE   Input \t (VB-Audio)  "},
+  {"id": "unit-separator-is-space", "in": "CABLE\u001fInput\u001fX"},
+  {"id": "only-the-word", "in": "OUTPUT"},
+  {"id": "empty", "in": ""}
+ ],
+ "cable_input": [
+  {"id": "cable-a", "in": "CABLE-A Output (VB-Audio Cable A)"},
+  {"id": "virtual-cable", "in": "CABLE Output (VB-Audio Virtual Cable)"},
+  {"id": "hifi", "in": "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)"},
+  {"id": "first-only", "in": "Output Output"},
+  {"id": "case-matters", "in": "CABLE output (VB-Audio)"},
+  {"id": "bounded-only", "in": "OutputX Output"},
+  {"id": "not-a-cable", "in": "Microphone (Nimbus USB Audio)"},
+  {"id": "already-input", "in": "CABLE Input (VB-Audio Virtual Cable)"}
+ ],
+ "same_device": [
+  {"id": "python-same", "loopback": "Speakers (2- BOYA CM30) [Loopback]", "out_name": "Speakers (2- BOYA CM30)"},
+  {"id": "python-other", "loopback": "CABLE Input (VB-Audio Virtual Cable) [Loopback]", "out_name": "Speakers (2- BOYA CM30)"},
+  {"id": "spaces-stripped", "loopback": " Speakers (Orrin) [Loopback] ", "out_name": "Speakers (Orrin)\t"},
+  {"id": "marker-twice", "loopback": "Speakers [Loopback] [Loopback]", "out_name": "Speakers"},
+  {"id": "no-marker", "loopback": "Speakers (Orrin)", "out_name": "Speakers (Orrin)"},
+  {"id": "case-matters", "loopback": "speakers (orrin) [Loopback]", "out_name": "Speakers (Orrin)"},
+  {"id": "marker-case-matters", "loopback": "Speakers (Orrin) [loopback]", "out_name": "Speakers (Orrin)"}
+ ],
+ "cable_mic": [
+  {"id": "virtual-cable-not-hifi", "outs": ["Speakers (Nimbus USB Audio)", "Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "CABLE Input (VB-Audio Virtual Cable)"], "mics": ["Microphone (Nimbus USB Audio)", "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", "CABLE Output (VB-Audio Virtual Cable)"], "play_end": "CABLE Input"},
+  {"id": "full-name", "outs": ["CABLE-A Input (VB-Audio Cable A)", "CABLE-B Input (VB-Audio Cable B)"], "mics": ["CABLE-A Output (VB-Audio Cable A)", "CABLE-B Output (VB-Audio Cable B)"], "play_end": "CABLE-B Input (VB-Audio Cable B)"},
+  {"id": "play-end-not-listed", "outs": ["Speakers (Nimbus USB Audio)"], "mics": ["CABLE-A Output (VB-Audio Cable A)"], "play_end": "CABLE-A Input (VB-Audio Cable A)"},
+  {"id": "no-recording-end", "outs": ["CABLE Input (VB-Audio Virtual Cable)"], "mics": ["Microphone (Nimbus USB Audio)"], "play_end": "CABLE Input"},
+  {"id": "unknown", "outs": [], "mics": [], "play_end": "Nowhere"}
+ ]
+}

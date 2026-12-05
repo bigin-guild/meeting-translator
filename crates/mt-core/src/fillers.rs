@@ -26,6 +26,8 @@ const RECASED: [char; 9] = [
     '\u{AB4C}',
 ];
 
+/// Python's `[^\W_]` (letters and numbers), as a class.
+pub(crate) const ALNUM: &str = concat!(r"[[\p{L}\p{N}]--[", newer!(), "]]");
 /// Python's `\w`: letters, numbers and `_`, as a class.
 const WORD: &str = concat!(r"[[\p{L}\p{N}_]--[", newer!(), "]]");
 /// Python's `str.isdigit`, as a class: `Nd` plus the `No` characters whose Numeric_Type is Digit.
@@ -72,8 +74,7 @@ static COMMA_BEFORE_END: LazyLock<Regex> = LazyLock::new(|| re(&format!(r",[{SPA
 static ANY_WORD: LazyLock<Regex> = LazyLock::new(|| re(WORD));
 static ALL_DIGITS: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"\A{DIGIT}+\z")));
 /// Python's `[\W_]`.
-static NOT_WORD: LazyLock<Regex> =
-    LazyLock::new(|| re(concat!(r"[^[[\p{L}\p{N}]--[", newer!(), "]]]+")));
+static NOT_WORD: LazyLock<Regex> = LazyLock::new(|| re(&format!("[^{ALNUM}]+")));
 static NEWER: LazyLock<Regex> = LazyLock::new(|| re(concat!(r"\A[", newer!(), r"]\z")));
 /// Case_Ignorable as Python 3.12 has it: `regex` adds marks assigned since Unicode 15.0, and U+1171E stopped being one.
 static CASE_IGNORABLE: LazyLock<Regex> = LazyLock::new(|| {
@@ -130,7 +131,7 @@ fn final_sigma(chars: &[char], i: usize) -> bool {
 
 /// Python's `str.lower`, character by character so that the Unicode 15.0 exceptions and Python's sigma rule
 /// apply, not the newer tables `str::to_lowercase` would use.
-fn lower(s: &str) -> String {
+pub(crate) fn lower(s: &str) -> String {
     let chars: Vec<char> = s.chars().collect();
     let mut out = String::with_capacity(s.len());
     for (i, &c) in chars.iter().enumerate() {

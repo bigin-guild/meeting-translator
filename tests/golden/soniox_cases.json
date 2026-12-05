@@ -1,0 +1,294 @@
+{
+ "streams": [
+  {"id": "from-test-reports-audio-times", "tags": ["from-test-soniox-reports-audio-times", "already-target"],
+   "translate": true, "dst": "en", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Yes,", "is_final": true, "translation_status": "none", "start_ms": 1000, "end_ms": 1300},
+     {"text": " it is", "is_final": true, "translation_status": "none", "start_ms": 1300, "end_ms": 1800},
+     {"text": " ready.", "is_final": true, "translation_status": "none", "start_ms": 1800, "end_ms": 2200},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-reports-times-per-utterance", "tags": ["from-test-soniox-reports-times-per-utterance"],
+   "translate": true, "dst": "en", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Okay.", "is_final": true, "translation_status": "none", "start_ms": 1000, "end_ms": 1400},
+     {"text": "<end>", "is_final": true},
+     {"text": " Next", "is_final": true, "translation_status": "none", "start_ms": 2000, "end_ms": 2300}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-split-at-end", "tags": ["from-test-soniox-reports-times-per-utterance"],
+   "translate": true, "dst": "en", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "a", "is_final": true, "translation_status": "none", "start_ms": 0, "end_ms": 1},
+     {"text": "<end>"},
+     {"text": "b", "is_final": true, "translation_status": "none", "start_ms": 1, "end_ms": 2}]},
+    {"tokens": []}]},
+
+  {"id": "from-test-same-partial", "tags": ["from-test-soniox-same-partial", "partials", "vi-diacritics"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [{"text": "Xin", "is_final": false, "translation_status": "none"}]},
+    {"tokens": [{"text": "Xin", "is_final": false, "translation_status": "none"},
+                {"text": " chào", "is_final": false, "translation_status": "none"}]},
+    {"tokens": [{"text": "Xin chào", "is_final": true, "translation_status": "none"},
+                {"text": " Hi", "is_final": false, "translation_status": "original"},
+                {"text": " Chào", "is_final": false, "translation_status": "translation"}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-same-partial-no-translation", "tags": ["from-test-soniox-same-partial", "no-translation", "partials"],
+   "translate": false, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [{"text": "Xin", "is_final": false, "translation_status": "none"}]},
+    {"tokens": [{"text": "Xin", "is_final": false, "translation_status": "none"},
+                {"text": " chào", "is_final": false, "translation_status": "none"}]},
+    {"tokens": [{"text": "Xin chào", "is_final": true, "translation_status": "none"},
+                {"text": " Hi", "is_final": false, "translation_status": "original"},
+                {"text": " Chào", "is_final": false, "translation_status": "translation"}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-pause", "tags": ["from-test-soniox-pause", "pause", "vi-diacritics"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Một.", "is_final": true, "translation_status": "none", "start_ms": 0, "end_ms": 400},
+     {"text": " Hai", "is_final": true, "translation_status": "none", "start_ms": 600, "end_ms": 900}]},
+    {"tokens": [
+     {"text": " ba.", "is_final": true, "translation_status": "none", "start_ms": 1100, "end_ms": 1400},
+     {"text": " Three.", "is_final": true, "translation_status": "translation"},
+     {"text": " Bốn", "is_final": true, "translation_status": "none", "start_ms": 2100, "end_ms": 2300}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-same-language", "tags": ["from-test-same-language", "already-target", "fin", "vi-diacritics"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Xin chào", "is_final": true, "translation_status": "none", "language": "vi"},
+     {"text": " mọi người.", "is_final": true, "translation_status": "none", "language": "vi"},
+     {"text": "<end>", "is_final": true},
+     {"text": "<fin>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-no-translation", "tags": ["from-test-no-translation", "no-translation"],
+   "translate": false, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Hello", "is_final": true, "language": "en"},
+     {"text": " world.", "is_final": true, "language": "en"},
+     {"text": " And", "is_final": false, "language": "en"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-t0-asked-at-first-sample", "tags": ["from-test-t0-asked-at-first-sample"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [{"text": "Hi", "is_final": true, "translation_status": "original", "start_ms": 0, "end_ms": 500}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-mishear", "tags": ["from-test-mishear", "mishear-head", "mishear-ai-answer", "vi-diacritics"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": [{"text": "Sáng nay tôi đã gửi email."}], "messages": [
+    {"tokens": [
+     {"text": "À, chị mê mấy", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 100, "end_ms": 800},
+     {"text": " 보냈어요.", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 900, "end_ms": 1500},
+     {"text": "Đã gửi.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " 확인하셨어요?", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 1600, "end_ms": 2200},
+     {"text": " Anh đã kiểm tra chưa?", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-mishear-ai-fails", "tags": ["from-test-mishear", "mishear-head", "mishear-ai-fails"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": [{"error": "no key"}], "messages": [
+    {"tokens": [
+     {"text": "À, chị mê mấy", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 100, "end_ms": 800},
+     {"text": " 보냈어요.", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 900, "end_ms": 1500},
+     {"text": "Đã gửi.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " 확인하셨어요?", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 1600, "end_ms": 2200},
+     {"text": " Anh đã kiểm tra chưa?", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-mishear-long-head", "tags": ["from-test-mishear", "mishear-long-head"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": [], "messages": [
+    {"tokens": [
+     {"text": "Tôi nói là hãy chuyển qua nói", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1"},
+     {"text": " 보냈어요.", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 900, "end_ms": 1500},
+     {"text": "Đã gửi.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " 확인하셨어요?", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 1600, "end_ms": 2200},
+     {"text": " Anh đã kiểm tra chưa?", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-mishear-other-speaker", "tags": ["from-test-mishear", "mishear-other-speaker", "quick-turns"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": [], "messages": [
+    {"tokens": [
+     {"text": "À, chị mê mấy", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "2"},
+     {"text": " 보냈어요.", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 900, "end_ms": 1500},
+     {"text": "Đã gửi.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " 확인하셨어요?", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 1600, "end_ms": 2200},
+     {"text": " Anh đã kiểm tra chưa?", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "mishear-timeout", "tags": ["mishear-head", "mishear-timeout"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": [{"timeout": true}], "messages": [
+    {"tokens": [
+     {"text": "À, chị mê mấy", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 100, "end_ms": 800},
+     {"text": " 보냈어요.", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 900, "end_ms": 1500},
+     {"text": "Đã gửi.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "from-test-mishear-prompt-before", "tags": ["from-test-mishear-prompt", "mishear-head", "mishear-ai-answer", "mishear-translated-before", "language-switch"],
+   "translate": true, "dst": "vi", "t0": 1000.0,
+   "repair": [{"text": "Cũng như anh Cường có thể cập nhật ECU."}, {"text": "\u001d Vâng, tôi sẽ kiểm tra. "}], "messages": [
+    {"tokens": [
+     {"text": "As well as for", "is_final": true, "translation_status": "original", "language": "en", "speaker": "3", "start_ms": 0, "end_ms": 900},
+     {"text": " Cường can update", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "3", "start_ms": 950, "end_ms": 1600},
+     {"text": " the ECU.", "is_final": true, "translation_status": "original", "language": "en", "speaker": "3", "start_ms": 1650, "end_ms": 2100, "confidence": 0.93}]},
+    {"tokens": [
+     {"text": "Cũng như", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "3"},
+     {"text": " Cường có thể cập nhật ECU.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "3"},
+     {"text": " Dạ", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "3", "start_ms": 2200, "end_ms": 2400},
+     {"text": " I will", "is_final": true, "translation_status": "original", "language": "en", "speaker": "3", "start_ms": 2450, "end_ms": 2700},
+     {"text": " check it.", "is_final": true, "translation_status": "original", "language": "en", "speaker": "3", "start_ms": 2700, "end_ms": 3000}]},
+    {"tokens": [
+     {"text": " Tôi sẽ kiểm tra.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "3"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "mishear-held-across-boundaries", "tags": ["mishear-head", "mishear-empty-answer", "mishear-boundaries", "fin"],
+   "translate": true, "dst": "vi", "t0": 1000.0,
+   "repair": [{"text": "Hôm qua tôi đến muộn"}, {"text": "  "}, {"text": "Tôi đồng ý"}, {"error": "Mạng lỗi"}], "messages": [
+    {"tokens": [
+     {"text": "Ơ, chi nô", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 0, "end_ms": 500},
+     {"text": " 늦었어요", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 600, "end_ms": 1100},
+     {"text": "Tôi đến muộn", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [
+     {"text": "Vâng", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 3000, "end_ms": 3300},
+     {"text": " 회의", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 3400, "end_ms": 3800},
+     {"text": "Cuộc họp", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " được rồi", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 3900, "end_ms": 4300},
+     {"text": " 좋아요", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 4400, "end_ms": null},
+     {"text": "Tốt", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<fin>", "is_final": true}]},
+    {"tokens": [
+     {"text": "Ờ", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 5000, "end_ms": 5200},
+     {"text": " 마지막", "is_final": true, "translation_status": "original", "language": "ko", "speaker": "1", "start_ms": 5300, "end_ms": 5700},
+     {"text": " Cuối cùng", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"}]}]},
+
+  {"id": "quick-turns-vi-en", "tags": ["quick-turns", "vi-diacritics", "pause", "partials"],
+   "translate": true, "dst": "en", "t0": 2500.5, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Chào", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "1", "start_ms": 0, "end_ms": 300},
+     {"text": " buổi sáng", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "1", "start_ms": 300, "end_ms": 800},
+     {"text": " cả nhà", "is_final": false, "translation_status": "original", "language": "vi", "speaker": "1", "start_ms": 800, "end_ms": 1200}]},
+    {"tokens": [
+     {"text": " cả nhà.", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "1", "start_ms": 800, "end_ms": 1300},
+     {"text": "Good morning", "is_final": true, "translation_status": "translation", "language": "en", "speaker": "1"},
+     {"text": " Dạ,", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "2", "start_ms": 1650, "end_ms": 1900},
+     {"text": " everyone.", "is_final": true, "translation_status": "translation", "language": "en", "speaker": "1"},
+     {"text": " em chào", "is_final": false, "translation_status": "original", "language": "vi", "speaker": "2", "start_ms": 1900, "end_ms": 2300},
+     {"text": " Yes,", "is_final": false, "translation_status": "translation", "language": "en", "speaker": "2"}]},
+    {"tokens": [
+     {"text": " em chào anh Phúc.", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "2", "start_ms": 1900, "end_ms": 2600},
+     {"text": " Yes, hello Phuc.", "is_final": true, "translation_status": "translation", "language": "en", "speaker": "2"},
+     {"text": " Ổn", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "1", "start_ms": 3200, "end_ms": 3400},
+     {"text": " rồi.", "is_final": true, "translation_status": "original", "language": "vi", "speaker": "1", "start_ms": 3400, "end_ms": 3700},
+     {"text": " Okay.", "is_final": true, "translation_status": "translation", "language": "en", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "language-switch-mid-sentence", "tags": ["language-switch", "already-target", "vi-diacritics"],
+   "translate": true, "dst": "vi", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Tôi nghĩ", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 0, "end_ms": 500},
+     {"text": " là", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 500, "end_ms": 700},
+     {"text": " we should ship", "is_final": true, "translation_status": "original", "language": "en", "speaker": "1", "start_ms": 750, "end_ms": 1400},
+     {"text": " it on Friday", "is_final": false, "translation_status": "original", "language": "en", "speaker": "1", "start_ms": 1400, "end_ms": 2000}]},
+    {"tokens": [
+     {"text": " it on Friday.", "is_final": true, "translation_status": "original", "language": "en", "speaker": "1", "start_ms": 1400, "end_ms": 2100},
+     {"text": " chúng ta nên phát hành", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " nó vào thứ Sáu.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " Đúng không", "is_final": false, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 2200, "end_ms": 2600}]},
+    {"tokens": [
+     {"text": " Đúng không?", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 2200, "end_ms": 2700},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "run-on-no-end", "tags": ["run-on", "partials", "vi-diacritics"],
+   "translate": true, "dst": "en", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Thì", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 0, "end_ms": 200},
+     {"text": " bên mình", "is_final": false, "translation_status": "original", "language": "vi", "start_ms": 200, "end_ms": 600}]},
+    {"tokens": [
+     {"text": " bên mình", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 200, "end_ms": 600},
+     {"text": " đang chuẩn bị", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 600, "end_ms": 1100},
+     {"text": " báo cáo", "is_final": false, "translation_status": "original", "language": "vi", "start_ms": 1100, "end_ms": 1500}]},
+    {"tokens": [
+     {"text": " báo cáo quý ba", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 1100, "end_ms": 1900},
+     {"text": "So our side", "is_final": true, "translation_status": "translation", "language": "en"},
+     {"text": " is preparing", "is_final": false, "translation_status": "translation", "language": "en"},
+     {"text": " và kế hoạch", "is_final": false, "translation_status": "original", "language": "vi", "start_ms": 1900, "end_ms": 2400}]},
+    {"tokens": [
+     {"text": " is preparing the Q3 report", "is_final": true, "translation_status": "translation", "language": "en"},
+     {"text": " và kế hoạch", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 1900, "end_ms": 2400},
+     {"text": " cho năm sau mà vẫn chưa xong", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 2400, "end_ms": 3800},
+     {"text": " and the plan for next year", "is_final": true, "translation_status": "translation", "language": "en"},
+     {"text": " which is not done yet", "is_final": true, "translation_status": "translation", "language": "en"}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "fillers-and-stammer", "tags": ["fillers-stutter", "vi-diacritics", "partials"],
+   "translate": true, "dst": "en", "t0": 1000.0, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Ừm,", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 0, "end_ms": 400},
+     {"text": " việc,", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 450, "end_ms": 700},
+     {"text": " việc,", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 700, "end_ms": 950},
+     {"text": " việc quản lý", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 950, "end_ms": 1500},
+     {"text": " à", "is_final": false, "translation_status": "original", "language": "vi", "start_ms": 1500, "end_ms": 1700}]},
+    {"tokens": [
+     {"text": " à,", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 1500, "end_ms": 1700},
+     {"text": " ờ, kiểu như là ổn.", "is_final": true, "translation_status": "original", "language": "vi", "start_ms": 2400, "end_ms": 3500},
+     {"text": "Um, the, the management", "is_final": true, "translation_status": "translation", "language": "en"},
+     {"text": " is, uh, fine.", "is_final": true, "translation_status": "translation", "language": "en"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [], "finished": true}]},
+
+  {"id": "py-space-and-float-times", "tags": ["py-space", "float-times", "null-times", "mishear-head", "mishear-ai-answer", "no-finished"],
+   "translate": true, "dst": "vi", "t0": 12.25, "repair": [{"text": "\u001fChúng tôi đã sẵn sàng.\u001c"}], "messages": [
+    {"tokens": [
+     {"text": "một hai ba bốn năm\u001csáu", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 0.5, "end_ms": 900.25},
+     {"text": " 準備", "is_final": true, "translation_status": "original", "language": "ja", "speaker": "1", "start_ms": 1000.5, "end_ms": 1300},
+     {"text": " Chuẩn bị.\u001f", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}]},
+    {"tokens": [
+     {"text": "\u001dChúng\u001ctôi", "is_final": true, "translation_status": "none", "language": "vi", "speaker": "1", "start_ms": 2000, "end_ms": 2600.5},
+     {"text": " できました", "is_final": true, "translation_status": "original", "language": "ja", "speaker": "1", "start_ms": 3300.75, "end_ms": 3900},
+     {"text": "\u001f", "is_final": true, "translation_status": "original", "language": "ja", "speaker": "1", "start_ms": 4000, "end_ms": 4400},
+     {"text": " Xong rồi.\u001c", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": " sau", "is_final": true, "translation_status": "original", "language": "ja", "speaker": "1", "start_ms": 4550, "end_ms": null},
+     {"text": " đó", "is_final": true, "translation_status": "original", "language": "ja", "speaker": "1", "start_ms": 4700}]}]},
+
+  {"id": "no-t0-diarized", "tags": ["no-t0", "quick-turns"],
+   "translate": true, "dst": "vi", "t0": null, "repair": null, "messages": [
+    {"tokens": [
+     {"text": "Can you", "is_final": true, "translation_status": "original", "language": "en", "speaker": "2", "start_ms": 100, "end_ms": 500},
+     {"text": " hear me?", "is_final": true, "translation_status": "original", "language": "en", "speaker": "2", "start_ms": 500, "end_ms": 900},
+     {"text": " Bạn nghe tôi không?", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "2"},
+     {"text": " Yes.", "is_final": true, "translation_status": "original", "language": "en", "speaker": "1", "start_ms": 1300, "end_ms": 1500},
+     {"text": " Có.", "is_final": true, "translation_status": "translation", "language": "vi", "speaker": "1"},
+     {"text": "<end>", "is_final": true}], "finished": true}]}
+ ],
+ "tail_spans": [
+  {"id": "empty", "tags": [], "words": 12, "toks": []},
+  {"id": "one-token", "tags": [], "words": 12, "toks": [["Yes.", 1000.0, 1000.4]]},
+  {"id": "from-test-reports-audio-times", "tags": ["from-test-soniox-reports-audio-times"], "words": 12,
+   "toks": [["Yes,", 1001.0, 1001.3], [" it is", 1001.3, 1001.8], [" ready.", 1001.8, 1002.2]]},
+  {"id": "past-the-words", "tags": [], "words": 3,
+   "toks": [["Một", 0.0, 0.2], [" hai", 0.2, 0.4], [" ba", 0.4, 0.6], [" bốn", 0.6, 0.8], ["n", 0.8, 0.9], [" năm.", 0.9, 1.2]]},
+  {"id": "py-space-starts-a-word", "tags": ["py-space"], "words": 2,
+   "toks": [["a", 0.0, 0.1], ["\u001cb", 0.1, 0.2], ["\u001fc", 0.2, 0.3], ["\u001dd", 0.3, 0.4]]},
+  {"id": "no-word-starts", "tags": [], "words": 12, "toks": [["会議", 0.0, 0.5], ["を", 0.5, 0.6], ["始めます", 0.6, 1.0]]}
+ ],
+ "hints": [
+  {"id": "auto-vi", "tags": ["from-test-language-hints"], "src": "auto", "dst": "vi"},
+  {"id": "auto-ja", "tags": ["from-test-language-hints"], "src": "auto", "dst": "ja"},
+  {"id": "en-vi", "tags": ["from-test-language-hints"], "src": "en", "dst": "vi"},
+  {"id": "auto-en", "tags": [], "src": "auto", "dst": "en"},
+  {"id": "same-src-dst", "tags": [], "src": "vi", "dst": "vi"}
+ ]
+}
