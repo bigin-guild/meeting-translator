@@ -31,6 +31,7 @@ use super::client::{
 use super::tracks::{Tracks, on_track};
 use super::tts::{Tts, TtsError, TtsServer};
 use super::{Output, Repair, RepairFn, TAIL_WORDS, tail_span};
+use crate::ApiKey;
 
 /// A speaker's pitch is logged again once it moved this much (Hz), or when the verdict changed.
 pub const PITCH_LOG_STEP_HZ: i64 = 5;
@@ -241,7 +242,7 @@ impl GenderSource for PitchSource {
 pub struct Speak {
     pub stt: Server,
     pub tts: TtsServer,
-    pub api_key: String,
+    pub api_key: ApiKey,
     /// What Soniox STT is asked; its `t0` is replaced by the time the first audio is fed.
     pub options: Options,
     /// One voice, or one per speaker (`"Daniel, Maya"`): the first is the voice otherwise.
@@ -260,7 +261,7 @@ pub struct Speak {
 /// A line read while no `speak` runs: a TTS connection of its own.
 pub struct ReplayOnce {
     pub tts: TtsServer,
-    pub api_key: String,
+    pub api_key: ApiKey,
     /// As `Speak::voice`: the first voice reads it.
     pub voice: String,
     pub clock: Clock,
@@ -895,7 +896,7 @@ pub async fn replay_once(
     let tts_emit = Arc::clone(&emit);
     let tts = Tts::new(
         cfg.tts,
-        &cfg.api_key,
+        cfg.api_key.expose(),
         &line.lang,
         Voices::new(&cfg.voice).main(),
         cfg.clock,
@@ -959,7 +960,7 @@ type Running<'a> = Pin<Box<dyn Future<Output = (usize, Result<(), ClientError>)>
 /// What every STT connection of one `speak` shares.
 struct Dial<'a> {
     stt: &'a Server,
-    api_key: &'a str,
+    api_key: &'a ApiKey,
     clock: &'a Clock,
     tap: &'a Tap,
 }
@@ -991,7 +992,7 @@ impl<'a> Dial<'a> {
             };
             let r = translate(
                 stt,
-                api_key,
+                api_key.expose(),
                 options,
                 chunks,
                 &**clock,
@@ -1073,7 +1074,7 @@ where
     let tts_emit = Arc::clone(&emit);
     let main = Arc::new(Tts::new(
         tts.clone(),
-        &api_key,
+        api_key.expose(),
         &langs.1,
         &main_voice,
         Arc::clone(&clock),
@@ -1089,7 +1090,7 @@ where
                 let emit = Arc::clone(&emit);
                 Arc::new(Tts::new(
                     tts.clone(),
-                    &api_key,
+                    api_key.expose(),
                     lang,
                     &main_voice,
                     Arc::clone(&clock),
