@@ -12,7 +12,8 @@ pub const HISTORY_MAX: i64 = 10;
 pub const LAYOUTS: [&str; 3] = ["lines", "sentences", "paragraph"];
 pub const ROWS_MAX: i64 = 12;
 
-/// The exception `mt/settings.py` lets through where Rust returns `Err`, by its Python class.
+/// The exception the Python module lets through where Rust returns `Err`, by its Python class; `Unsupported` where
+/// Python computes with an integer past `i128`, which the port refuses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PyError {
     ValueError,
@@ -21,6 +22,9 @@ pub enum PyError {
     OverflowError,
     ZeroDivisionError,
     RecursionError,
+    UnicodeDecodeError,
+    RuntimeError,
+    Unsupported,
 }
 
 impl PyError {
@@ -32,6 +36,9 @@ impl PyError {
             PyError::OverflowError => "OverflowError",
             PyError::ZeroDivisionError => "ZeroDivisionError",
             PyError::RecursionError => "RecursionError",
+            PyError::UnicodeDecodeError => "UnicodeDecodeError",
+            PyError::RuntimeError => "RuntimeError",
+            PyError::Unsupported => "Unsupported",
         }
     }
 }
@@ -570,7 +577,7 @@ pub fn save(s: &Settings, p: &Path) -> io::Result<()> {
 /// An environment lookup: the variable's value, or `None` when it is not set.
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<OsString>;
 
-fn process_env(name: &str) -> Option<OsString> {
+pub(crate) fn process_env(name: &str) -> Option<OsString> {
     std::env::var_os(name)
 }
 
@@ -586,7 +593,7 @@ fn home_in(env: Env) -> Option<PathBuf> {
 
 // The path as `str(pathlib.Path(p))` spells it: one separator of the platform's kind between parts, none at
 // the end, no `.` parts.
-fn py_path(p: PathBuf) -> PathBuf {
+pub(crate) fn py_path(p: PathBuf) -> PathBuf {
     let mut out = PathBuf::new();
     for c in p.components() {
         match c {

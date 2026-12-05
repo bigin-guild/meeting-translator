@@ -2987,10 +2987,102 @@ def test_settings_corpus_covers_json_class():
     assert "save_raises" not in got["lone-in-unknown-value"] and '"kept"' in got["lone-in-unknown-value"]["text"]
 
 
+def test_usage_golden_matches_python():
+    from golden.usage_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_usage_drift_and_regenerating():
+    from golden import usage_golden
+    got = usage_golden.build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["cost"] if c["id"] == "test-pricing-defaults")
+    case["costs"][0] = "4.2"
+    problems = usage_golden.diff(drifted, got)
+    assert problems and "test-pricing-defaults" in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["paths"].pop()
+    assert f"paths {lost['id']}: in the golden file, not in the corpus" in usage_golden.diff(got, gone)
+    corpus = json.loads(usage_golden.CASES.read_text(encoding="utf-8"))
+    current = usage_golden.regenerate(None, "b1", corpus)
+    corpus["fmt"].append({"id": "added-later", "tags": [], "values": "[1.5]"})
+    assert any(c["id"] == "added-later" for c in usage_golden.regenerate(current, "b1", corpus)["fmt"])
+    changed = json.loads(json.dumps(current))
+    changed["fmt"][0]["out"][0]["usd"] = "stale"
+    try:
+        usage_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded usage output moved without a new baseline")
+    bad_cases = [("prices", {"id": "two-inputs", "file": "{}", "missing": True}),
+                 ("fmt", {"id": "int-value", "values": "[1]"}),
+                 ("convert", {"id": "unknown-fn", "fn": "mistral", "u": "{}"}),
+                 ("entry", {"id": "bool-count", "provider": "p", "model": "m", "counts": "{\"input\": true}", "ms": 1}),
+                 ("session", {"id": "unknown-op", "ops": [{"op": "sleep"}]}),
+                 ("summarize", {"id": "two-sources", "entries": "[]", "file": ""}),
+                 ("paths", {"id": "odd-env", "env": {"PATH": "C:\\"}}),
+                 ("load", dict(corpus["load"][0]))]
+    for kind, bad in bad_cases:
+        try:
+            usage_golden.build(dict(corpus, **{kind: corpus[kind] + [bad]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"the {kind} case {bad} was accepted")
+
+
+USAGE_JSON_CLASS = {"lone", "noncharacter", "nan", "big-int", "big-float", "duplicate", "escaped-key", "bom",
+                    "whitespace", "trailing", "number-spellings", "utf8", "depth"}
+
+
+def test_usage_corpus_covers_hard_cases():
+    from golden import usage_golden
+    corpus = json.loads(usage_golden.CASES.read_text(encoding="utf-8"))
+    tags = {kind: {t for c in corpus[kind] for t in c["tags"]} for kind in usage_golden.KINDS}
+    every = set().union(*tags.values())
+    need = {"from:test_pricing", "from:test_usage_counts_tokens_per_feature", "override", "invalid-entry", "peak",
+            "time-zone", "iso-formats", "long", "cache", "openrouter", "soniox", "unknown-model", "dated-id",
+            "wrong-type", "raises", "usd_vnd", "fmt", "rounding", "meter", "call", "feature", "retry", "error",
+            "since", "broken-line", "missing-file", "empty-file", "non-object", "group-by", "share", "order",
+            "float-sum", "latency", "average", "paths", "template"}
+    assert need <= every, f"no case tagged {sorted(need - every)}"
+    for kind in ("prices", "load"):
+        rows = {t.removeprefix("json:") for t in tags[kind] if t.startswith("json:")}
+        assert rows == USAGE_JSON_CLASS, (kind, sorted(USAGE_JSON_CLASS - rows), sorted(rows - USAGE_JSON_CLASS))
+    got = usage_golden.build(corpus)
+    costs = {c["id"]: c for c in got["cost"]}
+    assert costs["test-pricing-defaults"]["costs"][-2:] == [None, "0.0"]
+    load = {c["id"]: c for c in got["load"]}
+    assert load["bad-utf8"]["raises"] == "UnicodeDecodeError" and load["deeper-line"]["raises"] == "RecursionError"
+    assert "\\udc80" in load["json-classes"]["out"]
+    session = next(c for c in got["session"] if c["id"] == "test-usage-session")
+    assert "Hello" not in session["lines"] and [json.loads(r)["feature"] for r in session["lines"].splitlines()] == \
+        ["other", "other", "summary", "summary"]
+    rows = json.loads(session["rows"])
+    assert [r["feature"] for r in rows] == ["summary", "other"] and rows[1]["retry_tokens"] == 150
+
+
+def test_usage_recorded_lines_read_back_in_python():
+    """Every line the golden says Python writes (which the Rust test proves Rust writes byte for byte) loads back."""
+    import tempfile
+    from golden.usage_golden import EXPECTED
+    from mt import usage
+    golden = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    texts = [c["out"] for c in golden["entry"] if "out" in c] + [c["lines"] for c in golden["session"]]
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "usage.jsonl"
+        for text in texts:
+            p.write_bytes(text.encode("utf-8"))
+            assert len(usage.load(p)) == text.count("\n"), text
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
                   "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
-                  "device_list", "settings")
+                  "device_list", "settings", "usage")
 
 
 def write_golden(args: list[str]) -> Path:
