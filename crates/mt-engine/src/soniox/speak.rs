@@ -43,7 +43,7 @@ const MAX_CHARS: usize = 220;
 /// What `replayed` says when the line was not read, in Python's words.
 const VOICE_OFF: &str = "Giọng dịch của chiều Nói đang tắt.";
 const REPLAY_LOST: &str = "Mất kết nối giọng đọc, câu chưa được đọc vào cuộc họp.";
-const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.";
+pub(crate) const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.";
 
 pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;
 pub type Clock = Arc<dyn Fn() -> f64 + Send + Sync>;
@@ -111,6 +111,18 @@ impl Replayers {
         lock(&self.0)
             .last()
             .is_some_and(|(_, tx)| tx.send(Item::Say(line)).is_ok())
+    }
+
+    /// As `replay`, with what resolves once the voice that took the line has ended: a line it was reading when it
+    /// stopped is cut without an answer.
+    pub fn replay_until_ended(
+        &self,
+        line: Line,
+    ) -> Option<impl Future<Output = ()> + Send + 'static> {
+        let takers = lock(&self.0);
+        let tx = takers.last()?.1.clone();
+        tx.send(Item::Say(line)).ok()?;
+        Some(async move { tx.closed().await })
     }
 
     /// No `speak` takes lines.

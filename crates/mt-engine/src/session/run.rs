@@ -37,8 +37,8 @@ use crate::ApiKey;
 use crate::soniox::Repair;
 use crate::soniox::client::{AudioError, Count, Meter, Options, Server};
 use crate::soniox::speak::{
-    Echo, Emit, Flush, Line, Live, OnTokens, PitchSource, ReplayOnce, Replayers, Speak, replay,
-    replay_once, speak,
+    Echo, Emit, Flush, Line, Live, OnTokens, PitchSource, ReplayOnce, Replayers, SPEAK_STOPPED,
+    Speak, replay, replay_once, speak,
 };
 use crate::soniox::tts::{OUT_RATE, Tts, TtsServer};
 
@@ -125,6 +125,7 @@ struct Ctx {
     echo_guard: Arc<EchoGuard>,
     /// Lines read outside `speak`, of either direction: one at a time.
     replay_lock: tokio::sync::Mutex<()>,
+    answers: Answers,
 }
 
 /// What a line read again needs of a direction's run while its voice may play (Python's `plans`, `players` and
@@ -198,6 +199,10 @@ impl Session {
                 tts,
                 platform,
                 clock,
+                answers: Answers {
+                    asked: Arc::default(),
+                    on_event: on_event.clone(),
+                },
                 on_event,
                 echo_guard: Arc::default(),
                 replay_lock: tokio::sync::Mutex::new(()),
@@ -261,18 +266,32 @@ impl Session {
             token,
         };
         let ctx = self.ctx.clone();
-        // on the session's thread, as Python's `call_soon_threadsafe`: the caller's own handler is never re-entered
-        self.handle.spawn(async move {
-            let Some(target) = target else {
+        // every event on the session's thread, as Python's `call_soon_threadsafe`: the caller's own handler is never
+        // re-entered. Handing the line to a running worker says nothing, so it is done here, in order.
+        let Some(target) = target else {
+            self.handle.spawn(async move {
                 let error = NOT_RUNNING.into();
                 let token = line.token;
                 (ctx.on_event)(dir, Event::Replayed(Replayed::Failed { token, error }));
-                return;
-            };
-            if !target.replayers.replay(line.clone()) {
+            });
+            return;
+        };
+        // answered once, by whoever reads it, or when its reader ends without answering (a worker stopped while
+        // reading it, the session shut down): the window never waits for it forever
+        let mut pending = ctx.answers.ask(dir, line.token.clone());
+        let ended = target.replayers.replay_until_ended(line.clone());
+        self.handle.spawn(async move {
+            match ended {
+                Some(ended) => {
+                    tokio::select! {
+                        _ = ended => {}
+                        _ = &mut pending.answered => {}
+                    }
+                }
                 // push-to-talk between presses: nothing is reading
-                replay_alone(&ctx, target, line).await;
+                None => replay_alone(&ctx, target, line).await,
             }
+            drop(pending);
         });
     }
 
@@ -367,21 +386,77 @@ async fn replay_alone(ctx: &Ctx, target: Replay, line: Line) {
     }
 }
 
+/// The lines asked for and not answered yet. `replayed` goes to `on_event` itself, also after its run's `stopped`
+/// (as Python), and once per line: a second answer is dropped.
+#[derive(Clone)]
+struct Answers {
+    asked: Arc<Mutex<Vec<Asked>>>,
+    on_event: OnEvent,
+}
+
+/// A line asked for, and who waits for its answer.
+type Asked = (Direction, ReplayToken, oneshot::Sender<()>);
+
+impl Answers {
+    fn ask(&self, dir: Direction, token: ReplayToken) -> Pending {
+        let (tx, answered) = oneshot::channel();
+        lock(&self.asked).push((dir, token.clone(), tx));
+        Pending {
+            answers: self.clone(),
+            dir,
+            token,
+            answered,
+        }
+    }
+
+    fn answer(&self, dir: Direction, r: Replayed) {
+        let token = match &r {
+            Replayed::Read { token, .. } | Replayed::Failed { token, .. } => token,
+        };
+        let asked = {
+            let mut asked = lock(&self.asked);
+            let at = asked.iter().position(|(d, t, _)| *d == dir && t == token);
+            at.map(|i| asked.remove(i))
+        };
+        if let Some((_, _, answered)) = asked {
+            (self.on_event)(dir, Event::Replayed(r));
+            let _ = answered.send(());
+        }
+    }
+}
+
+/// A line asked for: when it is let go unanswered, answered that it was not read.
+struct Pending {
+    answers: Answers,
+    dir: Direction,
+    token: ReplayToken,
+    /// Resolves once the line is answered.
+    answered: oneshot::Receiver<()>,
+}
+
+impl Drop for Pending {
+    fn drop(&mut self) {
+        let token = self.token.clone();
+        let error = SPEAK_STOPPED.into();
+        self.answers
+            .answer(self.dir, Replayed::Failed { token, error });
+    }
+}
+
 /// The sentences each player track is about to play, in order: the `played` event says which one went out.
 type Playing = Arc<Mutex<HashMap<u64, VecDeque<String>>>>;
 
 /// What a TTS reading a line outside `speak` emits, onto the direction's player (`_replay_emit`): its `played` event
-/// names the sentence, as for every sentence of the run. `replayed` goes to `on_event` itself: every line asked for is
-/// answered, also when its run stopped while it was read.
+/// names the sentence, as for every sentence of the run; `replayed` goes to [`Answers`].
 fn replay_emit(
     player: Player,
     playing: Playing,
     ev: Emit,
-    on_event: OnEvent,
+    answers: Answers,
     dir: Direction,
 ) -> Emit {
     Arc::new(move |e| match e {
-        Event::Replayed(r) => on_event(dir, Event::Replayed(r)),
+        Event::Replayed(r) => answers.answer(dir, r),
         Event::Audio { pcm, .. } => player.write(&pcm16(&pcm), 0),
         Event::TtsStart { text, .. } => {
             lock(&playing).entry(0).or_default().push_back(text.clone());
@@ -779,8 +854,8 @@ async fn body(
     }
     let replayers = Replayers::default();
     if let Some(p) = &player {
-        let on_event = ctx.on_event.clone();
-        let emit = replay_emit(p.clone(), playing.clone(), ev.clone(), on_event, dir);
+        let answers = ctx.answers.clone();
+        let emit = replay_emit(p.clone(), playing.clone(), ev.clone(), answers, dir);
         if plan.ptt.is_some() {
             // lines read again between presses: on a connection already open
             let voice = Voices::new(&plan.voice_name).main().to_string();
@@ -900,8 +975,13 @@ async fn body(
         Arc::new(move |text: &str, span| guard.is_echo(text, clock(), false, None, span)) as Echo
     });
     let emit: Emit = {
-        let (self_heard, clock) = (self_heard.clone(), clock.clone());
+        let (self_heard, clock, answers) = (self_heard.clone(), clock.clone(), ctx.answers.clone());
         Arc::new(move |e: Event| {
+            // also when the worker reading the line retires after `stopped`
+            if let Event::Replayed(r) = e {
+                answers.answer(dir, r);
+                return;
+            }
             if listen && self_heard.load(Ordering::SeqCst) {
                 let hearing = matches!(e, Event::Same(_) | Event::SamePartial(_))
                     && player

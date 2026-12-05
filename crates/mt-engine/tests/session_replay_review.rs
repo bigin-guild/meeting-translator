@@ -1,6 +1,7 @@
-//! Review of `Session.replay`: every line asked for is answered by `replayed`, even when its run stops while it is
-//! read (Python's `_replay_emit` answers through `on_event`). Fake Soniox servers on 127.0.0.1, whose TTS waits
-//! 1.5 s before it answers a stream, and the platform fakes; no real device.
+//! Review of `Session.replay`: every line asked for is answered by exactly one `replayed`, also after its
+//! run's `stopped` (as Python), whatever ends its reader: read alone or by the running worker, while it waits
+//! or while it is read, on `stop` or on `shutdown`. Fake Soniox servers on 127.0.0.1, whose TTS waits before it
+//! answers a stream (1.5 s unless a test says otherwise), and the platform fakes; no real device.
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
@@ -34,11 +35,16 @@ struct Tts {
     connections: AtomicUsize,
     said: Mutex<Vec<(usize, String, String)>>,
     pcm: String,
+    delay: Duration,
 }
 
 impl Tts {
     fn said(&self) -> Vec<(usize, String, String)> {
         self.said.lock().unwrap().clone()
+    }
+
+    fn asked(&self, text: &str) -> bool {
+        self.said().iter().any(|(_, _, t)| t == text)
     }
 }
 
@@ -92,7 +98,7 @@ async fn tts(tcp: tokio::net::TcpStream, log: Arc<Tts>) {
             cfg["language"].as_str().unwrap_or("").into(),
             txt["text"].as_str().unwrap_or("").into(),
         ));
-        tokio::time::sleep(Duration::from_millis(1500)).await;
+        tokio::time::sleep(log.delay).await;
         let sid = cfg["stream_id"].clone();
         for a in [
             json!({"stream_id": sid, "audio": log.pcm, "audio_end": false}),
@@ -118,14 +124,15 @@ async fn next_json(
     }
 }
 
-/// Each TTS stream answers with `seconds` of 24 kHz audio at `value`.
-fn servers(seconds: f64, value: i16) -> (Server, TtsServer, Arc<Tts>) {
+/// Each TTS stream answers after `delay` with `seconds` of 24 kHz audio at `value`.
+fn servers(seconds: f64, value: i16, delay: Duration) -> (Server, TtsServer, Arc<Tts>) {
     let samples = (24000.0 * seconds) as usize;
     let bytes: Vec<u8> = (0..samples).flat_map(|_| value.to_le_bytes()).collect();
     let log = Arc::new(Tts {
         connections: AtomicUsize::new(0),
         said: Mutex::default(),
         pcm: base64::engine::general_purpose::STANDARD.encode(bytes),
+        delay,
     });
     let (tx, rx) = std::sync::mpsc::channel();
     let tts_log = log.clone();
@@ -247,7 +254,11 @@ struct Rig {
 }
 
 fn rig(tts_seconds: f64, value: i16) -> Rig {
-    let (stt, tts_server, tts) = servers(tts_seconds, value);
+    rig_slow(tts_seconds, value, Duration::from_millis(1500))
+}
+
+fn rig_slow(tts_seconds: f64, value: i16, delay: Duration) -> Rig {
+    let (stt, tts_server, tts) = servers(tts_seconds, value, delay);
     let audio = FakeAudio::new(Devices {
         mic: vec![MIC.into(), CABLE.into()],
         loopback: vec![],
@@ -345,6 +356,49 @@ fn read(n: u64, text: &str, lang: &str) -> Replayed {
     }
 }
 
+const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.";
+
+fn stopped_before_read(n: u64) -> Replayed {
+    Replayed::Failed {
+        token: token(n, "en"),
+        error: SPEAK_STOPPED.into(),
+    }
+}
+
+fn token_of(r: &Replayed) -> u64 {
+    match r {
+        Replayed::Read { token, .. } | Replayed::Failed { token, .. } => token.0,
+    }
+}
+
+/// The answers so far, by token.
+fn by_token(mut answers: Vec<Replayed>) -> Vec<Replayed> {
+    answers.sort_by_key(token_of);
+    answers
+}
+
+/// Captions from the cable while the relay's output does not open (its gate): a line asked for meanwhile is read
+/// alone, on a connection of its own.
+fn reading_alone(r: &Rig) {
+    let mut plan = Plan::new("vi", "en", "cable", Some(CABLE), "speakers");
+    plan.voice_name = "Maya".into();
+    r.session.start(Direction::Speak, plan);
+    r.until("the relay opening", |r| {
+        r.gate.entered.load(Ordering::SeqCst)
+    });
+}
+
+/// The mic translated and read by the run's `speak`: a line asked for goes to its worker, after the sentence being
+/// read ("Hello everyone.", which the worker is reading when this returns).
+fn translating(r: &Rig) {
+    let mut plan = Plan::new("vi", "en", "mic", None, "speakers");
+    plan.voice_name = "Maya".into();
+    r.session.start(Direction::Speak, plan);
+    r.until("the worker reading a sentence", |r| {
+        r.tts.asked("Hello everyone.")
+    });
+}
+
 /// Hold-to-translate with the key never held: lines are read between presses.
 fn between_presses() -> Plan {
     let mut plan = Plan::new("vi", "ko", "mic", None, "speakers");
@@ -401,4 +455,112 @@ fn a_line_on_the_warm_connection_is_answered_when_its_run_stops() {
     );
     r.until("stopped", Rig::stopped);
     r.session.shutdown();
+}
+
+// ---- each way a line goes × each moment its reader ends
+
+/// Through the worker, the run stopped while the worker reads the line: answered after `stopped`.
+#[test]
+fn a_line_the_worker_reads_is_answered_when_its_run_stops() {
+    let r = rig(0.05, 0);
+    translating(&r);
+    r.session
+        .replay(Direction::Speak, "Line.", "en", token(1, "en"));
+    r.until("the line read", |r| r.tts.asked("Line."));
+    r.session.stop(Direction::Speak);
+    r.until("stopped", Rig::stopped);
+    r.until("the answer", |r| !r.replayed().is_empty());
+    assert_eq!(r.replayed(), [stopped_before_read(1)]);
+    r.session.shutdown();
+    assert_eq!(r.replayed(), [stopped_before_read(1)]);
+}
+
+/// Through the worker, the run stopped while the line waits behind the sentence being read: answered.
+#[test]
+fn a_line_waiting_for_the_worker_is_answered_when_its_run_stops() {
+    let r = rig(0.05, 0);
+    translating(&r);
+    r.session
+        .replay(Direction::Speak, "Line.", "en", token(1, "en"));
+    r.session.stop(Direction::Speak);
+    r.until("stopped", Rig::stopped);
+    r.until("the answer", |r| !r.replayed().is_empty());
+    r.session.shutdown();
+    assert_eq!(r.replayed(), [stopped_before_read(1)]);
+}
+
+/// Through the worker, the session shut down while the worker reads the line: answered.
+#[test]
+fn a_line_the_worker_reads_is_answered_when_the_session_shuts_down() {
+    let r = rig(0.05, 0);
+    translating(&r);
+    r.session
+        .replay(Direction::Speak, "Line.", "en", token(1, "en"));
+    r.until("the line read", |r| r.tts.asked("Line."));
+    r.session.shutdown();
+    assert_eq!(r.replayed(), [stopped_before_read(1)]);
+}
+
+/// Through the worker, the session shut down while the line waits behind the sentence being read: answered.
+#[test]
+fn a_line_waiting_for_the_worker_is_answered_when_the_session_shuts_down() {
+    let r = rig(0.05, 0);
+    translating(&r);
+    r.session
+        .replay(Direction::Speak, "Line.", "en", token(1, "en"));
+    r.session.shutdown();
+    assert_eq!(r.replayed(), [stopped_before_read(1)]);
+}
+
+/// Read alone, the run stopped while a second line waits for the first: both are read and answered after `stopped`.
+#[test]
+fn a_line_waiting_to_be_read_alone_is_answered_after_its_run_stopped() {
+    let r = rig(0.05, 0);
+    reading_alone(&r);
+    r.session
+        .replay(Direction::Speak, "First.", "en", token(1, "en"));
+    r.until("the first line read", |r| r.tts.asked("First."));
+    r.session
+        .replay(Direction::Speak, "Second.", "en", token(2, "en"));
+    r.session.stop(Direction::Speak);
+    r.until("stopped", Rig::stopped);
+    r.gate.release();
+    r.until("both answers", |r| r.replayed().len() == 2);
+    assert_eq!(
+        by_token(r.replayed()),
+        [read(1, "First.", "en"), read(2, "Second.", "en")]
+    );
+    r.session.shutdown();
+}
+
+/// Read alone, the session shut down while the line is read (the TTS answers only after the session is gone):
+/// answered.
+#[test]
+fn a_line_read_alone_is_answered_when_the_session_shuts_down() {
+    let r = rig_slow(0.05, 0, Duration::from_secs(15));
+    reading_alone(&r);
+    r.session
+        .replay(Direction::Speak, "Line.", "en", token(1, "en"));
+    r.until("the line read", |r| r.tts.asked("Line."));
+    r.session.shutdown();
+    r.gate.release();
+    assert_eq!(r.replayed(), [stopped_before_read(1)]);
+}
+
+/// Read alone, the session shut down while a second line waits for the first: both answered.
+#[test]
+fn a_line_waiting_to_be_read_alone_is_answered_when_the_session_shuts_down() {
+    let r = rig_slow(0.05, 0, Duration::from_secs(15));
+    reading_alone(&r);
+    r.session
+        .replay(Direction::Speak, "First.", "en", token(1, "en"));
+    r.until("the first line read", |r| r.tts.asked("First."));
+    r.session
+        .replay(Direction::Speak, "Second.", "en", token(2, "en"));
+    r.session.shutdown();
+    r.gate.release();
+    assert_eq!(
+        by_token(r.replayed()),
+        [stopped_before_read(1), stopped_before_read(2)]
+    );
 }
