@@ -5,7 +5,7 @@ use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, Once, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread;
 use std::time::Duration;
 
@@ -13,7 +13,7 @@ use futures_util::{FutureExt, StreamExt, stream};
 use mt_core::echoguard::EchoGuard;
 use mt_core::events::{Direction, Event, Played};
 use mt_dsp::echo::Reference;
-use mt_dsp::{OwnVoice, Pacing, Player, Resampler, Sink, Translating};
+use mt_dsp::{OwnVoice, Pacing, Player, Sink, Translating};
 use mt_platform::device::{cable_input, cable_key, same_device};
 use mt_platform::process::MEETING_APPS;
 use mt_platform::{
@@ -154,7 +154,6 @@ impl Session {
         clock: Clock,
         on_event: OnEvent,
     ) -> io::Result<Session> {
-        warm_soxr();
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?;
@@ -272,18 +271,6 @@ impl Drop for Session {
     fn drop(&mut self) {
         self.shutdown();
     }
-}
-
-/// libsoxr builds its FFT cache on first use without a lock, and a run resamples on several threads at once (the
-/// player's, the recorder's, the relay's): the cache is built once, here, before any of them starts.
-fn warm_soxr() {
-    static WARM: Once = Once::new();
-    WARM.call_once(|| {
-        if let Ok(mut r) = Resampler::new(48_000, 1, 16_000) {
-            let _ = r.process(&[0; 9600]);
-            let _ = r.flush();
-        }
-    });
 }
 
 /// Nothing is counted: usage records come with the `usage` port.
