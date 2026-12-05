@@ -76,3 +76,18 @@ The fifth is the command line: `main.py listen|speak --file` against `mt-cli lis
 `audio_start` lines are counted, not placed: where they fall among the STT events depends on timing in both versions. Audio bytes and WAV frames are compared exactly (both resample with libsoxr).
 
 `python tests/golden_test.py --write cli <baseline>` regenerates the golden; under the recorded label it may only add sessions.
+
+## OpenAI realtime
+
+The sixth is the command line's other engine: `mt.openai_rt.translate` against `mt_engine::openai_rt::translate`, compiled only under `mt-engine`'s `openai` feature (the desktop app never turns it on; `crates/mt-engine/tests/openai_rt_boundary.rs` checks that, as `grep -n openai_rt app.py mt/session.py` does for Python).
+
+| File | What it holds |
+|---|---|
+| `tests/golden/openai_rt_cases.json` | Fictional sessions: the key, the transcription model, `dst`, `want_audio`, `near_field`, `drain_s`, the audio items (`{"pcm": n, "seed": s}`, `"hold"`, `{"fail": message}`) and the server's script (`{"after": n, "send": [messages], "close": code, "reason": text, "drop": true}`: after the client's n-th frame); a message's `"audio": {"pcm": n, "seed": s}` is sent as the base64 `delta`. `tests/mock_test.py`'s two OpenAI runs are in it |
+| `tests/golden/openai_rt_golden.py` | Runs each session through `mt.openai_rt.translate` unchanged against a `websockets` server on 127.0.0.1; `URL` and `TRANSCRIBE_MODEL` are patched from outside |
+| `tests/golden/openai_rt.json` | Per session one flat list: `["auth", header]`, `["path", request path]`, each frame the server received (`["json", value]`, `["close", code]`), then the client's events (`["event", kind, payload]`, audio as hex) and `["error", message]` when `translate` failed |
+| `crates/mt-engine/tests/openai_rt.rs` | Plays the same scripts with a fake server written in Rust and names the first differing step of each session |
+
+A JSON frame is compared by its parsed value. A step that ends the session (`session.closed`, a close or a drop) runs only after the client sent all its audio, or while the source holds; a session that ends by draining (no `session.closed`) keeps `drain_s` at most 1 s. As in C11, a failing audio source closes the connection and its error is lost once the server answers.
+
+`python tests/golden_test.py --write openai_rt <baseline>` regenerates the golden; under the recorded label it may only add sessions.

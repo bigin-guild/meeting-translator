@@ -6,7 +6,13 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# The OpenAI realtime engine, for the command line only: the desktop app never turns this on
+# (knowledge/decisions/2026-12-engine-soniox-vs-openai.md).
+openai = ["dep:base64"]
+
 [dependencies]
+base64 = { version = "0.22.1", optional = true }
 futures-util = { version = "0.3.34", default-features = false, features = ["std", "sink"] }
 mt-core = { path = "../mt-core" }
 mt-dsp = { path = "../mt-dsp" }
@@ -17,4 +23,5 @@ tokio-tungstenite = { version = "0.30.0", features = ["native-tls"] }
 
 [dev-dependencies]
 base64 = "0.22.1"
+mt-engine = { path = ".", features = ["openai"] }
 tokio = { version = "1.54.1", features = ["test-util", "rt", "macros"] }
