@@ -77,6 +77,12 @@ The fifth is the command line: `main.py listen|speak --file` against `mt-cli lis
 
 `python tests/golden_test.py --write cli <baseline>` regenerates the golden; under the recorded label it may only add sessions.
 
+### `mt-cli` on devices
+
+`mt-cli devices` prints what `main.py devices` (`audio.list_devices`) prints: `tests/golden/device_list_golden.py` records that text for the fictional machines of `tests/golden/device_list_cases.json` (PyAudio replaced by `devices_golden.py`'s fake) into `tests/golden/device_list.json`, and `apps/cli/tests/devices.rs` formats the same tables with `apps/cli/src/devices.rs`. The indexes are mt-platform's own (C24), the ones `--device`, `--mic` and `--out` take. `--write device_list <baseline>` regenerates it; under the recorded label it may only add tables.
+
+`apps/cli/tests/live_runs.rs` runs `mt-cli` without `--file` on this machine's devices against fake Soniox servers on 127.0.0.1: the capture opens after the engine connected, a spec that matches no device ends the run with `mt/audio.py`'s message (its hint `Run: mt-cli devices`) and exit 1 even after the server answered the close (Python's `SystemExit` gets through asyncio), and `speak --out speakers` plays through the `Player` with a TTS server that answers silence. A test whose device is missing skips; none plays anything but silence, and the output test skips when the default output is a virtual cable.
+
 ## OpenAI realtime
 
 The sixth is the command line's other engine: `mt.openai_rt.translate` against `mt_engine::openai_rt::translate`, compiled only under `mt-engine`'s `openai` feature (the desktop app never turns it on; `crates/mt-engine/tests/openai_rt_boundary.rs` checks that, as `grep -n openai_rt app.py mt/session.py` does for Python).
