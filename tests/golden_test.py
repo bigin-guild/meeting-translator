@@ -2859,12 +2859,35 @@ def test_settings_golden_matches_python():
 
 
 def settings_recorded_texts(golden: dict) -> list[tuple[str, str]]:
-    texts = [(c["id"], c["text"]) for kind in ("load", "built") for c in golden[kind] if "text" in c]
+    """Every recorded text Python's save writes (not those it raises on)."""
+    texts = [(c["id"], c["text"]) for kind in ("load", "built") for c in golden[kind]
+             if "text" in c and "save_raises" not in c]
     for c in golden["profiles"]:
         texts.append((c["id"] + " base", c["base"]))
-        if "text" in c["applied"]:
+        if "text" in c["applied"] and "save_raises" not in c["applied"]:
             texts.append((c["id"] + " applied", c["applied"]["text"]))
     return texts
+
+
+def test_settings_save_refusal_leaves_the_file():
+    import tempfile
+    from golden.settings_golden import CASES, EXPECTED
+    from mt import settings
+    golden = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    files = {c["id"]: c["file"] for c in json.loads(CASES.read_text(encoding="utf-8"))["load"] if "file" in c}
+    refused = [c for c in golden["load"] if "save_raises" in c]
+    assert len(refused) >= 8, [c["id"] for c in refused]
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "settings.json"
+        for c in refused:
+            p.write_bytes(files[c["id"]].encode("utf-8"))
+            try:
+                settings.save(settings.load(p), p)
+            except Exception as e:
+                assert type(e).__name__ == c["save_raises"], (c["id"], e)
+            else:
+                raise AssertionError(f"{c['id']}: Python saved settings the golden says it cannot")
+            assert p.read_bytes() == files[c["id"]].encode("utf-8"), f"{c['id']}: the file changed"
 
 
 def test_settings_recorded_text_reads_back_in_python():
@@ -2886,7 +2909,7 @@ def test_settings_drift_and_regenerating():
     from golden import settings_golden
     got = settings_golden.build()
     drifted = json.loads(json.dumps(got))
-    case = drifted["load"][20]
+    case = next(c for c in drifted["load"] if c["id"] == "alt-dst")
     case["text"] = case["text"].replace('"vi"', '"vn"', 1)
     problems = settings_golden.diff(drifted, got)
     assert problems and case["id"] in problems[0], problems
@@ -2943,6 +2966,25 @@ def test_settings_corpus_covers_hard_cases():
     applied = json.loads(test_profiles["applied"]["text"])
     assert applied["listen"]["src"] == "ja" and applied["terms"] == "Sony" and applied["hotkeys"] is False
     assert "Nhật" in applied["profiles"]
+
+
+SETTINGS_JSON_CLASS = {"lone-low", "lone-high", "high-then-escape", "reversed-pair", "pair", "lone-dropped",
+                       "lone-in-key-dropped", "lone-replaced", "lone-wrong-type", "lone-in-profile",
+                       "lone-in-profile-key", "lone-in-list", "escaped-key", "escaped-duplicate", "noncharacter",
+                       "noncharacter-and-lone", "nan-spellings", "big-float", "big-int", "duplicate", "bom",
+                       "whitespace", "number-spellings", "trailing"}
+
+
+def test_settings_corpus_covers_json_class():
+    """Each row of the table of inputs Python's json.loads reads (change file, F1 class) has a case."""
+    from golden import settings_golden
+    corpus = json.loads(settings_golden.CASES.read_text(encoding="utf-8"))
+    rows = {t.removeprefix("json:") for c in corpus["load"] for t in c["tags"] if t.startswith("json:")}
+    assert rows == SETTINGS_JSON_CLASS, (sorted(SETTINGS_JSON_CLASS - rows), sorted(rows - SETTINGS_JSON_CLASS))
+    got = {c["id"]: c for c in settings_golden.build(corpus)["load"]}
+    assert got["lone-low-in-field"].get("save_raises") == "UnicodeEncodeError"
+    assert "\\udc80" in got["lone-low-in-field"]["text"]
+    assert "save_raises" not in got["lone-in-unknown-value"] and '"kept"' in got["lone-in-unknown-value"]["text"]
 
 
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",

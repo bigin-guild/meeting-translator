@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf, Prefix};
 
 use crate::pyjson::{self, Json, get};
 
@@ -39,7 +39,7 @@ impl PyError {
 /// An object's entries in order, as `json.loads` gives a `dict`.
 pub type Object = Vec<(String, Json)>;
 
-/// `_fill`'s conversion of one value read from the file: `Ok(None)` keeps the default.
+// `_fill`'s conversion of one value read from the file: `Ok(None)` keeps the default.
 trait Field: Sized {
     fn take(v: &Json) -> Result<Option<Self>, PyError>;
     fn dump(&self) -> Json;
@@ -62,8 +62,8 @@ impl Field for i64 {
         Ok(match v {
             Json::Bool(b) => Some(i64::from(*b)),
             Json::Int(i) => Some(*i),
-            // Past i64 (a big integer, or a float such as 1e19) Python keeps the exact integer; no settings
-            // file holds one, so it is saturated here.
+            // Past i64 (a big integer, or a float such as 1e19) Python keeps the exact integer; Rust saturates it,
+            // which differs from Python in the unclamped fields (ticket F3).
             Json::BigInt(d) => Some(if d.starts_with('-') {
                 i64::MIN
             } else {
@@ -384,7 +384,7 @@ app_wide!(
     mic_auto,
 );
 
-/// Python's `min(a, b)`: `a` unless `b` is smaller, so a NaN `b` gives `a`.
+// Python's `min(a, b)`: `a` unless `b` is smaller, so a NaN `b` gives `a`.
 fn py_min(a: f64, b: f64) -> f64 {
     if b < a { b } else { a }
 }
@@ -393,7 +393,7 @@ fn py_max(a: f64, b: f64) -> f64 {
     if b > a { b } else { a }
 }
 
-/// Python's `round(x, 2)`: the exact value rounded to 2 decimals, ties to even.
+// Python's `round(x, 2)`: the exact value rounded to 2 decimals, ties to even.
 fn py_round2(x: f64) -> f64 {
     format!("{x:.2}").parse().unwrap_or(x)
 }
@@ -538,17 +538,27 @@ pub fn load(p: &Path) -> Result<Settings, PyError> {
     }
 }
 
-/// The text `save` writes, before line ends: `json.dumps(asdict(s), ensure_ascii=False, indent=2)`.
+/// The text `save` writes, before line ends: `json.dumps(asdict(s), ensure_ascii=False, indent=2)`; a lone
+/// surrogate as its `\udXXX` escape.
 pub fn dumps(s: &Settings) -> String {
     pyjson::dumps(&s.to_json())
 }
 
 /// Writes `<name>.tmp` and renames it over `p`, with the platform's line ends as Python's text mode writes them.
+/// Settings holding a lone surrogate are refused (`InvalidData`) and `p` is left as it was, where Python's `save`
+/// raises `UnicodeEncodeError`.
 pub fn save(s: &Settings, p: &Path) -> io::Result<()> {
     if let Some(dir) = p.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir)?;
     }
-    let mut text = dumps(s);
+    let json = s.to_json();
+    if pyjson::has_lone_surrogate(&json) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "UnicodeEncodeError: a setting holds a lone surrogate, which UTF-8 cannot encode",
+        ));
+    }
+    let mut text = pyjson::dumps(&json);
     if cfg!(windows) {
         text = text.replace('\n', "\r\n");
     }
@@ -564,7 +574,7 @@ fn process_env(name: &str) -> Option<OsString> {
     std::env::var_os(name)
 }
 
-/// Python's `Path.home()` on Windows; `None` where it raises "Could not determine home directory".
+// Python's `Path.home()` on Windows; `None` where it raises "Could not determine home directory".
 fn home_in(env: Env) -> Option<PathBuf> {
     let home = match env("USERPROFILE") {
         Some(profile) => PathBuf::from(profile),
@@ -574,13 +584,41 @@ fn home_in(env: Env) -> Option<PathBuf> {
     (home.as_os_str().as_encoded_bytes().first() != Some(&b'~')).then_some(home)
 }
 
+// The path as `str(pathlib.Path(p))` spells it: one separator of the platform's kind between parts, none at
+// the end, no `.` parts.
+fn py_path(p: PathBuf) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in p.components() {
+        match c {
+            Component::Prefix(prefix) => match prefix.kind() {
+                Prefix::UNC(server, share) => {
+                    let mut unc = OsString::from(r"\\");
+                    unc.push(server);
+                    unc.push(r"\");
+                    unc.push(share);
+                    out.push(unc);
+                }
+                _ => out.push(prefix.as_os_str()),
+            },
+            Component::CurDir => {}
+            c => out.push(c),
+        }
+    }
+    if out.as_os_str().is_empty() {
+        out.push(".");
+    }
+    out
+}
+
 /// `%APPDATA%\MeetingTranslator\settings.json`, under the home folder when `APPDATA` is unset or empty.
 pub fn path_in(env: Env) -> Option<PathBuf> {
     let base = match env("APPDATA") {
         Some(appdata) if !appdata.is_empty() => PathBuf::from(appdata),
         _ => home_in(env)?,
     };
-    Some(base.join("MeetingTranslator").join("settings.json"))
+    Some(py_path(
+        base.join("MeetingTranslator").join("settings.json"),
+    ))
 }
 
 /// The notes window's text, next to `settings.json`.
@@ -591,9 +629,11 @@ pub fn notes_path_in(env: Env) -> Option<PathBuf> {
 /// Where the minutes go: `s.transcript_dir`, or `Documents\MeetingTranslator` in the home folder.
 pub fn transcript_dir_in(s: &Settings, env: Env) -> Option<PathBuf> {
     if !s.transcript_dir.is_empty() {
-        return Some(PathBuf::from(&s.transcript_dir));
+        return Some(py_path(PathBuf::from(&s.transcript_dir)));
     }
-    Some(home_in(env)?.join("Documents").join("MeetingTranslator"))
+    Some(py_path(
+        home_in(env)?.join("Documents").join("MeetingTranslator"),
+    ))
 }
 
 pub fn path() -> Option<PathBuf> {

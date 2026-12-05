@@ -107,11 +107,14 @@ fn load_matches_python_golden() {
     }
 }
 
+/// Every recorded text Python's `save` writes (not those it raises on).
 fn recorded_texts(g: &Value) -> Vec<(String, String)> {
     let mut out = vec![];
     for kind in ["load", "built"] {
         for c in g[kind].as_array().expect("cases") {
-            if let Some(t) = c.get("text").and_then(Value::as_str) {
+            if let Some(t) = c.get("text").and_then(Value::as_str)
+                && c.get("save_raises").is_none()
+            {
                 out.push((c["id"].as_str().unwrap().to_string(), t.to_string()));
             }
         }
@@ -119,7 +122,9 @@ fn recorded_texts(g: &Value) -> Vec<(String, String)> {
     for c in g["profiles"].as_array().expect("profiles") {
         let id = c["id"].as_str().unwrap();
         out.push((format!("{id} base"), c["base"].as_str().unwrap().into()));
-        if let Some(t) = c["applied"].get("text").and_then(Value::as_str) {
+        if let Some(t) = c["applied"].get("text").and_then(Value::as_str)
+            && c["applied"].get("save_raises").is_none()
+        {
             out.push((format!("{id} applied"), t.into()));
         }
     }
@@ -202,8 +207,8 @@ fn paths_match_python_golden() {
             settings::transcript_dir_in(&s, &env),
         ];
         for (name, got) in ["path", "notes_path", "transcript_dir"].iter().zip(got) {
-            let want = want[name].as_str().map(PathBuf::from);
-            assert_eq!(got, want, "case {id} {name}");
+            let want = want[name].as_str().map(std::ffi::OsString::from);
+            assert_eq!(got.map(PathBuf::into_os_string), want, "case {id} {name}");
         }
     }
 }

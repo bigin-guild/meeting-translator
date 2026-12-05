@@ -12,6 +12,7 @@ pub enum Json {
     /// An integer past `i64`, as its decimal digits (Python keeps it exactly).
     BigInt(String),
     Float(f64),
+    /// A Python `str`; a lone surrogate it holds is kept as [`LONE`] followed by a private-use char.
     Str(String),
     List(Vec<Json>),
     /// Keys in document order; a repeated key keeps its first place and its last value, as a Python `dict`.
@@ -23,8 +24,73 @@ pub fn get<'a>(entries: &'a [(String, Json)], key: &str) -> Option<&'a Json> {
     entries.iter().find(|(k, _)| k == key).map(|(_, v)| v)
 }
 
-/// Why `loads` refused a text: what Python's `json.loads` raises `ValueError` for (`recursion` false), its
-/// `RecursionError` (true), or a lone surrogate, which Python keeps and a Rust string cannot hold.
+/// A Python `str` may hold a lone surrogate (`json.loads` keeps `"\udc80"`), a Rust `String` cannot. In a string
+/// `loads` gives, a lone surrogate U+D800 + n is `LONE` followed by U+E000 + n, and a real `LONE` (a noncharacter,
+/// kept for internal use) is `LONE` twice, so every Python string has exactly one spelling.
+pub const LONE: char = '\u{FDD0}';
+
+fn push_code(out: &mut String, c: u32) {
+    match c {
+        0xd800..=0xdfff => {
+            out.push(LONE);
+            out.push(char::from_u32(0xe000 + c - 0xd800).expect("a private-use char"));
+        }
+        _ => {
+            let c = char::from_u32(c).expect("not a surrogate");
+            out.push(c);
+            if c == LONE {
+                out.push(LONE);
+            }
+        }
+    }
+}
+
+// The chars of a string as Python holds it: `Err(code)` for a lone surrogate.
+fn decode(s: &str) -> impl Iterator<Item = Result<char, u32>> + '_ {
+    let mut chars = s.chars().peekable();
+    std::iter::from_fn(move || {
+        let c = chars.next()?;
+        if c != LONE {
+            return Some(Ok(c));
+        }
+        match chars.peek().copied() {
+            Some(LONE) => {
+                chars.next();
+                Some(Ok(LONE))
+            }
+            Some(p @ '\u{e000}'..='\u{e7ff}') => {
+                chars.next();
+                Some(Err(0xd800 + (p as u32 - 0xe000)))
+            }
+            _ => Some(Ok(LONE)),
+        }
+    })
+}
+
+/// Whether any string or key in `v` holds a lone surrogate: Python's `save` then raises `UnicodeEncodeError`.
+pub fn has_lone_surrogate(v: &Json) -> bool {
+    let lone = |s: &str| decode(s).any(|c| c.is_err());
+    let mut todo = vec![v];
+    while let Some(v) = todo.pop() {
+        match v {
+            Json::Str(s) if lone(s) => return true,
+            Json::List(items) => todo.extend(items),
+            Json::Object(entries) => {
+                for (k, item) in entries {
+                    if lone(k) {
+                        return true;
+                    }
+                    todo.push(item);
+                }
+            }
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Why `loads` refused a text: what Python's `json.loads` raises `ValueError` for (`recursion` false), or its
+/// `RecursionError` (true).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JsonError {
     pub pos: usize,
@@ -32,7 +98,7 @@ pub struct JsonError {
     pub recursion: bool,
 }
 
-/// Python 3.12's `sys.get_int_max_str_digits()`: a longer integer literal raises `ValueError`.
+// Python 3.12's `sys.get_int_max_str_digits()`: a longer integer literal raises `ValueError`.
 const MAX_INT_DIGITS: usize = 4300;
 /// The most containers Python 3.12's `json.loads` opens one inside another before `RecursionError` (measured:
 /// 2997 parse, 2998 raise, called from plain Python code as `mt.settings.load` is).
@@ -135,7 +201,7 @@ impl Parser<'_> {
         }
     }
 
-    /// An object key and its colon, up to the value.
+    // An object key and its colon, up to the value.
     fn key(&mut self) -> Result<String, JsonError> {
         if self.peek() != Some(b'"') {
             return Err(self.err("Expecting property name enclosed in double quotes"));
@@ -247,7 +313,12 @@ impl Parser<'_> {
             while matches!(self.peek(), Some(c) if c >= 0x20 && c != b'"' && c != b'\\') {
                 self.i += 1;
             }
-            out.push_str(&self.text[run..self.i]);
+            let run = &self.text[run..self.i];
+            if run.contains(LONE) {
+                out.push_str(&run.replace(LONE, "\u{FDD0}\u{FDD0}"));
+            } else {
+                out.push_str(run);
+            }
             match self.peek() {
                 None => return Err(self.err("Unterminated string")),
                 Some(b'"') => {
@@ -267,7 +338,7 @@ impl Parser<'_> {
                         Some(b'n') => out.push('\n'),
                         Some(b'r') => out.push('\r'),
                         Some(b't') => out.push('\t'),
-                        Some(b'u') => out.push(self.unicode_escape()?),
+                        Some(b'u') => push_code(&mut out, self.unicode_escape()?),
                         _ => {
                             self.i -= 1;
                             return Err(self.err("Invalid \\escape"));
@@ -279,7 +350,8 @@ impl Parser<'_> {
         }
     }
 
-    fn unicode_escape(&mut self) -> Result<char, JsonError> {
+    // A code point, or a lone surrogate as Python keeps it.
+    fn unicode_escape(&mut self) -> Result<u32, JsonError> {
         let c = self.hex4()?;
         if (0xd800..0xdc00).contains(&c) && self.text[self.i..].starts_with("\\u") {
             let save = self.i;
@@ -287,16 +359,16 @@ impl Parser<'_> {
             if let Ok(low) = self.hex4()
                 && (0xdc00..0xe000).contains(&low)
             {
-                let joined = 0x10000 + ((c - 0xd800) << 10) + (low - 0xdc00);
-                return Ok(char::from_u32(joined).expect("a surrogate pair is a scalar value"));
+                return Ok(0x10000 + ((c - 0xd800) << 10) + (low - 0xdc00));
             }
             self.i = save;
         }
-        char::from_u32(c).ok_or_else(|| self.err("Lone surrogate"))
+        Ok(c)
     }
 }
 
-/// `json.dumps(v, ensure_ascii=False, indent=2)`.
+/// `json.dumps(v, ensure_ascii=False, indent=2)`, a lone surrogate written as its `\udXXX` escape (Python writes
+/// it raw, which UTF-8 cannot encode).
 pub fn dumps(v: &Json) -> String {
     let mut out = String::new();
     write(v, 0, &mut out);
@@ -346,7 +418,14 @@ fn newline(out: &mut String, level: usize, comma: bool) {
 
 fn write_str(s: &str, out: &mut String) {
     out.push('"');
-    for c in s.chars() {
+    for c in decode(s) {
+        let c = match c {
+            Ok(c) => c,
+            Err(lone) => {
+                out.push_str(&format!("\\u{lone:04x}"));
+                continue;
+            }
+        };
         match c {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),

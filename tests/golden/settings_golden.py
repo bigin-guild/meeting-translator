@@ -2,7 +2,9 @@
 defaults, snapshot and apply_profile, and the settings and notes paths for given environments.
 
 A loaded or built Settings is recorded as the text `save` writes (`json.dumps(asdict(s), ensure_ascii=False,
-indent=2)`), which pins every field and the file format at once; where Python raises, the exception's class name."""
+indent=2)`), which pins every field and the file format at once; where Python raises, the exception's class name.
+Settings holding a lone surrogate are recorded with it as a `\\udXXX` escape and `save_raises`: Python keeps the
+string on load, and its save raises."""
 import json
 import os
 import tempfile
@@ -20,7 +22,8 @@ ENV = ("APPDATA", "USERPROFILE", "HOMEDRIVE", "HOMEPATH")
 
 
 def dumps(obj) -> str:
-    return json.dumps(obj, ensure_ascii=False, indent=2)
+    """A lone surrogate, which no UTF-8 file can hold, as its `\\udXXX` escape."""
+    return json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def text_of(s: settings.Settings) -> str:
@@ -67,10 +70,21 @@ def _built(cid: str, sets: list) -> settings.Settings:
     return s
 
 
+def _save_error(s: settings.Settings) -> str | None:
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            settings.save(s, Path(d) / "settings.json")
+        except Exception as e:  # the golden records what Python's save lets through
+            return type(e).__name__
+    return None
+
+
 def _settings_out(s, err) -> dict:
     if err:
         return {"raises": err}
-    return {"text": text_of(s), "ptt": [s.listen.ptt, s.speak.ptt]}
+    out = {"text": text_of(s), "ptt": [s.listen.ptt, s.speak.ptt]}
+    save_err = _save_error(s)
+    return out | {"save_raises": save_err} if save_err else out
 
 
 def _base(case: dict) -> settings.Settings:
