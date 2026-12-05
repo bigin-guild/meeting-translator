@@ -24,6 +24,37 @@ os.environ["MT_USAGE_PATH"] = str(Path(tempfile.mkdtemp()) / "usage.jsonl")
 from runner import Skip, run  # noqa: E402
 
 
+class _Clock:
+    """Stands in for the `time` module inside one mt module (`audio.time = _Clock()`): monotonic() is the
+    test's own clock, so timed behaviour is checked without waiting on, or racing, the machine's clock."""
+
+    def __init__(self):
+        self.now = 1000.0
+
+    def monotonic(self):
+        return self.now
+
+    def __getattr__(self, name):
+        return getattr(time, name)
+
+
+def _mic_refused(error):
+    """The microphone did not open, on a machine whose Windows privacy settings keep desktop apps from it."""
+    if not isinstance(error, OSError) or error.errno != -9996:  # PortAudio's "Invalid device" for a refused open
+        return False
+    import winreg
+    store = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+    for hive, key in ((winreg.HKEY_LOCAL_MACHINE, store), (winreg.HKEY_CURRENT_USER, store),
+                      (winreg.HKEY_CURRENT_USER, store + r"\NonPackaged")):
+        try:
+            with winreg.OpenKey(hive, key) as k:
+                if winreg.QueryValueEx(k, "Value")[0] == "Deny":
+                    return True
+        except OSError:
+            pass
+    return False
+
+
 def test_settings_roundtrip():
     from mt import settings
     tmp = Path(tempfile.mkdtemp()) / "s.json"
@@ -1774,38 +1805,63 @@ def test_process_capture():
 def test_process_capture_keeps_up():
     """Windows keeps only a few tens of ms in the process-loopback buffer and drops the rest.
     Polling every 50 ms lost ~40% of the meeting audio; the reader must drain it often enough
-    that Soniox gets a stream as long as the wall clock."""
+    that Soniox gets the whole stream. The time that counts is the reader's own: the sleeps it asks
+    for (the stream's clock, through its `time.sleep`) and what it spends between them, not how
+    much longer the machine makes a sleep."""
     from mt import proc_capture
+    LENGTH_US = 1_500_000
+    ended = threading.Event()
 
-    class TinyBuffer:  # a real-time source that keeps only the newest 20 ms
-        KEEP = 0.02
+    class Stream(_Clock):  # each sleep of the reader is that much audio going by
+        us, work, back, flushed = 0, 0.0, None, False
+
+        def sleep(self, s):
+            if self.back is not None and not self.flushed:
+                self.work += time.perf_counter() - self.back
+            if self.us < LENGTH_US:
+                self.us += round(s * 1e6)
+            else:
+                if self.flushed:  # what the reader took from the stream has been handed on
+                    ended.set()
+                time.sleep(0.001)
+            self.back = time.perf_counter()
+
+    stream = Stream()
+
+    class TinyBuffer:  # a source that keeps only the newest 20 ms
+        KEEP_US = 20_000
 
         def __init__(self, pid, exclude, rate):
-            self.rate, self.last = rate, time.monotonic()
+            self.rate, self.last = rate, stream.us
 
         def read(self):
-            now = time.monotonic()
-            took = min(now - self.last, self.KEEP)
-            self.last = now
-            return b"\1\0" * int(took * self.rate)
+            took = min(stream.us - self.last, self.KEEP_US)
+            self.last = stream.us
+            if stream.us >= LENGTH_US and not took and not stream.flushed:
+                stream.flushed = True
+                return b"\2\0" * (self.rate // 10)  # one piece of other samples pushes out what the reader holds
+            return b"\1\0" * (took * self.rate // 1_000_000)
 
         def close(self):
             pass
 
-    real = proc_capture.ProcessCapture
-    proc_capture.ProcessCapture = TinyBuffer
+    real = proc_capture.ProcessCapture, proc_capture.time
+    proc_capture.ProcessCapture, proc_capture.time = TinyBuffer, stream
     try:
         async def run():  # count real samples only: inserted silence must not hide the loss
-            n, t0 = 0, None
+            n, over = 0, False
             async for c in proc_capture.capture(16000):
-                t0 = t0 or time.monotonic()
                 n += c.count(b"\1\0")
-                if time.monotonic() - t0 > 1.5:
-                    return n / 16000 / (time.monotonic() - t0)
-        ratio = asyncio.run(run())
+                if over and not c.count(b"\1\0"):  # a piece without them after the end: nothing is on its way
+                    return n / 16000 / (LENGTH_US / 1e6 + stream.work)
+                over = over or ended.is_set()
+        try:
+            ratio = asyncio.run(asyncio.wait_for(run(), 30))
+        except asyncio.TimeoutError:
+            raise AssertionError("the stream never ended: the reader does not pace itself with time.sleep") from None
     finally:
-        proc_capture.ProcessCapture = real
-    assert ratio > 0.9, f"capture delivered only {ratio:.0%} of real time"
+        proc_capture.ProcessCapture, proc_capture.time = real
+    assert ratio > 0.9, f"capture delivered only {ratio:.0%} of the reader's time"
 
 
 def test_cancel_once():
@@ -2493,6 +2549,8 @@ def test_portaudio_threads():
     t = threading.Thread(target=hold)
     t.start()
     t.join()
+    if _mic_refused(held.get("err")):
+        raise Skip("Windows keeps desktop apps from the microphone")
     assert "pt" in held, held.get("err")
     got = {}
 
@@ -2682,29 +2740,44 @@ def test_own_voice_gate():
     assert not off(), "a stuck translation does not keep you muted"
 
 
-def test_passthrough():
-    """Push-to-translate: your own voice reaches the meeting except while the key is held
-    (and for a short tail after it), with a fade instead of a click."""
+def _passthrough_gate():
     import numpy as np
     from mt import audio
     held = [False]
     g = audio.Gate(lambda: held[0], rate=48000, hold_s=0.05)
     one = np.ones(480, np.float32)  # 10 ms
-    assert np.all(g.apply(one) == 1.0)  # key up: voice passes untouched
-    held[0] = True
-    y = g.apply(one)
-    assert y[0] < 1.0 and y[-1] < y[0], "fades out instead of cutting"
-    for _ in range(3):
+    clock, real_time = _Clock(), audio.time
+    audio.time = clock
+
+    def apply():  # one 10 ms callback of the device
+        clock.now += 0.01
+        return g.apply(one)
+    try:
+        assert np.all(apply() == 1.0)  # key up: voice passes untouched
+        held[0] = True
+        y = apply()
+        assert y[0] < 1.0 and y[-1] < y[0], "fades out instead of cutting"
+        for _ in range(3):
+            y = apply()
+        assert np.all(y == 0), "key held: nothing of your voice gets through"
+        held[0] = False
+        assert np.all(apply() == 0), "still closed during the tail after release"
+        clock.now += 0.05  # 60 ms after the key was last seen held
         y = g.apply(one)
-    assert np.all(y == 0), "key held: nothing of your voice gets through"
-    held[0] = False
-    assert np.all(g.apply(one) == 0), "still closed during the tail after release"
-    time.sleep(0.06)
-    y = g.apply(one)
-    assert 0 < y[-1] and y[0] < y[-1], "fades back in"
-    for _ in range(3):
-        y = g.apply(one)
-    assert np.all(y == 1.0)
+        assert 0 < y[-1] and y[0] < y[-1], "fades back in"
+        for _ in range(3):
+            y = apply()
+        assert np.all(y == 1.0)
+    finally:
+        audio.time = real_time
+
+
+def test_passthrough():
+    """Push-to-translate: your own voice reaches the meeting except while the key is held
+    (and for a short tail after it), with a fade instead of a click."""
+    import numpy as np
+    from mt import audio
+    _passthrough_gate()
 
     # mic -> output plumbing without devices: stereo 44.1 kHz in, mono-to-stereo 48 kHz out
     import soxr
@@ -2763,7 +2836,12 @@ def test_passthrough():
 
     # real devices, if the virtual cable is installed (inaudible): opens and closes cleanly
     if any("CABLE Input" in n for n in audio.devices()["out"]):
-        p = audio.Passthrough(None, "CABLE Input", lambda: False)
+        try:
+            p = audio.Passthrough(None, "CABLE Input", lambda: False)
+        except OSError as e:
+            if not _mic_refused(e):
+                raise
+            raise Skip("Windows keeps desktop apps from the microphone") from None
         time.sleep(0.3)
         p.close()
 
@@ -4697,7 +4775,8 @@ def test_mixer_peaks():
         return out
     try:
         best = 0.0
-        for _ in range(25):
+        # the child plays for 3 s once it has started, however long a busy machine takes to start it
+        while best <= 0.05 and child.poll() is None:
             _t.sleep(0.1)
             p = volume.peaks()
             best = max([best] + [v for pid, v in p.items() if pid in tree()])
@@ -4730,19 +4809,24 @@ def test_echo_cancel():
     capture = heard_voice + meeting + rng.standard_normal(len(voice16)) * 3
     ref = echo.Reference()
     out = []
+    clock, real_time = _Clock(), echo.time
 
     async def source():
         step = R // 10
-        t0 = time.monotonic()
+        t0 = clock.now
         for k, i in enumerate(range(0, len(capture) - step + 1, step)):
             ref.add(voice_dev[i * 3:(i + step) * 3].astype(np.int16), DEV)  # player writes now
-            await asyncio.sleep(max(0.0, t0 + (k + 1) * 0.1 - time.monotonic()))  # device clock pace
+            clock.now = t0 + (k + 1) * 0.1  # device clock pace
             yield np.clip(capture[i:i + step], -32768, 32767).astype(np.int16).tobytes()
 
     async def run():
         async for c in echo.cancel_echo(source(), ref):
             out.append(c)
-    asyncio.run(run())
+    echo.time = clock
+    try:
+        asyncio.run(run())
+    finally:
+        echo.time = real_time
     y = np.concatenate([np.frombuffer(c, np.int16) for c in out]).astype(np.float64)
     half = slice(len(y) // 2, len(y))  # after the filter has settled
     left = y[half] - meeting[:len(y)][half]
@@ -4750,6 +4834,34 @@ def test_echo_cancel():
     removed = db(heard_voice[:len(y)][half]) - db(left)
     assert removed > 25, removed
     assert abs(db(y[half]) - db(meeting[:len(y)][half])) < 1.0  # the meeting is untouched
+
+
+def test_timed_tests_ignore_the_machine():
+    """The tests of timed behaviour keep their verdict on a machine that stalls: its clock has moved on by a
+    second at every reading, and its sleeps take 30 ms longer than asked."""
+    from mt import audio, echo, proc_capture
+    real = time
+
+    class Stalling:  # in place of `time` for these tests and the modules they check, not for the process
+        late = 0.0
+
+        def monotonic(self):
+            self.late += 1.0
+            return real.monotonic() + self.late
+
+        def sleep(self, s):
+            real.sleep(s + 0.03)
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+    names = globals()
+    try:
+        names["time"] = audio.time = echo.time = proc_capture.time = Stalling()
+        _passthrough_gate()
+        test_echo_cancel()
+        test_process_capture_keeps_up()
+    finally:
+        names["time"] = audio.time = echo.time = proc_capture.time = real
 
 
 def test_finalize_on_pause():
