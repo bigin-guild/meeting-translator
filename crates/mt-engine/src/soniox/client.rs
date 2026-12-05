@@ -1,7 +1,8 @@
 //! The Soniox STT connection of `mt/soniox.py`'s `translate()`: the configuration message, the audio frames,
 //! `FINALIZE`, the end of the stream, server errors and the usage count, with each server message handed to
 //! [`Transcriber`]. The API key is the caller's: it is only put in the `Authorization` header. `tungstenite` logs
-//! the handshake, key included, and every frame at trace level: a logger must keep its targets at info or above.
+//! the handshake, key included, and every frame at trace level: mt-engine caps the `log` facade at info at compile
+//! time (its Cargo.toml).
 
 use std::fmt;
 use std::pin::pin;
@@ -38,14 +39,14 @@ const MODEL_VAR: &str = "SONIOX_STT_MODEL";
 const DELAY_VAR: &str = "SONIOX_ENDPOINT_DELAY_MS";
 /// How long opening and closing wait for the server (the `websockets` defaults Python runs with).
 const OPEN_TIMEOUT: Duration = Duration::from_secs(10);
-pub(super) const CLOSE_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const CLOSE_TIMEOUT: Duration = Duration::from_secs(10);
 /// Python's words for a connection that ended without a close frame, and for the close the client sends.
 const LOST: &str = "no close frame received or sent";
 const CLIENT_CLOSE: &str = "1000 (OK)";
 
-pub(super) type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
-type Sink = SplitSink<Ws, Message>;
-type Source = SplitStream<Ws>;
+pub(crate) type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
+pub(crate) type Sink = SplitSink<Ws, Message>;
+pub(crate) type Source = SplitStream<Ws>;
 type Shared<'a> = Mutex<&'a mut (dyn Meter + Send + 'a)>;
 
 /// Where Soniox STT is and how it is asked to endpoint.
@@ -467,7 +468,7 @@ async fn receive(
 }
 
 /// The connection ended without the server's close frame, in the words of Python's `websockets`.
-fn lost(client_closed: bool) -> ClientError {
+pub(crate) fn lost(client_closed: bool) -> ClientError {
     ClientError::Closed(if client_closed {
         format!("sent {CLIENT_CLOSE}; no close frame received")
     } else {
@@ -477,7 +478,7 @@ fn lost(client_closed: bool) -> ClientError {
 
 /// A close with a normal code (or none) ends the stream as `finished` does; another is an error, in the words of
 /// Python's `websockets` (which answers a server's close with the same frame).
-fn closed(frame: Option<CloseFrame>, client_closed: bool) -> Result<(), ClientError> {
+pub(crate) fn closed(frame: Option<CloseFrame>, client_closed: bool) -> Result<(), ClientError> {
     let Some(f) = frame else { return Ok(()) };
     let code = u16::from(f.code);
     if matches!(code, 1000 | 1001 | 1005) {
@@ -523,7 +524,7 @@ pub(super) fn server_error(r: &Value, what: &str) -> Option<String> {
 }
 
 /// Python's `str()` of a JSON scalar (a list or object is written as JSON).
-fn py_str(v: &Value) -> String {
+pub(crate) fn py_str(v: &Value) -> String {
     match v {
         Value::Null => "None".into(),
         Value::Bool(true) => "True".into(),
@@ -560,7 +561,7 @@ fn count_finals(r: &Value) -> u64 {
 }
 
 /// Why opening a Soniox connection failed.
-pub(super) enum Opening {
+pub(crate) enum Opening {
     TimedOut,
     BadKey,
     Failed(WsError),
@@ -578,7 +579,7 @@ impl fmt::Display for Opening {
 
 /// Opens a WebSocket as Python's `websockets.connect` does: the key in a sensitive `Authorization` header, no message
 /// size limit, no Nagle delay (asyncio sets `TCP_NODELAY`), given up after 10 s.
-pub(super) async fn open(url: &str, api_key: &str) -> Result<Ws, Opening> {
+pub(crate) async fn open(url: &str, api_key: &str) -> Result<Ws, Opening> {
     let mut request = url.into_client_request().map_err(Opening::Failed)?;
     let mut auth =
         HeaderValue::from_str(&format!("Bearer {api_key}")).map_err(|_| Opening::BadKey)?;
@@ -614,7 +615,7 @@ async fn in_pool<R: Send + 'static>(
     }
 }
 
-fn close_frame() -> Message {
+pub(crate) fn close_frame() -> Message {
     Message::Close(Some(CloseFrame {
         code: CloseCode::Normal,
         reason: "".into(),
@@ -622,7 +623,7 @@ fn close_frame() -> Message {
 }
 
 /// Python's `ws.close()`: a normal close, then the server's answer, waited for up to the close timeout.
-async fn close(sink: &mut Sink, source: &mut Source) {
+pub(crate) async fn close(sink: &mut Sink, source: &mut Source) {
     let _ = sink.send(close_frame()).await;
     let _ = tokio::time::timeout(CLOSE_TIMEOUT, async {
         while source.next().await.is_some() {}

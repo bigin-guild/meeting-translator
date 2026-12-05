@@ -399,9 +399,11 @@ dependencies = [
  "mt-core",
  "mt-dsp",
  "mt-engine",
+ "mt-platform",
  "serde_json",
  "tokio",
  "tokio-tungstenite",
+ "windows",
 ]
 
 [[package]]
@@ -428,8 +430,10 @@ version = "0.0.0"
 dependencies = [
  "base64",
  "futures-util",
+ "log",
  "mt-core",
  "mt-dsp",
+ "mt-engine",
  "mt-platform",
  "serde_json",
  "tokio",

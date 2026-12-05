@@ -332,6 +332,9 @@ async fn start_opens_and_keeps_the_connection_warm() {
     c.tts.start();
     let opened = frames(&seen, 1, Duration::from_secs(5)).await;
     assert_eq!(opened, vec![json!(["auth", 1, "Bearer test-key"])]);
+    // the server has the request before the client has the answer: a round waits for the opening one to end, so
+    // that the connection's idle time starts at CLOCK
+    c.tts.keep().await.unwrap();
     *c.clock.lock().unwrap() = CLOCK + 24.9;
     tokio::time::sleep(Duration::from_millis(2300)).await;
     assert_eq!(

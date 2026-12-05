@@ -1113,6 +1113,102 @@ def test_soniox_client_bad_corpus_is_refused():
         raise AssertionError("a repeated soniox_client case id was accepted")
 
 
+OPENAI_RT_SCENARIOS = {"session", "listen", "from-mock-test", "want-audio", "no-audio", "near-field",
+                       "no-noise-reduction", "transcribe-model", "error-event", "unknown-event", "missing-delta",
+                       "vi-diacritics", "drain", "server-closes", "clean-end", "server-closes-error", "connection-lost",
+                       "closed-early", "hold", "audio-fails"}
+
+
+def test_openai_rt_golden_matches_python():
+    from golden.openai_rt_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def mock_openai_deltas(source: str) -> set:
+    """The transcript deltas the fake OpenAI server of tests/mock_test.py sends."""
+    fn = next(n for n in ast.parse(source).body if isinstance(n, ast.AsyncFunctionDef) and n.name == "openai_rt")
+    return {v.value for node in ast.walk(fn) if isinstance(node, ast.Dict)
+            for k, v in zip(node.keys, node.values)
+            if isinstance(k, ast.Constant) and k.value == "delta" and isinstance(v, ast.Constant)}
+
+
+def test_openai_rt_corpus_covers_the_scenarios():
+    from golden.openai_rt_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    tags = {t for c in corpus["sessions"] for t in c["tags"]}
+    assert OPENAI_RT_SCENARIOS <= tags, f"missing: {sorted(OPENAI_RT_SCENARIOS - tags)}"
+    sent = mock_openai_deltas((HERE / "mock_test.py").read_text(encoding="utf-8"))
+    assert sent, "read no transcript delta from mock_test.py"
+    mocked = [c for c in corpus["sessions"] if "from-mock-test" in c["tags"]]
+    runs = {(c["dst"], c["want_audio"], c["near_field"]) for c in mocked}
+    assert {("en", True, True), ("vi", False, False)} <= runs, runs  # mock_test's speak and listen runs
+    for c in mocked:
+        deltas = {m.get("delta") for s in c["server"] for m in s.get("send", [])}
+        assert sent <= deltas or c["dst"] != "en", f"{c['id']}: mock_test deltas missing: {sorted(sent - deltas)}"
+        sends = [m for s in c["server"] for m in s.get("send", [])]
+        assert any("audio" in m for m in sends) and sends[-1] == {"type": "session.closed"}, c["id"]
+
+
+def test_openai_rt_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import openai_rt_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus["sessions"] = [c for c in corpus["sessions"] if c["id"] in ("mock-speak", "connection-lost")]
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    drifted["sessions"][0]["ops"][3] = ["json", {"type": "session.close"}]
+    problems = g.diff(drifted, current)
+    assert problems and "mock-speak" in problems[0] and "step 3" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded openai_rt output moved without a new baseline")
+    fewer = dict(corpus, sessions=corpus["sessions"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["sessions"]] == ["mock-speak", "connection-lost"], grown["sessions"]
+
+
+def test_openai_rt_bad_corpus_is_refused():
+    from golden import openai_rt_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "server-closes-normally")
+    bad = {
+        "an unknown audio item": dict(base, id="bad", audio=["silence"]),
+        "a finalize (OpenAI has none)": dict(base, id="bad", audio=["finalize"]),
+        "audio after a hold": dict(base, id="bad", audio=["hold", {"pcm": 2, "seed": 0}]),
+        "a step that never runs": dict(base, id="bad", server=[{"after": 9, "close": 1000}]),
+        "an unknown step field": dict(base, id="bad", server=[{"after": 4, "close": 1000, "wait": 1}]),
+        "an end before the audio is sent": dict(base, id="bad", server=[{"after": 1, "close": 1000}]),
+        "a hold that nothing ends": dict(base, id="bad", audio=[{"pcm": 2, "seed": 0}, "hold"], server=[]),
+        "a long drain": dict(base, id="bad", server=[], drain_s=15.0),
+        "an int drain": dict(base, id="bad", drain_s=1),
+        "an unknown field": dict(base, id="bad", voice="alloy"),
+        "a float after": dict(base, id="bad", server=[{"after": 4.0, "close": 1000}]),
+        "a bool after": dict(base, id="bad", server=[{"after": True, "send": []}, {"after": 4, "close": 1000}]),
+        "a float close": dict(base, id="bad", server=[{"after": 4, "close": 1000.0}]),
+        "drop false": dict(base, id="bad", server=[{"after": 4, "drop": False}]),
+        "a missing field": {k: v for k, v in dict(base, id="bad").items() if k != "near_field"},
+        "a step racing the close failing audio makes": dict(
+            base, id="bad", audio=[{"pcm": 2, "seed": 0}, {"fail": "x"}], server=[{"after": 2, "close": 1000}]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build(dict(corpus, sessions=[case]))
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a session with {what} was accepted")
+    try:
+        g.build(dict(corpus, sessions=[base, base]))
+    except ValueError as e:
+        assert "server-closes-normally" in str(e), e
+    else:
+        raise AssertionError("a repeated openai_rt case id was accepted")
+
+
 SONIOX_TTS_SCENARIOS = {"one-sentence", "cold", "from-mock-test", "sentences", "warm", "speed-clamp", "speed-round",
                         "voice-override", "language-override", "empty-voice", "other-stream", "no-stream-id",
                         "input-rounding", "keepalive", "idle", "wrong-voice", "server-error", "server-closes",
@@ -1499,6 +1595,99 @@ def test_cli_bad_corpus_is_refused():
         raise AssertionError("a repeated cli case id was accepted")
     shown = "\r\x1b[2KVI > Hello every\r\x1b[2KVI | Hello everyone.\n\x1b[2mEN | Xin chào.\x1b[0m\n\r\x1b[2K"
     assert g.caption_lines(shown) == ["VI | Hello everyone.", "\x1b[2mEN | Xin chào.\x1b[0m"]
+
+
+def test_cli_corpus_replays_the_mock_test_openai_runs():
+    from golden.cli_golden import CASES
+    corpus = json.loads(CASES.read_text(encoding="utf-8"))
+    source = (HERE / "mock_test.py").read_text(encoding="utf-8")
+    for tag, cmd in (("mock-openai-speak", "speak"), ("mock-openai-listen", "listen")):
+        cases = [c for c in corpus["sessions"] if tag in c["tags"]]
+        assert cases, tag
+        for case in cases:  # mock_test's script, input file and options, not a look-alike
+            assert case["engine"] == "openai" and case["cmd"] == cmd and case["args"] == [], case["id"]
+            assert case["wav"] == {"rate": 48000, "channels": 2, "frames": 72000, "frame": [16, 32]}, case["id"]
+            sent = [m for step in case["stt"] for m in step["send"]]
+            deltas = [m["delta"] for m in sent if m["type"] != "session.output_audio.delta"]
+            assert deltas and all(repr(d).replace("'", '"') in source for d in deltas), (case["id"], deltas)
+            assert [m["type"] for m in sent if m["type"] == "session.output_audio.delta"] == \
+                   ["session.output_audio.delta"] and "base64.b64encode(PCM_200MS)" in source, case["id"]
+            assert [s["after_bytes"] for s in case["stt"]] == [24000], case["id"]
+
+
+def test_cli_bad_engine_is_refused():
+    from golden import cli_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = next(c for c in corpus["sessions"] if c["id"] == "openai-speak")
+    for case, named in ((dict(base, id="bad", engine="azure"), "soniox or openai"),
+                        (dict(base, id="bad", stt=[dict(base["stt"][0], after_bytes=200000)]), "still sent")):
+        try:
+            g.build({"sessions": [case]})
+        except ValueError as e:
+            assert "bad" in str(e) and named in str(e), e
+        else:
+            raise AssertionError(f"a cli corpus with {case} was accepted")
+
+
+def test_display_golden_matches_python():
+    from golden.display_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_display_corpus_covers_the_redraw():
+    from golden.display_golden import build
+    cases = build()["display"]
+    writes = [w for c in cases for _, _, w in c["ops"]]
+    assert any(w.startswith("\r\x1b[2K") and "\n" not in w and " > " in w for w in writes), "no live line drawn"
+    assert any(w.startswith("\r\x1b[2K") and w.endswith("\n") for w in writes), "no live line wiped by a line"
+    assert any(w == "" for c in cases for k, _, w in c["ops"] if k not in ("src_partial", "close")), "no ignored kind"
+    assert {c["columns"] for c in cases} >= {10, 80}, "no narrow console"
+
+
+def test_display_drift_names_the_case_and_step_and_regenerating_only_adds():
+    from golden import display_golden as g
+    from golden import common
+    current = json.loads(g.EXPECTED.read_text(encoding="utf-8"))
+    drifted = json.loads(json.dumps(current))
+    drifted["display"][0]["ops"][2][2] += "x"
+    problems = g.diff(drifted, current)
+    assert problems and drifted["display"][0]["id"] in problems[0] and "step 2" in problems[0], problems
+    try:
+        common.regenerate(drifted, current["baseline"], current, g.KINDS)
+    except ValueError as e:
+        assert current["baseline"] in str(e), e
+    else:
+        raise AssertionError("a recorded display output moved without a new baseline")
+    fewer = dict(current, display=current["display"][:1])
+    grown = common.regenerate(fewer, current["baseline"], current, g.KINDS)
+    assert [c["id"] for c in grown["display"]] == [c["id"] for c in current["display"]]
+
+
+def test_display_bad_corpus_is_refused():
+    from golden import display_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = corpus["display"][0]
+    bad = {
+        "an unknown field": dict(base, id="bad", width=3),
+        "a zero width": dict(base, id="bad", columns=0),
+        "a text that is not a string": dict(base, id="bad", events=[["dst", 3]]),
+        "no event": dict(base, id="bad", events=[]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build({"display": [case]})
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a display corpus with {what} was accepted")
+    try:
+        g.build({"display": [base, base]})
+    except ValueError as e:
+        assert base["id"] in str(e), e
+    else:
+        raise AssertionError("a repeated display case id was accepted")
 
 
 def tier4_module(module: str):
@@ -2632,9 +2821,268 @@ def test_devices_bad_corpus_is_refused():
             raise AssertionError(f"a bad table was accepted: {bad['ops'][:1]}")
 
 
+def test_device_list_golden_matches_python():
+    from golden.device_list_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_device_list_corpus_covers_marks_and_widths():
+    from golden.device_list_golden import build
+    printed = [t["printed"] for t in build()["tables"]]
+    assert any(" *\n" in p for p in printed), "no default mark"
+    assert any("12345  " in p for p in printed), "no index wider than its column"
+    assert any(p.count("\n") == 3 for p in printed), "no empty table"
+
+
+def test_device_list_bad_corpus_is_refused():
+    from golden import device_list_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    base = corpus["tables"][0]
+    for what, case in (("an unknown field", dict(base, id="bad", ops=[])),
+                       ("a default that is no device", dict(base, id="bad", default_in=999)),
+                       ("a repeated index", dict(base, id="bad", devices=base["devices"] + base["devices"][:1]))):
+        try:
+            g.build({"tables": [case]})
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a device_list corpus with {what} was accepted")
+
+
+def test_settings_golden_matches_python():
+    from golden.settings_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def settings_recorded_texts(golden: dict) -> list[tuple[str, str]]:
+    """Every recorded text Python's save writes (not those it raises on)."""
+    texts = [(c["id"], c["text"]) for kind in ("load", "built") for c in golden[kind]
+             if "text" in c and "save_raises" not in c]
+    for c in golden["profiles"]:
+        texts.append((c["id"] + " base", c["base"]))
+        if "text" in c["applied"] and "save_raises" not in c["applied"]:
+            texts.append((c["id"] + " applied", c["applied"]["text"]))
+    return texts
+
+
+def test_settings_save_refusal_leaves_the_file():
+    import tempfile
+    from golden.settings_golden import CASES, EXPECTED
+    from mt import settings
+    golden = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    files = {c["id"]: c["file"] for c in json.loads(CASES.read_text(encoding="utf-8"))["load"] if "file" in c}
+    refused = [c for c in golden["load"] if "save_raises" in c]
+    assert len(refused) >= 8, [c["id"] for c in refused]
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "settings.json"
+        for c in refused:
+            p.write_bytes(files[c["id"]].encode("utf-8"))
+            try:
+                settings.save(settings.load(p), p)
+            except Exception as e:
+                assert type(e).__name__ == c["save_raises"], (c["id"], e)
+            else:
+                raise AssertionError(f"{c['id']}: Python saved settings the golden says it cannot")
+            assert p.read_bytes() == files[c["id"]].encode("utf-8"), f"{c['id']}: the file changed"
+
+
+def test_settings_recorded_text_reads_back_in_python():
+    import os
+    import tempfile
+    from golden.settings_golden import EXPECTED
+    from mt import settings
+    texts = settings_recorded_texts(json.loads(EXPECTED.read_text(encoding="utf-8")))
+    assert len(texts) > 80, len(texts)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = Path(d) / "rust.json", Path(d) / "sub" / "python.json"
+        for cid, text in texts:
+            src.write_bytes(text.replace("\n", os.linesep).encode("utf-8"))
+            settings.save(settings.load(src), out)
+            assert out.read_bytes() == src.read_bytes(), f"{cid}: Python does not write the recorded text back"
+
+
+def test_settings_drift_and_regenerating():
+    from golden import settings_golden
+    got = settings_golden.build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["load"] if c["id"] == "alt-dst")
+    case["text"] = case["text"].replace('"vi"', '"vn"', 1)
+    problems = settings_golden.diff(drifted, got)
+    assert problems and case["id"] in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["paths"].pop()
+    assert f"paths {lost['id']}: in the golden file, not in the corpus" in settings_golden.diff(got, gone)
+    corpus = json.loads(settings_golden.CASES.read_text(encoding="utf-8"))
+    current = settings_golden.regenerate(None, "b1", corpus)
+    corpus["load"].append({"id": "added-later", "tags": [], "file": '{"terms": "later"}'})
+    grown = settings_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["load"])
+    changed = json.loads(json.dumps(current))
+    changed["built"][0]["text"] = "stale"
+    try:
+        settings_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded settings output moved without a new baseline")
+    assert settings_golden.regenerate(changed, "b2", corpus)["built"][0]["text"] != "stale"
+    bad_cases = [("load", {"id": "two-inputs", "file": "{}", "missing": True}),
+                 ("load", {"id": "no-input"}),
+                 ("built", {"id": "unknown-field", "set": [["listen.bogus", 1]]}),
+                 ("built", {"id": "bad-set", "set": [["terms"]]}),
+                 ("profiles", {"id": "no-profile", "base": {"set": []}}),
+                 ("profiles", {"id": "base-raises", "base": {"file": "[]"}, "profile": "{}"}),
+                 ("paths", {"id": "odd-env", "env": {"PATH": "C:\\"}}),
+                 ("load", dict(corpus["load"][0]))]
+    for kind, bad in bad_cases:
+        try:
+            settings_golden.build(dict(corpus, **{kind: corpus[kind] + [bad]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"the {kind} case {bad} was accepted")
+
+
+def test_settings_corpus_covers_hard_cases():
+    from golden import settings_golden
+    corpus = json.loads(settings_golden.CASES.read_text(encoding="utf-8"))
+    tags = {t for kind in settings_golden.KINDS for c in corpus[kind] for t in c["tags"]}
+    need = {"missing-fields", "renamed:ptt", "renamed:alt_dst", "renamed:lines", "renamed:layout", "renamed:voice",
+            "renamed:speed", "renamed:voice-switch", "renamed:tray_hint_shown", "profile", "wrong-type", "wrong-value",
+            "unknown-key", "empty-file", "broken-file", "missing-file", "non-object", "raises", "clamp", "strings",
+            "from:test_settings_roundtrip", "from:test_profiles", "from:test_transcript_settings",
+            "from:test_notes_settings"}
+    assert need <= tags, f"no case tagged {sorted(need - tags)}"
+    got = settings_golden.build(corpus)
+    raised = {c.get("raises") for c in got["load"]} | {c["applied"].get("raises") for c in got["profiles"]}
+    assert {"TypeError", "AttributeError", "OverflowError", "ZeroDivisionError", "ValueError"} <= raised, raised
+    test_profiles = next(c for c in got["profiles"] if c["id"] == "test-profiles")
+    snap = json.loads(test_profiles["snapshot"])
+    assert "profiles" not in snap and "hotkeys" not in snap and "transcript_opacity" not in snap
+    applied = json.loads(test_profiles["applied"]["text"])
+    assert applied["listen"]["src"] == "ja" and applied["terms"] == "Sony" and applied["hotkeys"] is False
+    assert "Nhật" in applied["profiles"]
+
+
+SETTINGS_JSON_CLASS = {"lone-low", "lone-high", "high-then-escape", "reversed-pair", "pair", "lone-dropped",
+                       "lone-in-key-dropped", "lone-replaced", "lone-wrong-type", "lone-in-profile",
+                       "lone-in-profile-key", "lone-in-list", "escaped-key", "escaped-duplicate", "noncharacter",
+                       "noncharacter-and-lone", "nan-spellings", "big-float", "big-int", "duplicate", "bom",
+                       "whitespace", "number-spellings", "trailing"}
+
+
+def test_settings_corpus_covers_json_class():
+    """Each row of the table of inputs Python's json.loads reads (change file, F1 class) has a case."""
+    from golden import settings_golden
+    corpus = json.loads(settings_golden.CASES.read_text(encoding="utf-8"))
+    rows = {t.removeprefix("json:") for c in corpus["load"] for t in c["tags"] if t.startswith("json:")}
+    assert rows == SETTINGS_JSON_CLASS, (sorted(SETTINGS_JSON_CLASS - rows), sorted(rows - SETTINGS_JSON_CLASS))
+    got = {c["id"]: c for c in settings_golden.build(corpus)["load"]}
+    assert got["lone-low-in-field"].get("save_raises") == "UnicodeEncodeError"
+    assert "\\udc80" in got["lone-low-in-field"]["text"]
+    assert "save_raises" not in got["lone-in-unknown-value"] and '"kept"' in got["lone-in-unknown-value"]["text"]
+
+
+def test_usage_golden_matches_python():
+    from golden.usage_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_usage_drift_and_regenerating():
+    from golden import usage_golden
+    got = usage_golden.build()
+    drifted = json.loads(json.dumps(got))
+    case = next(c for c in drifted["cost"] if c["id"] == "test-pricing-defaults")
+    case["costs"][0] = "4.2"
+    problems = usage_golden.diff(drifted, got)
+    assert problems and "test-pricing-defaults" in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["paths"].pop()
+    assert f"paths {lost['id']}: in the golden file, not in the corpus" in usage_golden.diff(got, gone)
+    corpus = json.loads(usage_golden.CASES.read_text(encoding="utf-8"))
+    current = usage_golden.regenerate(None, "b1", corpus)
+    corpus["fmt"].append({"id": "added-later", "tags": [], "values": "[1.5]"})
+    assert any(c["id"] == "added-later" for c in usage_golden.regenerate(current, "b1", corpus)["fmt"])
+    changed = json.loads(json.dumps(current))
+    changed["fmt"][0]["out"][0]["usd"] = "stale"
+    try:
+        usage_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded usage output moved without a new baseline")
+    bad_cases = [("prices", {"id": "two-inputs", "file": "{}", "missing": True}),
+                 ("fmt", {"id": "int-value", "values": "[1]"}),
+                 ("convert", {"id": "unknown-fn", "fn": "mistral", "u": "{}"}),
+                 ("entry", {"id": "bool-count", "provider": "p", "model": "m", "counts": "{\"input\": true}", "ms": 1}),
+                 ("session", {"id": "unknown-op", "ops": [{"op": "sleep"}]}),
+                 ("summarize", {"id": "two-sources", "entries": "[]", "file": ""}),
+                 ("paths", {"id": "odd-env", "env": {"PATH": "C:\\"}}),
+                 ("load", dict(corpus["load"][0]))]
+    for kind, bad in bad_cases:
+        try:
+            usage_golden.build(dict(corpus, **{kind: corpus[kind] + [bad]}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"the {kind} case {bad} was accepted")
+
+
+USAGE_JSON_CLASS = {"lone", "noncharacter", "nan", "big-int", "big-float", "duplicate", "escaped-key", "bom",
+                    "whitespace", "trailing", "number-spellings", "utf8", "depth"}
+
+
+def test_usage_corpus_covers_hard_cases():
+    from golden import usage_golden
+    corpus = json.loads(usage_golden.CASES.read_text(encoding="utf-8"))
+    tags = {kind: {t for c in corpus[kind] for t in c["tags"]} for kind in usage_golden.KINDS}
+    every = set().union(*tags.values())
+    need = {"from:test_pricing", "from:test_usage_counts_tokens_per_feature", "override", "invalid-entry", "peak",
+            "time-zone", "iso-formats", "long", "cache", "openrouter", "soniox", "unknown-model", "dated-id",
+            "wrong-type", "raises", "usd_vnd", "fmt", "rounding", "meter", "call", "feature", "retry", "error",
+            "since", "broken-line", "missing-file", "empty-file", "non-object", "group-by", "share", "order",
+            "float-sum", "latency", "average", "paths", "template"}
+    assert need <= every, f"no case tagged {sorted(need - every)}"
+    for kind in ("prices", "load"):
+        rows = {t.removeprefix("json:") for t in tags[kind] if t.startswith("json:")}
+        assert rows == USAGE_JSON_CLASS, (kind, sorted(USAGE_JSON_CLASS - rows), sorted(rows - USAGE_JSON_CLASS))
+    got = usage_golden.build(corpus)
+    costs = {c["id"]: c for c in got["cost"]}
+    assert costs["test-pricing-defaults"]["costs"][-2:] == [None, "0.0"]
+    load = {c["id"]: c for c in got["load"]}
+    assert load["bad-utf8"]["raises"] == "UnicodeDecodeError" and load["deeper-line"]["raises"] == "RecursionError"
+    assert "\\udc80" in load["json-classes"]["out"]
+    session = next(c for c in got["session"] if c["id"] == "test-usage-session")
+    assert "Hello" not in session["lines"] and [json.loads(r)["feature"] for r in session["lines"].splitlines()] == \
+        ["other", "other", "summary", "summary"]
+    rows = json.loads(session["rows"])
+    assert [r["feature"] for r in rows] == ["summary", "other"] and rows[1]["retry_tokens"] == 150
+
+
+def test_usage_recorded_lines_read_back_in_python():
+    """Every line the golden says Python writes (which the Rust test proves Rust writes byte for byte) loads back."""
+    import tempfile
+    from golden.usage_golden import EXPECTED
+    from mt import usage
+    golden = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    texts = [c["out"] for c in golden["entry"] if "out" in c] + [c["lines"] for c in golden["session"]]
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "usage.jsonl"
+        for text in texts:
+            p.write_bytes(text.encode("utf-8"))
+            assert len(usage.load(p)) == text.count("\n"), text
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
-                  "echoguard", "pitch", "echo", "devices", "hotkeys")
+                  "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
+                  "device_list", "settings", "usage")
 
 
 def write_golden(args: list[str]) -> Path:

@@ -654,7 +654,7 @@ impl Transcriber {
 }
 
 /// Python's truth value of a JSON value.
-fn truthy(v: &Value) -> bool {
+pub(crate) fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::Bool(b) => *b,
