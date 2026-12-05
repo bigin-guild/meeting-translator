@@ -1,87 +1,20 @@
-//! `main.py`'s `Sink` without a Player: engine events to the console's caption lines, the JSONL log and the WAV of
-//! the voice.
+//! `main.py`'s `Sink` without a Player: engine events to the console's captions, the JSONL log and the WAV of the
+//! voice.
 
 use std::fs::File;
-use std::io::{BufWriter, Write};
+use std::io::{BufWriter, Stdout, Write};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
 use hound::{SampleFormat, WavSpec, WavWriter};
 use mt_core::events::{Event, LogRecord};
-use mt_core::text::SentenceBuffer;
 use serde_json::Value;
+
+use crate::display::Display;
 
 /// Speech restarting after this long without audio is the latency marker `audio_start`.
 const AUDIO_GAP: Duration = Duration::from_millis(500);
-/// `SentenceBuffer`'s default cut for a run-on sentence.
-const MAX_CHARS: usize = 220;
 const VOICE_RATE: u32 = 24000;
-
-/// `mt.text.Display`'s permanent lines; the live line it redraws in place is not drawn.
-struct Display {
-    src_label: String,
-    dst_label: String,
-    src: SentenceBuffer,
-    dst: SentenceBuffer,
-}
-
-impl Display {
-    fn new(src: &str, dst: &str) -> Self {
-        // Python's os.system(""): cmd.exe turns on the console's escape-code handling, which a legacy conhost
-        // leaves off, and keeps it on; without a console it does nothing
-        // (the C runtime's system() runs COMSPEC, never a cmd.exe found beside the program)
-        #[cfg(windows)]
-        if let Some(shell) = std::env::var_os("COMSPEC") {
-            let _ = std::process::Command::new(shell)
-                .args(["/c", ""])
-                .stdin(std::process::Stdio::null())
-                .status();
-        }
-        Display {
-            src_label: src.to_uppercase(),
-            dst_label: dst.to_uppercase(),
-            src: SentenceBuffer::new(MAX_CHARS),
-            dst: SentenceBuffer::new(MAX_CHARS),
-        }
-    }
-
-    fn print(line: String) {
-        // a closed console stops the captions, not the run, as nothing else reads them
-        let _ = writeln!(std::io::stdout().lock(), "{line}");
-    }
-
-    fn src_lines(&self, sentences: Vec<String>) {
-        for s in sentences {
-            Self::print(format!("\x1b[2m{} | {s}\x1b[0m", self.src_label));
-        }
-    }
-
-    fn dst_lines(&self, sentences: Vec<String>) {
-        for s in sentences {
-            Self::print(format!("{} | {s}", self.dst_label));
-        }
-    }
-
-    fn feed(&mut self, event: &Event) {
-        match event {
-            Event::Src(text) => {
-                let lines = self.src.push(text);
-                self.src_lines(lines);
-            }
-            Event::Dst(text) | Event::Same(text) => {
-                let lines = self.dst.push(text);
-                self.dst_lines(lines);
-            }
-            Event::Endpoint => {
-                let (src, dst) = (self.src.flush(), self.dst.flush());
-                self.src_lines(src);
-                self.dst_lines(dst);
-            }
-            Event::Error(text) => Self::print(format!("\x1b[31m!! {text}\x1b[0m")),
-            _ => {}
-        }
-    }
-}
 
 /// Python's truth value of a JSON payload.
 fn truthy(v: &Value) -> bool {
@@ -97,7 +30,7 @@ fn truthy(v: &Value) -> bool {
 
 pub struct Sink {
     t0: Instant,
-    display: Display,
+    display: Display<Stdout>,
     log: Option<BufWriter<File>>,
     wav: Option<WavWriter<BufWriter<File>>>,
     last_audio: Option<Instant>,
@@ -137,7 +70,7 @@ impl Sink {
         };
         Ok(Sink {
             t0,
-            display: Display::new(src, dst),
+            display: Display::stdout(src, dst),
             log,
             wav,
             last_audio: None,
@@ -212,7 +145,7 @@ impl Sink {
 
     /// The captions still pending, then the WAV and the log closed.
     pub fn close(&mut self) {
-        self.display.feed(&Event::Endpoint);
+        self.display.close();
         if let Some(wav) = self.wav.take()
             && let Err(e) = wav.finalize()
         {

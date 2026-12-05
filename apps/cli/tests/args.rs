@@ -65,3 +65,12 @@ fn arguments_are_checked_as_argparse_does() {
         assert_eq!(code, Some(2), "{args:?}: stderr: {stderr}");
     }
 }
+
+#[test]
+fn engine_is_soniox_or_openai() {
+    for engine in ["azure", "Soniox", ""] {
+        let (code, stderr) = run(&["listen", "--engine", engine, "--file", "in.wav"]);
+        assert_eq!(code, Some(2), "{engine:?}: stderr: {stderr}");
+        assert!(stderr.contains("openai"), "{engine:?}: stderr: {stderr}");
+    }
+}

@@ -1,28 +1,39 @@
-//! `mt-cli`: `main.py`'s command line on the Rust core, so far `listen` and `speak` from a WAV file with Soniox.
+//! `mt-cli`: `main.py`'s command line on the Rust core, so far `listen` and `speak` from a WAV file, with Soniox or
+//! OpenAI realtime.
 
+mod display;
 mod env;
 mod sink;
 mod wav;
 
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
+use futures_util::StreamExt;
 use mt_core::events::Event;
 use mt_core::text::strip;
+use mt_engine::openai_rt;
 use mt_engine::soniox::Output;
-use mt_engine::soniox::client::{self, Count, IN_RATE, Meter, Options, Server};
+use mt_engine::soniox::client::{self, Chunk, Count, Meter, Options, Server};
 use mt_engine::soniox::speak::{self, Flush, Live, PitchSource, Replayers, Speak};
 use mt_engine::soniox::tts::TtsServer;
 
 use crate::sink::Sink;
 
-const MISSING_KEY: &str = "Missing SONIOX_API_KEY. Put it in .env (see .env.example).";
+const TERMS_IGNORED: &str = "[warn] --terms is ignored: gpt-realtime-translate has no glossary.";
+const PACING_IGNORED: &str = "[warn] --max-speed/--max-lag need sentence boundaries: Soniox only.";
+/// `--log` without a file name: `main.py`'s `const`.
+const AUTO_LOG: &str = "auto";
 
 #[derive(Parser)]
-#[command(name = "mt-cli", about = "Meeting translator PoC (Soniox)")]
+#[command(
+    name = "mt-cli",
+    about = "Meeting translator PoC (Soniox vs gpt-realtime-translate)"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -63,26 +74,34 @@ enum Cmd {
         /// also save the translated speech to this WAV
         #[arg(long)]
         save_wav: Option<PathBuf>,
-        /// play a sentence that had to wait in the queue up to this much faster (needs an output device)
+        /// play a sentence that had to wait in the queue up to this much faster (needs an output device; Soniox only)
         #[arg(long, default_value_t = 1.0)]
         max_speed: f64,
-        /// skip queued sentences once speech is this many seconds behind (needs an output device)
+        /// skip queued sentences once speech is this many seconds behind (needs an output device; Soniox only)
         #[arg(long, default_value_t = 0.0)]
         max_lag: f64,
     },
 }
 
+#[derive(Clone, Copy, PartialEq, ValueEnum)]
+enum Engine {
+    Soniox,
+    Openai,
+}
+
 #[derive(clap::Args)]
 struct Io {
+    #[arg(long, value_enum, default_value_t = Engine::Soniox)]
+    engine: Engine,
     /// 16-bit PCM WAV instead of live audio (streamed in real time)
     #[arg(long)]
     file: Option<PathBuf>,
-    /// comma-separated glossary terms
+    /// comma-separated glossary terms (Soniox only)
     #[arg(long)]
     terms: Option<String>,
-    /// write timestamped events to this JSONL file
-    #[arg(long, value_name = "FILE")]
-    log: Option<PathBuf>,
+    /// write timestamped events to this JSONL file (no FILE: logs/<mode>-<date>-<time>.jsonl)
+    #[arg(long, value_name = "FILE", num_args = 0..=1, default_missing_value = AUTO_LOG)]
+    log: Option<String>,
 }
 
 /// Nothing is counted: usage records come with the `usage` port.
@@ -93,9 +112,19 @@ impl Meter for NoMeter {
     fn flush(&mut self, _error: Option<&str>) {}
 }
 
+/// The servers, read before the `.env` is: main.py's engine modules read them when imported, before `load_env`.
+struct Servers {
+    stt: Server,
+    tts: TtsServer,
+    rt: openai_rt::Server,
+}
+
 /// What one run needs once its arguments are checked.
 struct Run {
+    engine: Engine,
     speak: Option<(String, f64)>,
+    /// `--max-speed` and `--max-lag`; `listen` has neither.
+    pacing: (f64, f64),
     src: String,
     dst: String,
     file: PathBuf,
@@ -114,20 +143,84 @@ fn fail(code: u8, message: &str) -> ExitCode {
     ExitCode::from(code)
 }
 
+/// `main.need`: the variable, or main.py's message when it is unset or empty.
+fn need(name: &str) -> Result<String, String> {
+    std::env::var(name)
+        .ok()
+        .filter(|k| !k.is_empty())
+        .ok_or_else(|| format!("Missing {name}. Put it in .env (see .env.example)."))
+}
+
+/// `time.strftime('%Y%m%d-%H%M%S')` in local time.
+#[cfg(windows)]
+fn local_stamp() -> String {
+    // SAFETY: GetLocalTime only fills the structure it returns
+    let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+    format!(
+        "{:04}{:02}{:02}-{:02}{:02}{:02}",
+        t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond
+    )
+}
+
+/// UTC off Windows: a shortcut for builds that only have to compile, the CLI being a Windows tool.
+#[cfg(not(windows))]
+fn local_stamp() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let (days, rem) = ((secs / 86400) as i64, secs % 86400);
+    // days since 1970-01-01 to a civil date (Howard Hinnant's algorithm)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}{month:02}{day:02}-{:02}{:02}{:02}",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    )
+}
+
+/// `logs/<mode>-<date>-<time>.jsonl` beside the program, the folder made if missing, as main.py makes it beside
+/// itself.
+fn auto_log(mode: &str) -> Result<PathBuf, String> {
+    let exe = std::env::current_exe().map_err(|e| format!("mt-cli: {e}"))?;
+    let dir = exe.with_file_name("logs");
+    match std::fs::create_dir(&dir) {
+        Ok(()) => {}
+        Err(e) if e.kind() == ErrorKind::AlreadyExists && dir.is_dir() => {}
+        Err(e) => return Err(format!("mt-cli: {}: {e}", dir.display())),
+    }
+    Ok(dir.join(format!("{mode}-{}.jsonl", local_stamp())))
+}
+
 fn main() -> ExitCode {
-    // main.py's mt.soniox reads these when imported, before load_env: a .env never changes them
-    let stt = match Server::from_env() {
-        Ok(s) => s,
+    let servers = match Server::from_env() {
+        Ok(stt) => Servers {
+            stt,
+            tts: TtsServer::from_env(),
+            rt: openai_rt::Server::from_env(),
+        },
         Err(e) => return fail(1, &format!("mt-cli: {e}")),
     };
-    let tts = TtsServer::from_env();
     if let Some(path) = env::beside_exe()
         && let Err(e) = env::load(&path)
     {
         return fail(1, &format!("mt-cli: {e}"));
     }
-    let (run, io, save_wav) = match Cli::parse().cmd {
-        Cmd::Listen { src, dst, io } => (Run::new(None, src, dst, &io), io, None),
+    let (mode, run, io, save_wav) = match Cli::parse().cmd {
+        Cmd::Listen { src, dst, io } => (
+            "listen",
+            Run::new(None, (1.0, 0.0), src, dst, &io),
+            io,
+            None,
+        ),
         Cmd::Speak {
             src,
             dst,
@@ -136,8 +229,8 @@ fn main() -> ExitCode {
             voice,
             tts_speed,
             save_wav,
-            max_speed: _,
-            max_lag: _,
+            max_speed,
+            max_lag,
         } => {
             if out != "none" {
                 return fail(
@@ -145,22 +238,34 @@ fn main() -> ExitCode {
                     "mt-cli: output devices are not ported yet; use --out none",
                 );
             }
-            (
-                Run::new(Some((voice, tts_speed)), src, dst, &io),
-                io,
-                save_wav,
-            )
+            let run = Run::new(
+                Some((voice, tts_speed)),
+                (max_speed, max_lag),
+                src,
+                dst,
+                &io,
+            );
+            ("speak", run, io, save_wav)
         }
     };
     let Some(file) = io.file.clone() else {
         return fail(2, "mt-cli: live audio is not ported yet; give --file <WAV>");
     };
     let run = Run { file, ..run };
-    let sink = match Sink::new(&run.src, &run.dst, io.log.as_deref(), save_wav.as_deref()) {
+    // main.py compares the raw text with "auto", and an empty name is no log
+    let log = match io.log.as_deref() {
+        Some(AUTO_LOG) => match auto_log(mode) {
+            Ok(path) => Some(path),
+            Err(e) => return fail(1, &e),
+        },
+        None | Some("") => None,
+        Some(name) => Some(PathBuf::from(name)),
+    };
+    let sink = match Sink::new(&run.src, &run.dst, log.as_deref(), save_wav.as_deref()) {
         Ok(s) => Arc::new(Mutex::new(s)),
         Err(e) => return fail(1, &format!("mt-cli: {e}")),
     };
-    let result = run.go(&sink, stt, tts);
+    let result = run.go(&sink, servers);
     sink.lock().unwrap_or_else(PoisonError::into_inner).close();
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -169,7 +274,13 @@ fn main() -> ExitCode {
 }
 
 impl Run {
-    fn new(speak: Option<(String, f64)>, src: String, dst: String, io: &Io) -> Run {
+    fn new(
+        speak: Option<(String, f64)>,
+        pacing: (f64, f64),
+        src: String,
+        dst: String,
+        io: &Io,
+    ) -> Run {
         let terms = io
             .terms
             .as_deref()
@@ -180,7 +291,9 @@ impl Run {
             .map(str::to_owned)
             .collect();
         Run {
+            engine: io.engine,
             speak,
+            pacing,
             src,
             dst,
             file: PathBuf::new(),
@@ -189,19 +302,28 @@ impl Run {
     }
 
     /// The engine on the file until it ends or Ctrl-C; an error is the message to print.
-    fn go(self, sink: &Arc<Mutex<Sink>>, stt: Server, tts: TtsServer) -> Result<(), String> {
-        let key = std::env::var("SONIOX_API_KEY")
-            .ok()
-            .filter(|k| !k.is_empty())
-            .ok_or(MISSING_KEY)?;
-        let wav = wav::open(&self.file, IN_RATE)?;
+    fn go(self, sink: &Arc<Mutex<Sink>>, servers: Servers) -> Result<(), String> {
+        let (key, rate) = match self.engine {
+            Engine::Soniox => (need("SONIOX_API_KEY")?, client::IN_RATE),
+            Engine::Openai => {
+                if !self.terms.is_empty() {
+                    eprintln!("{TERMS_IGNORED}");
+                }
+                let (max_speed, max_lag) = self.pacing;
+                if max_speed > 1.0 || max_lag > 0.0 {
+                    eprintln!("{PACING_IGNORED}");
+                }
+                (need("OPENAI_API_KEY")?, openai_rt::IN_RATE)
+            }
+        };
+        let wav = wav::open(&self.file, rate)?;
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .map_err(|e| format!("mt-cli: {e}"))?;
         runtime.block_on(async {
             tokio::select! {
-                r = self.engine(key, wav, sink, stt, tts) => r.map_err(|e| format!("mt-cli: {e}")),
+                r = self.engine(key, wav, sink, servers) => r.map_err(|e| format!("mt-cli: {e}")),
                 // as main.py on KeyboardInterrupt: the engine stops, the sink is closed, the run ends normally
                 () = interrupted() => Ok(()),
             }
@@ -213,17 +335,35 @@ impl Run {
         key: String,
         wav: wav::Wav,
         sink: &Arc<Mutex<Sink>>,
-        stt: Server,
-        tts: TtsServer,
+        servers: Servers,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let start = Instant::now();
-        let audio = wav::source(wav, IN_RATE);
-        let mut options = Options::new(&self.src, &self.dst);
-        options.terms = self.terms;
         let to_sink = {
             let sink = Arc::clone(sink);
             move |e: Event| sink.lock().unwrap_or_else(PoisonError::into_inner).emit(e)
         };
+        if self.engine == Engine::Openai {
+            let speak = self.speak.is_some();
+            let options = openai_rt::Options {
+                want_audio: speak,
+                near_field: speak,
+                ..openai_rt::Options::new(&self.dst)
+            };
+            // a WAV file never asks the engine to finalize
+            let audio = wav::source(wav, openai_rt::IN_RATE).filter_map(|chunk| async move {
+                match chunk {
+                    Ok(Chunk::Audio(pcm)) => Some(Ok(pcm)),
+                    Ok(Chunk::Finalize) => None,
+                    Err(e) => Some(Err(e)),
+                }
+            });
+            let mut emit = to_sink;
+            openai_rt::translate(&servers.rt, &key, options, audio, &mut emit).await?;
+            return Ok(());
+        }
+        let audio = wav::source(wav, client::IN_RATE);
+        let mut options = Options::new(&self.src, &self.dst);
+        options.terms = self.terms;
         match self.speak {
             None => {
                 let clock = move || start.elapsed().as_secs_f64();
@@ -232,13 +372,21 @@ impl Run {
                         to_sink(e);
                     }
                 };
-                client::translate(&stt, &key, options, audio, &clock, &mut NoMeter, &mut emit)
-                    .await?;
+                client::translate(
+                    &servers.stt,
+                    &key,
+                    options,
+                    audio,
+                    &clock,
+                    &mut NoMeter,
+                    &mut emit,
+                )
+                .await?;
             }
             Some((voice, tts_speed)) => {
                 let cfg = Speak {
-                    stt,
-                    tts,
+                    stt: servers.stt,
+                    tts: servers.tts,
                     api_key: key,
                     options,
                     voice,
