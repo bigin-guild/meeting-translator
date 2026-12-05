@@ -67,6 +67,16 @@ fn decode(s: &str) -> impl Iterator<Item = Result<char, u32>> + '_ {
     })
 }
 
+/// The code points of a string in this spelling, a lone surrogate as itself.
+pub fn code_points(s: &str) -> impl Iterator<Item = u32> + '_ {
+    decode(s).map(|c| c.map_or_else(|lone| lone, u32::from))
+}
+
+/// A Rust string in this spelling (each U+FDD0 doubled), to put in a [`Json::Str`].
+pub fn spell(s: &str) -> String {
+    s.replace(LONE, "\u{FDD0}\u{FDD0}")
+}
+
 /// Whether any string or key in `v` holds a lone surrogate: Python's `save` then raises `UnicodeEncodeError`.
 pub fn has_lone_surrogate(v: &Json) -> bool {
     let lone = |s: &str| decode(s).any(|c| c.is_err());
@@ -373,6 +383,41 @@ pub fn dumps(v: &Json) -> String {
     let mut out = String::new();
     write(v, 0, &mut out);
     out
+}
+
+/// `json.dumps(v, ensure_ascii=False)`: one line, `", "` and `": "` between items, a lone surrogate as its escape.
+pub fn dumps_compact(v: &Json) -> String {
+    let mut out = String::new();
+    write_compact(v, &mut out);
+    out
+}
+
+fn write_compact(v: &Json, out: &mut String) {
+    match v {
+        Json::List(items) => {
+            out.push('[');
+            for (n, item) in items.iter().enumerate() {
+                if n > 0 {
+                    out.push_str(", ");
+                }
+                write_compact(item, out);
+            }
+            out.push(']');
+        }
+        Json::Object(entries) => {
+            out.push('{');
+            for (n, (k, item)) in entries.iter().enumerate() {
+                if n > 0 {
+                    out.push_str(", ");
+                }
+                write_str(k, out);
+                out.push_str(": ");
+                write_compact(item, out);
+            }
+            out.push('}');
+        }
+        v => write(v, 0, out),
+    }
 }
 
 fn write(v: &Json, level: usize, out: &mut String) {
