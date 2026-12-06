@@ -97,3 +97,18 @@ The sixth is the command line's other engine: `mt.openai_rt.translate` against `
 A JSON frame is compared by its parsed value. A step that ends the session (`session.closed`, a close or a drop) runs only after the client sent all its audio, or while the source holds; a session that ends by draining (no `session.closed`) keeps `drain_s` at most 1 s. As in C11, a failing audio source closes the connection and its error is lost once the server answers.
 
 `python tests/golden_test.py --write openai_rt <baseline>` regenerates the golden; under the recorded label it may only add sessions.
+
+## AI providers
+
+The seventh is the HTTPS side of the AI helpers: `mt.llm.chat` (OpenAI, Gemini, DeepSeek, OpenRouter), `mt.llm.anthropic_chat` and the summary's streamed call (`summary._anthropic`, through the `anthropic` SDK 2.15) against `mt_engine::llm::{chat, anthropic_chat, anthropic_stream}`. The provider table and `glossary` are tier 1 in the same golden.
+
+| File | What it holds |
+|---|---|
+| `tests/golden/llm_cases.json` | `providers` (names given to `get`), `glossary` (term lists) and `calls`: the function (`chat`, `anthropic_chat`, `summary`), provider, key, model, prompt, `fast`, `timeout`, the base (`fake`, `fake//`, `unreachable` = 127.0.0.1:1, `empty`) and the server's script, one step per request (`status`, `headers`, one body of `json`, `text`, `hex` or `sse` = `[[event, data], ...]`, `delay` seconds, `drop`, `location`) |
+| `tests/golden/llm_golden.py` | Runs each call unchanged against a `ThreadingHTTPServer` on 127.0.0.1, with every key variable of the five providers removed from the environment, the base URL variables, `MT_USAGE_PATH` and usage's clock set from outside |
+| `tests/golden/llm.json` | Per call: the requests (`["request", method, path, {the auth, content-type, anthropic-version and anthropic-beta headers}, parsed body]`), the requests a redirect sent to `/moved`, the result (`["ok", text]` or `["error", exception name, str]`), the usage lines, and for the summary what the stream gave (`["message", text, stop_reason, model]` or `["sdk-error", category, status, message]`) |
+| `crates/mt-engine/tests/llm.rs` | Plays the same scripts with a fake HTTP/1.1 server written in Rust (`tests/llm_fake/mod.rs`, bodies sent in the golden's key order) and names the first difference of each call |
+
+A step that never runs, or a request with no step, is refused: the harness counts the requests each call makes (a fast 400 asked again once; the SDK's retries). A redirect the Python client follows (urllib: 301, 302, 303; the SDK: 301, 302, 303, 307, 308) is tagged `departure`: the golden records that Python resends the key to the new address, and `redirects_are_not_followed` proves the port refuses it instead. The summary's prompt and its result are C32's: here only its request, its stream and its usage line are compared.
+
+`python tests/golden_test.py --write llm <baseline>` regenerates the golden; under the recorded label it may only add cases.

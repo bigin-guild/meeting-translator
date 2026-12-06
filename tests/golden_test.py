@@ -1209,6 +1209,85 @@ def test_openai_rt_bad_corpus_is_refused():
         raise AssertionError("a repeated openai_rt case id was accepted")
 
 
+LLM_CHAT_SCENARIOS = {"reply", "fast", "400", "401", "402", "403", "404", "429", "500", "503", "200-error", "not-json",
+                      "not-utf8", "empty-reply", "no-usage", "timeout", "unreachable", "trailing-slashes", "redirect",
+                      "vi-emoji", "error-object", "error-string", "non-json", "empty"}
+LLM_FAST_SCENARIOS = {"deepseek": {"fast-400-retried", "fast-400-twice"}, "openrouter": {"fast-400-retried", "fast-400-twice"},
+                      "openai": {"fast-400-no-fields"}, "gemini": {"fast-400-no-fields", "thought-parts"}}
+LLM_ANTHROPIC_SCENARIOS = {
+    "anthropic_chat": {"reply", "refusal", "max-tokens", "401", "403", "429", "500", "529", "timeout", "unreachable",
+                       "retry-after", "x-should-retry", "retried", "redirect", "departure", "env-key", "dropped"},
+    "summary": {"stream", "from-app-test", "refusal", "max-tokens", "fallback", "error-event", "401", "retried",
+                "unreachable"}}
+
+
+def test_llm_golden_matches_python_and_only_adds():
+    from golden import llm_golden as g
+    expected = json.loads(g.EXPECTED.read_text(encoding="utf-8"))
+    problems = g.diff(expected, g.build())
+    assert not problems, "\n".join(problems[:20])
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    corpus["calls"] = [c for c in corpus["calls"] if c["id"] in ("openai-reply", "anthropic-401")]
+    current = g.regenerate(None, "b1", corpus)
+    drifted = json.loads(json.dumps(current))
+    drifted["calls"][0]["result"] = ["ok", "Revenue fell."]
+    problems = g.diff(drifted, current)
+    assert problems and "openai-reply" in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded llm output moved without a new baseline")
+    fewer = dict(corpus, calls=corpus["calls"][:1])
+    grown = g.regenerate(g.regenerate(None, "b1", fewer), "b1", corpus)
+    assert [c["id"] for c in grown["calls"]] == ["openai-reply", "anthropic-401"], grown["calls"]
+
+
+def test_llm_corpus_covers_the_scenarios_and_refuses_bad_ones():
+    from golden import llm_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    for provider, extra in LLM_FAST_SCENARIOS.items():
+        tags = {t for c in corpus["calls"] if c["provider"] == provider for t in c["tags"]}
+        assert LLM_CHAT_SCENARIOS | extra <= tags, (provider, sorted(LLM_CHAT_SCENARIOS | extra - tags))
+    for fn, want in LLM_ANTHROPIC_SCENARIOS.items():
+        tags = {t for c in corpus["calls"] if c["fn"] == fn for t in c["tags"]}
+        assert want <= tags, (fn, sorted(want - tags))
+    base = next(c for c in corpus["calls"] if c["id"] == "openai-reply")
+    an = next(c for c in corpus["calls"] if c["id"] == "anthropic-reply")
+    reply = base["server"][0]
+    bad = {
+        "an unknown field": dict(base, id="bad", voice="x"),
+        "a missing field": {k: v for k, v in dict(base, id="bad").items() if k != "fast"},
+        "a step that never runs": dict(base, id="bad", server=[reply, reply]),
+        "a request with no answer": dict(base, id="bad", server=[]),
+        "an unknown step field": dict(base, id="bad", server=[dict(reply, wait=1)]),
+        "two bodies": dict(base, id="bad", server=[dict(reply, text="x")]),
+        "a followed redirect not tagged": dict(base, id="bad", server=[{"status": 302, "location": "/moved"}]),
+        "a departure tag without one": dict(base, id="bad", tags=["departure"]),
+        "a stream for chat": dict(base, id="bad", server=[{"status": 200, "sse": []}]),
+        "a delay with no timeout": dict(base, id="bad", server=[dict(reply, delay=1.0)]),
+        "a real base URL": dict(base, id="bad", base="default"),
+        "an Anthropic provider for chat": dict(base, id="bad", provider="anthropic"),
+        "an anthropic retry never asked": dict(an, id="bad", server=[{"status": 500, "text": ""}]),
+        "a long retry-after": dict(an, id="bad", server=[dict(an["server"][0], status=429,
+                                                              headers={"retry-after": "5"})] + an["server"]),
+    }
+    for what, case in bad.items():
+        try:
+            g.build(dict(corpus, calls=[case]))
+        except (ValueError, KeyError) as e:
+            assert "bad" in str(e) or what == "a missing field", (what, e)
+        else:
+            raise AssertionError(f"a call with {what} was accepted")
+    try:
+        g.build(dict(corpus, calls=[base, base]))
+    except ValueError as e:
+        assert "openai-reply" in str(e), e
+    else:
+        raise AssertionError("a repeated llm case id was accepted")
+
+
 SONIOX_TTS_SCENARIOS = {"one-sentence", "cold", "from-mock-test", "sentences", "warm", "speed-clamp", "speed-round",
                         "voice-override", "language-override", "empty-voice", "other-stream", "no-stream-id",
                         "input-rounding", "keepalive", "idle", "wrong-voice", "server-error", "server-closes",
@@ -3145,7 +3224,7 @@ def test_volume_corpus_covers_the_python_test_and_old_files():
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
                   "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
-                  "device_list", "settings", "usage", "volume")
+                  "device_list", "settings", "usage", "volume", "llm")
 
 
 def write_golden(args: list[str]) -> Path:

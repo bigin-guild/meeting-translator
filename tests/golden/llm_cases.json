@@ -1,0 +1,4847 @@
+{
+ "providers": [
+  {
+   "id": "get-anthropic",
+   "name": "anthropic"
+  },
+  {
+   "id": "get-openai",
+   "name": "openai"
+  },
+  {
+   "id": "get-gemini",
+   "name": "gemini"
+  },
+  {
+   "id": "get-deepseek",
+   "name": "deepseek"
+  },
+  {
+   "id": "get-openrouter",
+   "name": "openrouter"
+  },
+  {
+   "id": "get-xai",
+   "name": "xai"
+  },
+  {
+   "id": "get-",
+   "name": ""
+  },
+  {
+   "id": "get-OpenAI",
+   "name": "OpenAI"
+  },
+  {
+   "id": "get- openai",
+   "name": " openai"
+  }
+ ],
+ "glossary": [
+  {
+   "id": "none",
+   "terms": null
+  },
+  {
+   "id": "empty",
+   "terms": []
+  },
+  {
+   "id": "keep",
+   "terms": [
+    {
+     "source": "Bigin",
+     "target": "Bigin"
+    }
+   ]
+  },
+  {
+   "id": "translated",
+   "terms": [
+    {
+     "source": "doanh thu",
+     "target": "revenue"
+    }
+   ]
+  },
+  {
+   "id": "several",
+   "terms": [
+    {
+     "source": "Bigin",
+     "target": "Bigin"
+    },
+    {
+     "source": "KPI",
+     "target": "chỉ số KPI"
+    },
+    {
+     "source": "họp",
+     "target": "meeting"
+    }
+   ]
+  },
+  {
+   "id": "symbols",
+   "terms": [
+    {
+     "source": "C++ & “Rust” 🦀",
+     "target": "C++ & “Rust” 🦀"
+    },
+    {
+     "source": "x → y",
+     "target": "a\tb"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "id": "openai-reply",
+   "tags": [
+    "reply",
+    "usage"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "  Revenue grew.\n"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_tokens_details": {
+        "cached_tokens": 4
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-fast",
+   "tags": [
+    "fast"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "Hello team"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_tokens_details": {
+        "cached_tokens": 4
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-fast-refused",
+   "tags": [
+    "fast-400-no-fields"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Unsupported field"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-400",
+   "tags": [
+    "400"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "text": "<html>upstream 400</html>"
+    }
+   ]
+  },
+  {
+   "id": "openai-401",
+   "tags": [
+    "401",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 401,
+     "json": {
+      "error": {
+       "message": "Fictional failure 401",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-402",
+   "tags": [
+    "402",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 402,
+     "json": {
+      "error": "plain error string 402"
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-403",
+   "tags": [
+    "403",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 403,
+     "text": "<html>upstream 403</html>"
+    }
+   ]
+  },
+  {
+   "id": "openai-404",
+   "tags": [
+    "404",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 404,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "openai-429",
+   "tags": [
+    "429",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "json": {
+      "error": {
+       "message": "Fictional failure 429",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-500",
+   "tags": [
+    "500",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": {
+      "error": "plain error string 500"
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-503",
+   "tags": [
+    "503",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 503,
+     "text": "<html>upstream 503</html>"
+    }
+   ]
+  },
+  {
+   "id": "openai-200-error",
+   "tags": [
+    "200-error"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "error": {
+       "message": "Provider returned error",
+       "code": 502
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-not-json",
+   "tags": [
+    "not-json"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "text": "<html>not json</html>"
+    }
+   ]
+  },
+  {
+   "id": "openai-not-utf8",
+   "tags": [
+    "not-utf8"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "hex": "7b22a0ff227d"
+    }
+   ]
+  },
+  {
+   "id": "openai-empty-reply",
+   "tags": [
+    "empty-reply"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": [
+       {
+        "message": {
+         "content": ""
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-no-usage",
+   "tags": [
+    "no-usage"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "No usage here"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-timeout",
+   "tags": [
+    "timeout"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": 0.3,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "delay": 1.0,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "late"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_tokens_details": {
+        "cached_tokens": 4
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-unreachable",
+   "tags": [
+    "unreachable"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "unreachable",
+   "server": []
+  },
+  {
+   "id": "openai-trailing-slashes",
+   "tags": [
+    "trailing-slashes"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake//",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "ok"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_tokens_details": {
+        "cached_tokens": 4
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-redirect-302",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 302,
+     "location": "/moved",
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "openai-redirect-307",
+   "tags": [
+    "redirect"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 307,
+     "location": "/moved",
+     "json": {
+      "error": {
+       "message": "moved for good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-vi-emoji",
+   "tags": [
+    "vi-emoji"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Dịch sang tiếng Việt 🇻🇳.",
+   "user": "Hello team 👋 — “quoted”",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "  Xin chào cả nhà 👋 ổn, đường. \n"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_tokens_details": {
+        "cached_tokens": 4
+       },
+       "completion_tokens_details": {
+        "reasoning_tokens": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-reply",
+   "tags": [
+    "reply",
+    "usage"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "role": "model",
+         "parts": [
+          {
+           "text": "  Revenue grew.\n"
+          }
+         ]
+        },
+        "finishReason": "STOP"
+       }
+      ],
+      "usageMetadata": {
+       "promptTokenCount": 21,
+       "candidatesTokenCount": 7,
+       "cachedContentTokenCount": 4,
+       "thoughtsTokenCount": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-fast",
+   "tags": [
+    "fast"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "role": "model",
+         "parts": [
+          {
+           "text": "Hello team"
+          }
+         ]
+        },
+        "finishReason": "STOP"
+       }
+      ],
+      "usageMetadata": {
+       "promptTokenCount": 21,
+       "candidatesTokenCount": 7,
+       "cachedContentTokenCount": 4,
+       "thoughtsTokenCount": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-fast-refused",
+   "tags": [
+    "fast-400-no-fields"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Unsupported field"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-400",
+   "tags": [
+    "400"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "gemini-401",
+   "tags": [
+    "401",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 401,
+     "json": {
+      "error": "plain error string 401"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-402",
+   "tags": [
+    "402",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 402,
+     "text": "<html>upstream 402</html>"
+    }
+   ]
+  },
+  {
+   "id": "gemini-403",
+   "tags": [
+    "403",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 403,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "gemini-404",
+   "tags": [
+    "404",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 404,
+     "json": {
+      "error": {
+       "message": "Fictional failure 404",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-429",
+   "tags": [
+    "429",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "json": {
+      "error": "plain error string 429"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-500",
+   "tags": [
+    "500",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "text": "<html>upstream 500</html>"
+    }
+   ]
+  },
+  {
+   "id": "gemini-503",
+   "tags": [
+    "503",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 503,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "gemini-200-error",
+   "tags": [
+    "200-error"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "error": {
+       "message": "Provider returned error",
+       "code": 502
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-not-json",
+   "tags": [
+    "not-json"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "text": "<html>not json</html>"
+    }
+   ]
+  },
+  {
+   "id": "gemini-not-utf8",
+   "tags": [
+    "not-utf8"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "hex": "7b22a0ff227d"
+    }
+   ]
+  },
+  {
+   "id": "gemini-empty-reply",
+   "tags": [
+    "empty-reply"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "parts": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-no-usage",
+   "tags": [
+    "no-usage"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "role": "model",
+         "parts": [
+          {
+           "text": "No usage here"
+          }
+         ]
+        },
+        "finishReason": "STOP"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-timeout",
+   "tags": [
+    "timeout"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": 0.3,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "delay": 1.0,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "role": "model",
+         "parts": [
+          {
+           "text": "late"
+          }
+         ]
+        },
+        "finishReason": "STOP"
+       }
+      ],
+      "usageMetadata": {
+       "promptTokenCount": 21,
+       "candidatesTokenCount": 7,
+       "cachedContentTokenCount": 4,
+       "thoughtsTokenCount": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-unreachable",
+   "tags": [
+    "unreachable"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "unreachable",
+   "server": []
+  },
+  {
+   "id": "gemini-trailing-slashes",
+   "tags": [
+    "trailing-slashes"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake//",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "role": "model",
+         "parts": [
+          {
+           "text": "ok"
+          }
+         ]
+        },
+        "finishReason": "STOP"
+       }
+      ],
+      "usageMetadata": {
+       "promptTokenCount": 21,
+       "candidatesTokenCount": 7,
+       "cachedContentTokenCount": 4,
+       "thoughtsTokenCount": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-redirect-302",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 302,
+     "location": "/moved",
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "gemini-redirect-307",
+   "tags": [
+    "redirect"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 307,
+     "location": "/moved",
+     "json": {
+      "error": {
+       "message": "moved for good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-vi-emoji",
+   "tags": [
+    "vi-emoji"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Dịch sang tiếng Việt 🇻🇳.",
+   "user": "Hello team 👋 — “quoted”",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "role": "model",
+         "parts": [
+          {
+           "text": "  Xin chào cả nhà 👋 ổn, đường. \n"
+          }
+         ]
+        },
+        "finishReason": "STOP"
+       }
+      ],
+      "usageMetadata": {
+       "promptTokenCount": 21,
+       "candidatesTokenCount": 7,
+       "cachedContentTokenCount": 4,
+       "thoughtsTokenCount": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-reply",
+   "tags": [
+    "reply",
+    "usage"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "  Revenue grew.\n"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_cache_hit_tokens": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-fast",
+   "tags": [
+    "fast"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "Hello team"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_cache_hit_tokens": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-fast-refused-then-asked-again",
+   "tags": [
+    "fast-400-retried"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Reasoning is mandatory for this model"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "Hello again"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_cache_hit_tokens": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-fast-refused-twice",
+   "tags": [
+    "fast-400-twice"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Reasoning is mandatory"
+      }
+     }
+    },
+    {
+     "status": 400,
+     "json": {
+      "error": "still bad: "
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-400",
+   "tags": [
+    "400"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Fictional failure 400",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-401",
+   "tags": [
+    "401",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 401,
+     "text": "<html>upstream 401</html>"
+    }
+   ]
+  },
+  {
+   "id": "deepseek-402",
+   "tags": [
+    "402",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 402,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "deepseek-403",
+   "tags": [
+    "403",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 403,
+     "json": {
+      "error": {
+       "message": "Fictional failure 403",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-404",
+   "tags": [
+    "404",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 404,
+     "json": {
+      "error": "plain error string 404"
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-429",
+   "tags": [
+    "429",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "text": "<html>upstream 429</html>"
+    }
+   ]
+  },
+  {
+   "id": "deepseek-500",
+   "tags": [
+    "500",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "deepseek-503",
+   "tags": [
+    "503",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 503,
+     "json": {
+      "error": {
+       "message": "Fictional failure 503",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-200-error",
+   "tags": [
+    "200-error"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "error": {
+       "message": "Provider returned error",
+       "code": 502
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-not-json",
+   "tags": [
+    "not-json"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "text": "<html>not json</html>"
+    }
+   ]
+  },
+  {
+   "id": "deepseek-not-utf8",
+   "tags": [
+    "not-utf8"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "hex": "7b22a0ff227d"
+    }
+   ]
+  },
+  {
+   "id": "deepseek-empty-reply",
+   "tags": [
+    "empty-reply"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": [
+       {
+        "message": {
+         "content": ""
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-no-usage",
+   "tags": [
+    "no-usage"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "No usage here"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-timeout",
+   "tags": [
+    "timeout"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": 0.3,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "delay": 1.0,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "late"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_cache_hit_tokens": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-unreachable",
+   "tags": [
+    "unreachable"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "unreachable",
+   "server": []
+  },
+  {
+   "id": "deepseek-trailing-slashes",
+   "tags": [
+    "trailing-slashes"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake//",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "ok"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_cache_hit_tokens": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-redirect-302",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 302,
+     "location": "/moved",
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "deepseek-redirect-307",
+   "tags": [
+    "redirect"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 307,
+     "location": "/moved",
+     "json": {
+      "error": {
+       "message": "moved for good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepseek-vi-emoji",
+   "tags": [
+    "vi-emoji"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Dịch sang tiếng Việt 🇻🇳.",
+   "user": "Hello team 👋 — “quoted”",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "  Xin chào cả nhà 👋 ổn, đường. \n"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "prompt_cache_hit_tokens": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-reply",
+   "tags": [
+    "reply",
+    "usage"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "  Revenue grew.\n"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "cost": 0.000412,
+       "completion_tokens_details": {
+        "reasoning_tokens": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-fast",
+   "tags": [
+    "fast"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "Hello team"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "cost": 0.000412,
+       "completion_tokens_details": {
+        "reasoning_tokens": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-fast-refused-then-asked-again",
+   "tags": [
+    "fast-400-retried"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Reasoning is mandatory for this model"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "Hello again"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "cost": 0.000412,
+       "completion_tokens_details": {
+        "reasoning_tokens": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-fast-refused-twice",
+   "tags": [
+    "fast-400-twice"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": true,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": {
+       "message": "Reasoning is mandatory"
+      }
+     }
+    },
+    {
+     "status": 400,
+     "json": {
+      "error": "still bad: "
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-400",
+   "tags": [
+    "400"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "json": {
+      "error": "plain error string 400"
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-401",
+   "tags": [
+    "401",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 401,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "openrouter-402",
+   "tags": [
+    "402",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 402,
+     "json": {
+      "error": {
+       "message": "Fictional failure 402",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-403",
+   "tags": [
+    "403",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 403,
+     "json": {
+      "error": "plain error string 403"
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-404",
+   "tags": [
+    "404",
+    "non-json"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 404,
+     "text": "<html>upstream 404</html>"
+    }
+   ]
+  },
+  {
+   "id": "openrouter-429",
+   "tags": [
+    "429",
+    "empty"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "openrouter-500",
+   "tags": [
+    "500",
+    "error-object"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": {
+      "error": {
+       "message": "Fictional failure 500",
+       "type": "invalid_request_error"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-503",
+   "tags": [
+    "503",
+    "error-string"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 503,
+     "json": {
+      "error": "plain error string 503"
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-200-error",
+   "tags": [
+    "200-error"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "error": {
+       "message": "Provider returned error",
+       "code": 502
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-not-json",
+   "tags": [
+    "not-json"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "text": "<html>not json</html>"
+    }
+   ]
+  },
+  {
+   "id": "openrouter-not-utf8",
+   "tags": [
+    "not-utf8"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "hex": "7b22a0ff227d"
+    }
+   ]
+  },
+  {
+   "id": "openrouter-empty-reply",
+   "tags": [
+    "empty-reply"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": [
+       {
+        "message": {
+         "content": ""
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-no-usage",
+   "tags": [
+    "no-usage"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "No usage here"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-timeout",
+   "tags": [
+    "timeout"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": 0.3,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "delay": 1.0,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "late"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "cost": 0.000412,
+       "completion_tokens_details": {
+        "reasoning_tokens": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-unreachable",
+   "tags": [
+    "unreachable"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "unreachable",
+   "server": []
+  },
+  {
+   "id": "openrouter-trailing-slashes",
+   "tags": [
+    "trailing-slashes"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake//",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "ok"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "cost": 0.000412,
+       "completion_tokens_details": {
+        "reasoning_tokens": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-redirect-302",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 302,
+     "location": "/moved",
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "openrouter-redirect-307",
+   "tags": [
+    "redirect"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 307,
+     "location": "/moved",
+     "json": {
+      "error": {
+       "message": "moved for good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openrouter-vi-emoji",
+   "tags": [
+    "vi-emoji"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Dịch sang tiếng Việt 🇻🇳.",
+   "user": "Hello team 👋 — “quoted”",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "cmpl-fictional",
+      "choices": [
+       {
+        "index": 0,
+        "message": {
+         "role": "assistant",
+         "content": "  Xin chào cả nhà 👋 ổn, đường. \n"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 21,
+       "completion_tokens": 7,
+       "cost": 0.000412,
+       "completion_tokens_details": {
+        "reasoning_tokens": 1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-thought-parts",
+   "tags": [
+    "thought-parts"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "parts": [
+          {
+           "text": "Let me think…",
+           "thought": true
+          },
+          {
+           "text": "## Tóm tắt\n- "
+          },
+          {
+           "text": "Gemini"
+          }
+         ]
+        }
+       }
+      ],
+      "usageMetadata": {
+       "promptTokenCount": 30,
+       "candidatesTokenCount": 9,
+       "thoughtsTokenCount": 12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-odd-parts",
+   "tags": [
+    "odd-shape"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": [
+       {
+        "content": {
+         "parts": [
+          {
+           "text": 5
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-candidates-object",
+   "tags": [
+    "odd-shape",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "candidates": {
+       "a": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-choices-object",
+   "tags": [
+    "odd-shape",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": {
+       "first": {
+        "message": {
+         "content": "x"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-choices-string",
+   "tags": [
+    "odd-shape"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": "abc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-content-list",
+   "tags": [
+    "odd-shape",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": [
+       {
+        "message": {
+         "content": [
+          {
+           "type": "text",
+           "text": "x"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-reply-list",
+   "tags": [
+    "odd-shape"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "openai-bom",
+   "tags": [
+    "not-json",
+    "bom"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "hex": "efbbbf7b2263686f69636573223a205b7b226d657373616765223a207b22636f6e74656e74223a202278227d7d5d7d"
+    }
+   ]
+  },
+  {
+   "id": "openai-empty-base",
+   "tags": [
+    "empty-base",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "empty",
+   "server": []
+  },
+  {
+   "id": "gemini-empty-base",
+   "tags": [
+    "empty-base",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "empty",
+   "server": []
+  },
+  {
+   "id": "openai-error-null",
+   "tags": [
+    "error-detail"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": {
+      "error": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-error-number",
+   "tags": [
+    "error-detail"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": {
+      "error": {
+       "message": 42
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-error-list",
+   "tags": [
+    "error-detail",
+    "repr"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 502,
+     "json": {
+      "error": [
+       "a",
+       1,
+       2.5,
+       null,
+       true,
+       {
+        "k": "it's"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-error-colon",
+   "tags": [
+    "error-detail",
+    "rstrip"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": {
+      "error": {
+       "message": "bad: : "
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-error-not-object",
+   "tags": [
+    "error-detail"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": [
+      "x"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "openrouter-200-error-colon",
+   "tags": [
+    "200-error",
+    "rstrip"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "error": {
+       "message": ": "
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openai-usage-odd",
+   "tags": [
+    "usage",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "choices": [
+       {
+        "message": {
+         "content": "ok"
+        }
+       }
+      ],
+      "usage": {
+       "prompt_tokens": 3,
+       "prompt_tokens_details": "x"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-usage-infinity",
+   "tags": [
+    "usage",
+    "python-exception"
+   ],
+   "fn": "chat",
+   "provider": "gemini",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "text": "{\"candidates\": [{\"content\": {\"parts\": [{\"text\": \"ok\"}]}}], \"usageMetadata\": {\"promptTokenCount\": Infinity}}"
+    }
+   ]
+  },
+  {
+   "id": "openai-dropped",
+   "tags": [
+    "dropped"
+   ],
+   "fn": "chat",
+   "provider": "openai",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "drop": true
+    }
+   ]
+  },
+  {
+   "id": "deepseek-redirect-301",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "chat",
+   "provider": "deepseek",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 301,
+     "location": "/moved",
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "openrouter-redirect-308",
+   "tags": [
+    "redirect"
+   ],
+   "fn": "chat",
+   "provider": "openrouter",
+   "key": "sk-fictional-key",
+   "env_key": null,
+   "model": "fictional-model",
+   "system": "Translate into English.",
+   "user": "Chào cả nhà, doanh thu tăng.",
+   "fast": false,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 308,
+     "location": "/moved",
+     "text": "gone"
+    }
+   ]
+  },
+  {
+   "id": "anthropic-reply",
+   "tags": [
+    "reply",
+    "usage"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-refusal",
+   "tags": [
+    "refusal"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": ""
+       }
+      ],
+      "stop_reason": "refusal",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-max-tokens",
+   "tags": [
+    "max-tokens"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "Doanh thu"
+       }
+      ],
+      "stop_reason": "max_tokens",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-two-blocks",
+   "tags": [
+    "reply"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "hm",
+        "signature": "s"
+       },
+       {
+        "type": "text",
+        "text": "Một "
+       },
+       {
+        "type": "text",
+        "text": "hai"
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-401",
+   "tags": [
+    "401"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 401,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "authentication_error",
+       "message": "invalid x-api-key"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-403",
+   "tags": [
+    "403"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 403,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "permission_error",
+       "message": "Không được phép"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-429",
+   "tags": [
+    "429",
+    "retried"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "rate_limit_error",
+       "message": "slow down"
+      }
+     }
+    },
+    {
+     "status": 429,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "rate_limit_error",
+       "message": "still"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-500-retried",
+   "tags": [
+    "500",
+    "retried"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "api_error",
+       "message": "boom"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-529-twice",
+   "tags": [
+    "529",
+    "retried"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 529,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "overloaded_error",
+       "message": "Overloaded"
+      }
+     }
+    },
+    {
+     "status": 529,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "overloaded_error",
+       "message": "Overloaded"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-500-text",
+   "tags": [
+    "500",
+    "non-json"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "text": "upstream down"
+    },
+    {
+     "status": 502,
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "anthropic-timeout",
+   "tags": [
+    "timeout",
+    "retried"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 0.3,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     },
+     "delay": 1.0
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     },
+     "delay": 1.0
+    }
+   ]
+  },
+  {
+   "id": "anthropic-unreachable",
+   "tags": [
+    "unreachable"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "unreachable",
+   "server": []
+  },
+  {
+   "id": "anthropic-retry-after",
+   "tags": [
+    "retry-after"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after": "0.05"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "rate_limit_error",
+       "message": "wait"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-retry-after-ms",
+   "tags": [
+    "retry-after"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 503,
+     "headers": {
+      "retry-after-ms": "20"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "api_error",
+       "message": "wait"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-should-retry-false",
+   "tags": [
+    "x-should-retry"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "headers": {
+      "x-should-retry": "false"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "api_error",
+       "message": "do not"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-should-retry-true",
+   "tags": [
+    "x-should-retry"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 400,
+     "headers": {
+      "x-should-retry": "true"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "invalid_request_error",
+       "message": "again"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-dropped",
+   "tags": [
+    "dropped",
+    "retried"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "drop": true
+    },
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-env-key",
+   "tags": [
+    "env-key"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "",
+   "env_key": "sk-ant-from-env",
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "json": {
+      "id": "msg_fictional",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fictional-answered",
+      "content": [
+       {
+        "type": "text",
+        "text": "  Doanh thu tăng 👋 "
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 12,
+       "output_tokens": 4,
+       "cache_read_input_tokens": 3,
+       "cache_creation_input_tokens": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "anthropic-redirect-302",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 302,
+     "location": "/moved",
+     "text": ""
+    }
+   ]
+  },
+  {
+   "id": "anthropic-redirect-307",
+   "tags": [
+    "redirect",
+    "departure"
+   ],
+   "fn": "anthropic_chat",
+   "provider": "anthropic",
+   "key": "sk-ant-fictional",
+   "env_key": null,
+   "model": "claude-fictional",
+   "system": "Translate into Vietnamese. Reply with the translation only.",
+   "user": "Revenue grew 👋",
+   "fast": null,
+   "timeout": 30.0,
+   "base": "fake",
+   "server": [
+    {
+     "status": 307,
+     "location": "/moved",
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "x",
+       "message": "moved"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "summary-stream",
+   "tags": [
+    "stream",
+    "from-app-test",
+    "usage"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "sse": [
+      [
+       "message_start",
+       {
+        "type": "message_start",
+        "message": {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "model": "claude-opus-5-5",
+         "content": [],
+         "stop_reason": null,
+         "stop_sequence": null,
+         "usage": {
+          "input_tokens": 10,
+          "output_tokens": 1,
+          "cache_read_input_tokens": 6,
+          "cache_creation_input_tokens": 2
+         }
+        }
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+         "type": "text",
+         "text": ""
+        }
+       }
+      ],
+      [
+       "ping",
+       {
+        "type": "ping"
+       }
+      ],
+      [
+       "content_block_delta",
+       {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+         "type": "text_delta",
+         "text": "## Tóm tắt\n- Doanh thu"
+        }
+       }
+      ],
+      [
+       "content_block_delta",
+       {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+         "type": "text_delta",
+         "text": " tăng 👋"
+        }
+       }
+      ],
+      [
+       "content_block_stop",
+       {
+        "type": "content_block_stop",
+        "index": 0
+       }
+      ],
+      [
+       "message_delta",
+       {
+        "type": "message_delta",
+        "delta": {
+         "stop_reason": "end_turn",
+         "stop_sequence": null
+        },
+        "usage": {
+         "output_tokens": 5
+        }
+       }
+      ],
+      [
+       "message_stop",
+       {
+        "type": "message_stop"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-fallback",
+   "tags": [
+    "stream",
+    "fallback"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "sse": [
+      [
+       "message_start",
+       {
+        "type": "message_start",
+        "message": {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "model": "claude-opus-5-5",
+         "content": [],
+         "stop_reason": null,
+         "stop_sequence": null,
+         "usage": {
+          "input_tokens": 10,
+          "output_tokens": 1,
+          "cache_read_input_tokens": 6,
+          "cache_creation_input_tokens": 2
+         }
+        }
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+         "type": "fallback",
+         "from": {
+          "model": "claude-opus-5-5"
+         },
+         "to": {
+          "model": "claude-fallback-fictional"
+         },
+         "trigger": {
+          "type": "refusal"
+         }
+        }
+       }
+      ],
+      [
+       "content_block_stop",
+       {
+        "type": "content_block_stop",
+        "index": 0
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+         "type": "text",
+         "text": ""
+        }
+       }
+      ],
+      [
+       "ping",
+       {
+        "type": "ping"
+       }
+      ],
+      [
+       "content_block_delta",
+       {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+         "type": "text_delta",
+         "text": "Bản tóm tắt"
+        }
+       }
+      ],
+      [
+       "content_block_stop",
+       {
+        "type": "content_block_stop",
+        "index": 1
+       }
+      ],
+      [
+       "message_delta",
+       {
+        "type": "message_delta",
+        "delta": {
+         "stop_reason": "end_turn",
+         "stop_sequence": null
+        },
+        "usage": {
+         "output_tokens": 5
+        }
+       }
+      ],
+      [
+       "message_stop",
+       {
+        "type": "message_stop"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-refusal",
+   "tags": [
+    "stream",
+    "refusal"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "sse": [
+      [
+       "message_start",
+       {
+        "type": "message_start",
+        "message": {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "model": "claude-opus-5-5",
+         "content": [],
+         "stop_reason": null,
+         "stop_sequence": null,
+         "usage": {
+          "input_tokens": 10,
+          "output_tokens": 1,
+          "cache_read_input_tokens": 6,
+          "cache_creation_input_tokens": 2
+         }
+        }
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+         "type": "text",
+         "text": ""
+        }
+       }
+      ],
+      [
+       "ping",
+       {
+        "type": "ping"
+       }
+      ],
+      [
+       "content_block_stop",
+       {
+        "type": "content_block_stop",
+        "index": 0
+       }
+      ],
+      [
+       "message_delta",
+       {
+        "type": "message_delta",
+        "delta": {
+         "stop_reason": "refusal",
+         "stop_sequence": null
+        },
+        "usage": {
+         "output_tokens": 5
+        }
+       }
+      ],
+      [
+       "message_stop",
+       {
+        "type": "message_stop"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-max-tokens",
+   "tags": [
+    "stream",
+    "max-tokens"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "sse": [
+      [
+       "message_start",
+       {
+        "type": "message_start",
+        "message": {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "model": "claude-opus-5-5",
+         "content": [],
+         "stop_reason": null,
+         "stop_sequence": null,
+         "usage": {
+          "input_tokens": 10,
+          "output_tokens": 1,
+          "cache_read_input_tokens": 6,
+          "cache_creation_input_tokens": 2
+         }
+        }
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+         "type": "text",
+         "text": ""
+        }
+       }
+      ],
+      [
+       "ping",
+       {
+        "type": "ping"
+       }
+      ],
+      [
+       "content_block_delta",
+       {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+         "type": "text_delta",
+         "text": "cut"
+        }
+       }
+      ],
+      [
+       "content_block_stop",
+       {
+        "type": "content_block_stop",
+        "index": 0
+       }
+      ],
+      [
+       "message_delta",
+       {
+        "type": "message_delta",
+        "delta": {
+         "stop_reason": "max_tokens",
+         "stop_sequence": null
+        },
+        "usage": {
+         "output_tokens": 5
+        }
+       }
+      ],
+      [
+       "message_stop",
+       {
+        "type": "message_stop"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-error-event",
+   "tags": [
+    "stream",
+    "error-event"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 200,
+     "sse": [
+      [
+       "message_start",
+       {
+        "type": "message_start",
+        "message": {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "model": "claude-opus-5-5",
+         "content": [],
+         "stop_reason": null,
+         "stop_sequence": null,
+         "usage": {
+          "input_tokens": 10,
+          "output_tokens": 1,
+          "cache_read_input_tokens": 6,
+          "cache_creation_input_tokens": 2
+         }
+        }
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+         "type": "text",
+         "text": ""
+        }
+       }
+      ],
+      [
+       "ping",
+       {
+        "type": "ping"
+       }
+      ],
+      [
+       "content_block_delta",
+       {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+         "type": "text_delta",
+         "text": "half"
+        }
+       }
+      ],
+      [
+       "error",
+       {
+        "type": "error",
+        "error": {
+         "type": "overloaded_error",
+         "message": "Overloaded"
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-401",
+   "tags": [
+    "401"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 401,
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "authentication_error",
+       "message": "invalid x-api-key"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "summary-429-529-then-ok",
+   "tags": [
+    "retried",
+    "429",
+    "529"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 429,
+     "headers": {
+      "retry-after-ms": "10"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "rate_limit_error",
+       "message": "slow"
+      }
+     }
+    },
+    {
+     "status": 529,
+     "headers": {
+      "retry-after-ms": "10"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "overloaded_error",
+       "message": "Overloaded"
+      }
+     }
+    },
+    {
+     "status": 200,
+     "sse": [
+      [
+       "message_start",
+       {
+        "type": "message_start",
+        "message": {
+         "id": "msg_1",
+         "type": "message",
+         "role": "assistant",
+         "model": "claude-opus-5-5",
+         "content": [],
+         "stop_reason": null,
+         "stop_sequence": null,
+         "usage": {
+          "input_tokens": 10,
+          "output_tokens": 1,
+          "cache_read_input_tokens": 6,
+          "cache_creation_input_tokens": 2
+         }
+        }
+       }
+      ],
+      [
+       "content_block_start",
+       {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+         "type": "text",
+         "text": ""
+        }
+       }
+      ],
+      [
+       "ping",
+       {
+        "type": "ping"
+       }
+      ],
+      [
+       "content_block_delta",
+       {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+         "type": "text_delta",
+         "text": "ok"
+        }
+       }
+      ],
+      [
+       "content_block_stop",
+       {
+        "type": "content_block_stop",
+        "index": 0
+       }
+      ],
+      [
+       "message_delta",
+       {
+        "type": "message_delta",
+        "delta": {
+         "stop_reason": "end_turn",
+         "stop_sequence": null
+        },
+        "usage": {
+         "output_tokens": 5
+        }
+       }
+      ],
+      [
+       "message_stop",
+       {
+        "type": "message_stop"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary-500-three-times",
+   "tags": [
+    "retried",
+    "500"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "fake",
+   "server": [
+    {
+     "status": 500,
+     "headers": {
+      "retry-after-ms": "10"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "api_error",
+       "message": "boom"
+      }
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "retry-after-ms": "10"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "api_error",
+       "message": "boom"
+      }
+     }
+    },
+    {
+     "status": 500,
+     "headers": {
+      "retry-after-ms": "10"
+     },
+     "json": {
+      "type": "error",
+      "error": {
+       "type": "api_error",
+       "message": "boom"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "summary-unreachable",
+   "tags": [
+    "unreachable"
+   ],
+   "fn": "summary",
+   "provider": "anthropic",
+   "key": "test-key",
+   "env_key": null,
+   "model": "claude-opus-5-5",
+   "system": null,
+   "user": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "fast": null,
+   "timeout": null,
+   "base": "unreachable",
+   "server": []
+  }
+ ]
+}

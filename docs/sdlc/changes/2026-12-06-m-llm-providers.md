@@ -38,6 +38,8 @@ This change reads API keys (from the environment the caller hands it) and puts t
 
 | **Product lead's answers to the plan's three open points (Danh, 2026-12-06, plan approved):** (1) redirects are not followed (AC-009); (2) C31 ports only the summary's streamed Anthropic call at the call level, its prompt and fallback stay in C32; (3) Python exceptions that escape `mt/llm.py` become `Error::Unexpected` carrying Python's exception name and text, each with a Q8 ticket | Following redirects; porting the summary prompt here; friendly messages for escaped exceptions | The three recommendations of the plan, accepted as written |
 | **Build parked on the dependency (2026-12-06):** every `reqwest` release reaches the network through `hyper-util`'s `client` feature, which turns on `dep:tracing` unconditionally (hyper-util 0.1.21 `Cargo.toml`: `client = ["hyper/client", "dep:tracing", …]`). With `default-features = false` and `native-tls`, `Cargo.lock` gains `tracing` 0.1.44 and `tracing-core` (no `h2`, no `tracing/log` feature). The plan says stop and ask instead of adding an exception | Adding an exception on our own | Product lead to choose; see the state file's open question |
+| **Product lead's decision on `tracing` (Danh, 2026-12-06, option a):** `tracing` (beside Q5) is a direct dependency of mt-engine with features `max_level_off` and `release_max_level_off`, so every `tracing` event in the graph (hyper-util's included) is compiled out, as the `log` cap does for `log`; a test fails if `tracing-subscriber` or `tracing`'s `log` feature ever enters `Cargo.lock` or the feature graph. `reqwest` stays as planned (`default-features = false`, `native-tls`) and `h2` must stay absent. AC-010 reads accordingly: no `h2`, no `tracing-subscriber`, no `tracing/log`, `tracing` capped off | Allowing `tracing` uncapped; a hand-written HTTP client | The product lead's answer; the cap is the same class-level switch A2-3 chose for `log` |
+| **Product lead's decision on the trust anchor (Danh, 2026-12-06):** the new Base is `b0c9578` (the `origin/main` merged into this branch) | Keeping Base 9019272 | Diffs against Base then show only this change |
 
 **Proposals not asked for:** None.
 
@@ -52,7 +54,7 @@ This change reads API keys (from the environment the caller hands it) and puts t
 - **AC-007** `glossary` returns Python's text for no terms, a term kept as is, a translated term, several terms, and Vietnamese and symbol terms (tier 1, `llm.json`).
 - **AC-008** With a canary key and a logger capturing every target at `Trace`, across a reply, each error class, a timeout, a retry and a redirect: no log record, error message, `Debug` output of a public type or usage line holds the key in any form (plain, `Bearer <key>`, base64, hex) or the value of any environment variable read.
 - **AC-009** A redirect (301, 302, 307, 308) from a provider is not followed: the call fails with `{name} lỗi {code}` (Anthropic: `Anthropic API lỗi {code}: …`) and the redirect target receives no request.
-- **AC-010** `Cargo.lock` holds no `tracing` and no `h2` package, and mt-engine's `reqwest` dependency turns default features off.
+- **AC-010** `Cargo.lock` holds no `h2` and no `tracing-subscriber` package, `tracing`'s `log` feature is never on, mt-engine depends on `tracing` with `max_level_off` and `release_max_level_off`, and mt-engine's `reqwest` dependency turns default features off (product lead's decision on `tracing`, option a).
 - **AC-011** Rust tests named after `test_llm_deepseek_openrouter`, `test_summary_request` and `test_summary_other_providers` check the call part of each against fake servers: DeepSeek's `thinking` and OpenRouter's `reasoning` off on a fast call, asked again without them on a 400, the summary model kept when not fast, the 402 and 200-with-error messages; the summary call's `model`, `stream`, `fallbacks`, beta header and assembled text; OpenAI's and Gemini's bodies, auth headers, joined Gemini parts and the 401 message `Khoá Google …`.
 
 ## Acceptance tests
@@ -68,15 +70,15 @@ This change reads API keys (from the environment the caller hands it) and puts t
 | AC-007 | crates/mt-engine/tests/llm_table.rs › glossary_matches_python_golden | `cargo test -p mt-engine --test llm_table` |
 | AC-008 | crates/mt-engine/tests/llm_key_not_logged.rs › the_key_and_env_never_show | `cargo test -p mt-engine --test llm_key_not_logged` |
 | AC-009 | crates/mt-engine/tests/llm.rs › redirects_are_not_followed | `cargo test -p mt-engine --test llm` |
-| AC-010 | crates/mt-engine/tests/llm_key_not_logged.rs › no_tracing_or_h2_in_the_lock | `cargo test -p mt-engine --test llm_key_not_logged` |
+| AC-010 | crates/mt-engine/tests/llm_key_not_logged.rs › no_h2_and_tracing_compiled_out | `cargo test -p mt-engine --test llm_key_not_logged` |
 | AC-011 | crates/mt-engine/tests/llm_python.rs › test_llm_deepseek_openrouter, test_summary_request, test_summary_other_providers | `cargo test -p mt-engine --test llm_python` |
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — n/a: the app does not call the Rust module yet (C32); docs/parity/protocol.md gained "AI providers"
+- [x] Screenshots of every window a UI change touches — n/a: no UI
+- [x] build.bat still builds when dependencies, imports or assets change — n/a: build.bat packages the Python app, which is unchanged; the Rust workspace builds in verify (PASS)
+- [x] User guide notes any new meeting data sent to a third party — n/a: the same providers and fields as Python, nothing new sent
 
 ## Must never break
 
@@ -106,3 +108,32 @@ This change reads API keys (from the environment the caller hands it) and puts t
 ## Review
 
 <!-- Written once, in Review (S: at its review step). Keep it last: what's above it is fixed once Review starts. -->
+
+**What fired:** Security (`Risk: high`, secrets) and Code (`## Public Surface` not none, `Risk: high`). UI did not fire. Dependency audit: `cargo audit` and `cargo deny` are not installed on this machine, so it **did not run** (not a pass); the new crates are reqwest 0.13.5 (Q5) and tracing 0.1.44 (Danh's decision a), checked by hand for `h2`, `tracing-subscriber`, `tracing/log` (AC-010).
+
+**Round 1.**
+- Security (`sdlc:code-reviewer`, opus): FAIL on S1. S1 **high** (`url_type_known` quoted the whole URL, a base URL override included, in the `ValueError` that reaches the error and `usage.jsonl`; AC-008 checked only the key canaries), S2 medium (the golden harness could let the SDK read a real profile credential from the user's folders), S3 medium unconfirmed, S4–S6 low.
+- Code (built-in code review, my ratings, `code-reviewer-r1.md`): C1 rated high in the report, **re-rated medium** here (see Tickets), C2 medium bug (a non-streamed Anthropic body was read outside the retry loop: a stall became "Connection" and was not retried), C3 medium bug (no usage line when the key is missing: the SDK raises inside `with usage.Call`, checked by hand against SDK 2.15 with the home folders emptied), C4–C6 low bugs, C7 low, C8/C9 low (a doc line; doc comments on private items).
+- Fixed, test first: S1 (a non-empty override is never quoted; Python's text kept for an empty one, the golden's case; a scheme-less canary added to AC-008's secrets), S2 (the harness points HOME, USERPROFILE, APPDATA, LOCALAPPDATA, XDG_CONFIG_HOME at its temp folder; every `ANTHROPIC_*` was already deleted), C2 (`send` reads a buffered body inside the loop; `anthropic_chat_retries_a_stalled_body_as_a_timeout`), C3 (`auth()` inside the call; `anthropic_without_a_key_writes_its_usage_line`), C8, C9. Verify PASS (676 s).
+
+**Round 2 (closing check).** Security PASS (S1 and S2 closed, no new finding; `security-r2.md`). Code PASS (`code-reviewer-r2.md`): R2-1 medium not a bug, R2-2 medium and R2-4 medium unconfirmed, R2-3 low unconfirmed. R2-4 is **rejected**: SDK 2.15's `_calculate_retry_timeout` honours any positive `retry-after` up to 4294967 s (read in the installed `_base_client.py`), as the port does; the reviewer's 60 s cap is an older Stainless client. The Decisions row "at most 60 s" is stale on that point (the state's deviation on the SDK retry records the measured rule).
+
+**Tickets.**
+- C1: no proxy from Windows settings (urllib and httpx read the registry; reqwest's `system-proxy` feature would pull `windows-registry`, outside Q5). Re-rated medium because nothing calls `mt_engine::llm` until C32, and the merged Rust Soniox WebSocket ignores every proxy too: one cross-cutting proxy-parity gap. **Product lead decision needed before C32**: allow `windows-registry` through `system-proxy`, or read the registry through `windows` (Q5).
+- S3: reqwest reads `HTTP(S)_PROXY`/`NO_PROXY` from the process environment, outside the injected `Env` (Python does the same).
+- S4: no size cap on a reply body or the SSE stream (Python has none).
+- S5: a `retry-after` is honoured up to 49.7 days, as the SDK; C32 should give the summary a deadline.
+- S6 (+ round-2 note): a provider's error body is copied into the error and `usage.jsonl`; a hostile base URL could echo the key back (Python the same). C32 sanitises before showing.
+- C4: `error_detail` drops a `RecursionError` (deep JSON) to an empty detail; Python lets it through.
+- C5: an HTTP-date `retry-after` is ignored (the SDK waits until that date).
+- C6: SSE lines ending in a bare CR are not split (the SDK's decoder splits on CR too).
+- C7: `usage::feature`/`retry` are thread-local and read after awaits: C32 must poll on one thread (C09's design).
+- R2-1: the redacted `unknown url type` text for a non-empty override is a departure from Python's message (security over parity, S1); needs the product lead's approval row, no golden case covers it.
+- R2-2: a key with CR/LF gives `ValueError "Invalid header value"`; the SDK would retry and say "Connection error." (unconfirmed).
+- R2-3: a stalled error-status body on the last try gives `Error code: N`, where httpx would time out (unconfirmed).
+
+**Drift.** All in `## Deviations` of the state: Anthropic auth is `authorization: Bearer` and `anthropic-version: 2026-10-21` as SDK 2.15 sends them (the plan said `x-api-key`, `2023-06-01`); the SDK's retry wait has no 60 s cap; httpx also follows 307/308, tagged departure; `Error::Anthropic`, `ApiError`, `Message`, `anthropic_error`, `ANTHROPIC_CHAT_TIMEOUT` added to the public surface; `tracing` as a direct dependency (Danh's decision a); Base b0c9578.
+
+**Manual checks.** None owed by this change: no test or agent called a real provider; nothing in the app calls the module yet (C32).
+
+**Lessons filed:** a line in `docs/sdlc/recurring-defects.md` (a ported error text that quotes a configured value).

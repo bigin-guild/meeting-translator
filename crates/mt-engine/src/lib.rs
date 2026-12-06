@@ -1,6 +1,7 @@
 //! Session orchestration and network engines, ported from the Python `mt` modules.
 
 mod api_key;
+pub mod llm;
 #[cfg(feature = "openai")]
 pub mod openai_rt;
 pub mod session;
