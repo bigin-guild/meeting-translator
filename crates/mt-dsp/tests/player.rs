@@ -312,6 +312,27 @@ fn player_pacing_settings_keep_their_roles() {
     assert!((s - 7.5).abs() < 0.05, "{s}");
 }
 
+/// `Player.max_speed` set while it plays (`Session.set_catch_up`): read for each sentence that waited.
+#[test]
+fn player_max_speed_changed_live() {
+    let play = |set: f64| {
+        let (p, run, writes) = make(RATE, RATE, 1, Pacing::default());
+        p.set_max_speed(set);
+        for _ in 0..3 {
+            p.start_sentence(0);
+            p.write(&tone(RATE, 3.0, 220.0), 0);
+            p.end_sentence(0);
+        }
+        p.close(true);
+        run.run().expect("played");
+        frames(&writes, 1) as f64 / f64::from(RATE)
+    };
+    let sped = play(1.3);
+    assert!((sped - 9.0 / 1.3).abs() < 0.05, "caught up: {sped}");
+    let off = play(1.0);
+    assert!((off - 9.0).abs() < 0.01, "back to off: {off}");
+}
+
 #[test]
 fn player_plays_from_its_own_thread() {
     let (p, run, writes) = make(RATE, RATE, 1, paced(1.3, 0.0));

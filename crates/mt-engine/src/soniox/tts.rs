@@ -19,6 +19,7 @@ use tokio_tungstenite::tungstenite::{Error as WsError, Message};
 
 use super::client::{CLOSE_TIMEOUT, Count, Meter, Opening, Ws, lock, open, server_error};
 use super::truthy;
+use crate::ApiKey;
 
 pub const TTS_URL: &str = "wss://tts-rt.soniox.com/tts-websocket";
 pub const TTS_MODEL: &str = "tts-rt-v2";
@@ -106,7 +107,7 @@ struct Conn {
 
 struct Inner {
     server: TtsServer,
-    api_key: String,
+    api_key: ApiKey,
     language: String,
     voice: String,
     clock: Arc<dyn Fn() -> f64 + Send + Sync>,
@@ -237,7 +238,7 @@ impl Drop for Tts {
 impl Inner {
     async fn ensure(&self, conn: &mut Conn) -> Result<(), Fail> {
         if conn.ws.is_none() {
-            let ws = open(&self.server.url, &self.api_key)
+            let ws = open(&self.server.url, self.api_key.expose())
                 .await
                 .map_err(|e| match e {
                     Opening::TimedOut

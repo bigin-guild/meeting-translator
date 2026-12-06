@@ -31,6 +31,7 @@ use super::client::{
 use super::tracks::{Tracks, on_track};
 use super::tts::{Tts, TtsError, TtsServer};
 use super::{Output, Repair, RepairFn, TAIL_WORDS, tail_span};
+use crate::ApiKey;
 
 /// A speaker's pitch is logged again once it moved this much (Hz), or when the verdict changed.
 pub const PITCH_LOG_STEP_HZ: i64 = 5;
@@ -42,7 +43,7 @@ const MAX_CHARS: usize = 220;
 /// What `replayed` says when the line was not read, in Python's words.
 const VOICE_OFF: &str = "Giọng dịch của chiều Nói đang tắt.";
 const REPLAY_LOST: &str = "Mất kết nối giọng đọc, câu chưa được đọc vào cuộc họp.";
-const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.";
+pub(crate) const SPEAK_STOPPED: &str = "Chiều Nói đã dừng trước khi kịp đọc.";
 
 pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;
 pub type Clock = Arc<dyn Fn() -> f64 + Send + Sync>;
@@ -110,6 +111,18 @@ impl Replayers {
         lock(&self.0)
             .last()
             .is_some_and(|(_, tx)| tx.send(Item::Say(line)).is_ok())
+    }
+
+    /// As `replay`, with what resolves once the voice that took the line has ended: a line it was reading when it
+    /// stopped is cut without an answer.
+    pub fn replay_until_ended(
+        &self,
+        line: Line,
+    ) -> Option<impl Future<Output = ()> + Send + 'static> {
+        let takers = lock(&self.0);
+        let tx = takers.last()?.1.clone();
+        tx.send(Item::Say(line)).ok()?;
+        Some(async move { tx.closed().await })
     }
 
     /// No `speak` takes lines.
@@ -241,7 +254,7 @@ impl GenderSource for PitchSource {
 pub struct Speak {
     pub stt: Server,
     pub tts: TtsServer,
-    pub api_key: String,
+    pub api_key: ApiKey,
     /// What Soniox STT is asked; its `t0` is replaced by the time the first audio is fed.
     pub options: Options,
     /// One voice, or one per speaker (`"Daniel, Maya"`): the first is the voice otherwise.
@@ -260,7 +273,7 @@ pub struct Speak {
 /// A line read while no `speak` runs: a TTS connection of its own.
 pub struct ReplayOnce {
     pub tts: TtsServer,
-    pub api_key: String,
+    pub api_key: ApiKey,
     /// As `Speak::voice`: the first voice reads it.
     pub voice: String,
     pub clock: Clock,
@@ -859,9 +872,9 @@ impl Worker {
     }
 }
 
-/// A line read again in its own language for this stream only (`_replay`), answered by `replayed`: the line, or why
-/// it was not read. A Soniox error is the answer; another TTS failure is returned.
-async fn replay(tts: &Tts, live: &Live, emit: &Emit, line: Line) -> Result<(), TtsError> {
+/// A line read again on `tts` in its own language for this stream only (`_replay`), answered by `replayed`: the line,
+/// or why it was not read. A Soniox error is the answer; another TTS failure is returned.
+pub async fn replay(tts: &Tts, live: &Live, emit: &Emit, line: Line) -> Result<(), TtsError> {
     let Line { text, lang, token } = line;
     let answer = if !live.voice {
         Replayed::Failed {
@@ -895,7 +908,7 @@ pub async fn replay_once(
     let tts_emit = Arc::clone(&emit);
     let tts = Tts::new(
         cfg.tts,
-        &cfg.api_key,
+        cfg.api_key.expose(),
         &line.lang,
         Voices::new(&cfg.voice).main(),
         cfg.clock,
@@ -959,7 +972,7 @@ type Running<'a> = Pin<Box<dyn Future<Output = (usize, Result<(), ClientError>)>
 /// What every STT connection of one `speak` shares.
 struct Dial<'a> {
     stt: &'a Server,
-    api_key: &'a str,
+    api_key: &'a ApiKey,
     clock: &'a Clock,
     tap: &'a Tap,
 }
@@ -991,7 +1004,7 @@ impl<'a> Dial<'a> {
             };
             let r = translate(
                 stt,
-                api_key,
+                api_key.expose(),
                 options,
                 chunks,
                 &**clock,
@@ -1073,7 +1086,7 @@ where
     let tts_emit = Arc::clone(&emit);
     let main = Arc::new(Tts::new(
         tts.clone(),
-        &api_key,
+        api_key.expose(),
         &langs.1,
         &main_voice,
         Arc::clone(&clock),
@@ -1089,7 +1102,7 @@ where
                 let emit = Arc::clone(&emit);
                 Arc::new(Tts::new(
                     tts.clone(),
-                    &api_key,
+                    api_key.expose(),
                     lang,
                     &main_voice,
                     Arc::clone(&clock),

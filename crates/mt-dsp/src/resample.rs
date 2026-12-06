@@ -5,6 +5,7 @@ use soxr_sys as sys;
 use std::ffi::CStr;
 use std::fmt;
 use std::ptr;
+use std::sync::{PoisonError, RwLock, RwLockReadGuard};
 
 /// A rate libsoxr cannot convert, or an error libsoxr reports.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,6 +94,15 @@ unsafe impl Send for Soxr {}
 
 const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
 
+// libsoxr shares one FFT table across the process and grows it, without a lock (its lock needs OpenMP, which soxr-sys
+// doesn't build with), when soxr_create meets a longer FFT than any before; soxr_process only reads it. Creating
+// therefore excludes processing; processing runs in parallel. soxr_delay and soxr_delete never touch the table.
+static FFT_TABLE: RwLock<()> = RwLock::new(());
+
+fn reading() -> RwLockReadGuard<'static, ()> {
+    FFT_TABLE.read().unwrap_or_else(PoisonError::into_inner)
+}
+
 fn error(e: sys::soxr_error_t) -> ResampleError {
     // SAFETY: libsoxr's errors are static NUL-terminated strings.
     ResampleError(unsafe { CStr::from_ptr(e) }.to_string_lossy().into_owned())
@@ -130,6 +140,7 @@ impl Soxr {
         let mut err: sys::soxr_error_t = ptr::null();
         // SAFETY: the specs outlive the call; soxr_create copies them. A null runtime spec is its default, as Python's.
         let handle = unsafe {
+            let _table = FFT_TABLE.write().unwrap_or_else(PoisonError::into_inner);
             let q = sys::soxr_quality_spec(4 /* SOXR_HQ */, 0);
             sys::soxr_create(a, b, 1, &mut err, &io, &q, ptr::null())
         };
@@ -210,6 +221,7 @@ impl Soxr {
         let mut y = vec![0f32; room];
         let mut done = 0usize;
         let (ip, il) = input.map_or((ptr::null(), 0), |x| (x.as_ptr().cast(), x.len()));
+        let _table = reading();
         // SAFETY: `ip` is null or points at `il` samples of the type the handle was created for; `y` has room for
         // `room` floats.
         let e = unsafe {

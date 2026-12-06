@@ -3,7 +3,7 @@ type: decision
 title: API keys live in Windows Credential Manager; .env is an override
 description: Where API keys are stored, how they're loaded, and what must never contain them.
 tags: [security, keys, sensitive]
-updated: 2026-12-03
+updated: 2026-12-06
 ---
 
 # API keys live in Windows Credential Manager
@@ -17,6 +17,9 @@ Users paste keys (Soniox, plus optional OpenAI, Anthropic, Gemini, DeepSeek, Ope
 - Keys are stored by `mt/keystore.py` in Credential Manager under the prefix `MeetingTranslator/`, never in settings.json.
 - At start-up they are loaded into `os.environ` only when the variable is missing, so a `.env` file wins (for development and the CLI).
 - All providers read keys from `os.environ` (mt/llm.py, mt/mishear.py, mt/linetrans.py).
+- The Rust port reads and writes the same entries: `mt_platform::WinKeyStore` (`crates/mt-platform/src/win/keys.rs`) calls the Credential Manager API directly with Python's fields (target `MeetingTranslator/<NAME>`, generic, local-machine persistence, user name `<NAME>`, UTF-8 blob), so either app reads keys the other saved. `mt_platform::load_into_env` fills only variables that are missing or empty and refuses a stored value with NUL; no Rust app calls it yet: the app that does is to call it at start-up, before spawning threads, and owns the process environment. Not `keyring`: its Windows defaults (UTF-16 blob, `user.service` target, enterprise persistence) differ from Python's entry.
+- Credential Manager can lose an entry written while another thread of the same process writes or deletes one (seen about 1 run in 3 with 8 threads), so `WinKeyStore` takes a process-wide lock around every call. Two processes (the Python and Rust apps) saving at the same moment are not covered.
+- Rust tests touch only fake entries `MeetingTranslator/MT_RUST_TEST_DELETE_ME*` and delete them, even on failure.
 
 ## Alternatives considered
 Keys in settings.json, or a `.env` beside the exe: plain-text secrets in files users share or back up.
@@ -28,7 +31,7 @@ Keys in settings.json, or a `.env` beside the exe: plain-text secrets in files u
 - `.env` is git-ignored; `.env.example` holds placeholders only. main.py and app.py each parse `.env` on their own.
 - Meeting audio and text go to third-party services; users should check their NDA (README Limitations).
 
-Sources: mt/keystore.py, app.py (key loading), README, docs/user-guide.md.
+Sources: mt/keystore.py, crates/mt-platform/src/keys.rs, crates/mt-platform/src/win/keys.rs, app.py (key loading), README, docs/user-guide.md.
 
 ## Related
 - [../conventions/error-handling-and-logging.md](../conventions/error-handling-and-logging.md)

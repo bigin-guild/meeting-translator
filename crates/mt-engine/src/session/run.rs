@@ -5,15 +5,16 @@ use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, Once, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread;
 use std::time::Duration;
 
 use futures_util::{FutureExt, StreamExt, stream};
 use mt_core::echoguard::EchoGuard;
-use mt_core::events::{Direction, Event, Played};
+use mt_core::events::{Direction, Event, Played, ReplayToken, Replayed};
+use mt_core::voices::Voices;
 use mt_dsp::echo::Reference;
-use mt_dsp::{OwnVoice, Pacing, Player, Resampler, Sink, Translating};
+use mt_dsp::{OwnVoice, Pacing, Player, Sink, Translating};
 use mt_platform::device::{cable_input, cable_key, same_device};
 use mt_platform::process::MEETING_APPS;
 use mt_platform::{
@@ -32,12 +33,14 @@ use super::{
     cable_watch, finalize_on_pause, finish, follow_default, mark_finalize, metered, on_demand,
     own_voice_gate, recorded, with_fallback,
 };
+use crate::ApiKey;
 use crate::soniox::Repair;
 use crate::soniox::client::{AudioError, Count, Meter, Options, Server};
 use crate::soniox::speak::{
-    Echo, Emit, Flush, Live, OnTokens, PitchSource, Replayers, Speak, speak,
+    Echo, Emit, Flush, Line, Live, OnTokens, PitchSource, ReplayOnce, Replayers, SPEAK_STOPPED,
+    Speak, replay, replay_once, speak,
 };
-use crate::soniox::tts::{OUT_RATE, TtsServer};
+use crate::soniox::tts::{OUT_RATE, Tts, TtsServer};
 
 /// `on_event(direction, event)`, called from the session's thread and the player's.
 pub type OnEvent = Arc<dyn Fn(Direction, Event) + Send + Sync>;
@@ -46,6 +49,8 @@ const OWN_VOICE_NEEDS_OUT: &str =
     "Giọng thật cần chọn nơi phát (CABLE Input) ở tab Thiết bị, mục “Phát giọng dịch vào”.";
 /// How long `shutdown` waits for the runs to close what they opened.
 const SHUTDOWN_WAIT: Duration = Duration::from_secs(5);
+const NOT_RUNNING: &str =
+    "Chiều Nói không chạy, hoặc chưa chọn nơi phát giọng dịch (tab Thiết bị).";
 /// How long a run's cleanup waits for its captures to close their devices (a read takes about 100 ms).
 const CAPTURE_CLOSE_WAIT: Duration = Duration::from_secs(2);
 
@@ -110,7 +115,7 @@ impl Platform {
 }
 
 struct Ctx {
-    api_key: String,
+    api_key: ApiKey,
     stt: Server,
     tts: TtsServer,
     platform: Platform,
@@ -118,6 +123,23 @@ struct Ctx {
     on_event: OnEvent,
     /// What the Listen direction recognized: the Speak direction drops it when the mic hears it again.
     echo_guard: Arc<EchoGuard>,
+    /// Lines read outside `speak`, of either direction: one at a time.
+    replay_lock: tokio::sync::Mutex<()>,
+    answers: Answers,
+}
+
+/// What a line read again needs of a direction's run while its voice may play (Python's `plans`, `players` and
+/// `replay_tts`).
+#[derive(Clone)]
+struct Replay {
+    live: Arc<Mutex<Live>>,
+    voice: String,
+    /// The run's `speak` that takes lines, when one runs.
+    replayers: Replayers,
+    /// Push-to-talk: the connection kept open for lines read between presses.
+    warm: Option<Arc<Tts>>,
+    /// Onto the direction's player (`_replay_emit`).
+    emit: Emit,
 }
 
 struct Run {
@@ -133,6 +155,7 @@ pub struct Session {
     // each direction's voice while it may play: an old run clears it only when it ends, before the next run opens its
     // own (Python's `players`)
     players: [Arc<Mutex<Option<Player>>>; 2],
+    replays: [Arc<Mutex<Option<Replay>>>; 2],
     stop: Mutex<Option<oneshot::Sender<()>>>,
     thread: Mutex<Option<thread::JoinHandle<()>>>,
     thread_id: thread::ThreadId,
@@ -154,7 +177,6 @@ impl Session {
         clock: Clock,
         on_event: OnEvent,
     ) -> io::Result<Session> {
-        warm_soxr();
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?;
@@ -172,17 +194,23 @@ impl Session {
         Ok(Session {
             thread_id,
             ctx: Arc::new(Ctx {
-                api_key: api_key.to_string(),
+                api_key: api_key.into(),
                 stt,
                 tts,
                 platform,
                 clock,
+                answers: Answers {
+                    asked: Arc::default(),
+                    on_event: on_event.clone(),
+                },
                 on_event,
                 echo_guard: Arc::default(),
+                replay_lock: tokio::sync::Mutex::new(()),
             }),
             handle,
             runs: Mutex::default(),
             players: Default::default(),
+            replays: Default::default(),
             stop: Mutex::new(Some(stop)),
             thread: Mutex::new(Some(thread)),
         })
@@ -206,6 +234,7 @@ impl Session {
             previous,
             cancel.clone(),
             self.players[slot(dir)].clone(),
+            self.replays[slot(dir)].clone(),
         ));
         runs[slot(dir)] = Some(Run { cancel, task });
     }
@@ -221,6 +250,65 @@ impl Session {
         lock(&self.players[slot(dir)])
             .as_ref()
             .is_some_and(Player::active)
+    }
+
+    /// Reads `text` into the meeting in `lang` with this direction's voice, after the sentence being read; answered by
+    /// `replayed`.
+    pub fn replay(&self, dir: Direction, text: &str, lang: &str, token: ReplayToken) {
+        let target = if self.running(dir) {
+            lock(&self.replays[slot(dir)]).clone()
+        } else {
+            None
+        };
+        let line = Line {
+            text: text.into(),
+            lang: lang.into(),
+            token,
+        };
+        let ctx = self.ctx.clone();
+        // every event on the session's thread, as Python's `call_soon_threadsafe`: the caller's own handler is never
+        // re-entered. Handing the line to a running worker says nothing, so it is done here, in order.
+        let Some(target) = target else {
+            self.handle.spawn(async move {
+                let error = NOT_RUNNING.into();
+                let token = line.token;
+                (ctx.on_event)(dir, Event::Replayed(Replayed::Failed { token, error }));
+            });
+            return;
+        };
+        // answered once, by whoever reads it, or when its reader ends without answering (a worker stopped while
+        // reading it, the session shut down): the window never waits for it forever
+        let mut pending = ctx.answers.ask(dir, line.token.clone());
+        let ended = target.replayers.replay_until_ended(line.clone());
+        self.handle.spawn(async move {
+            match ended {
+                Some(ended) => {
+                    tokio::select! {
+                        _ = ended => {}
+                        _ = &mut pending.answered => {}
+                    }
+                }
+                // push-to-talk between presses: nothing is reading
+                None => replay_alone(&ctx, target, line).await,
+            }
+            drop(pending);
+        });
+    }
+
+    /// The fastest catch-up tempo of every voice playing now.
+    pub fn set_catch_up(&self, value: f64) {
+        for p in &self.players {
+            if let Some(p) = lock(p).as_ref() {
+                p.set_max_speed(value);
+            }
+        }
+    }
+
+    /// The translated-voice volume of this direction (1.0 = as synthesized).
+    pub fn set_voice_gain(&self, dir: Direction, value: f64) {
+        if let Some(p) = lock(&self.players[slot(dir)]).as_ref() {
+            p.set_gain(value);
+        }
     }
 
     /// The guard the Listen direction feeds and the Speak direction asks, for the transcript and the echo gate.
@@ -274,16 +362,110 @@ impl Drop for Session {
     }
 }
 
-/// libsoxr builds its FFT cache on first use without a lock, and a run resamples on several threads at once (the
-/// player's, the recorder's, the relay's): the cache is built once, here, before any of them starts.
-fn warm_soxr() {
-    static WARM: Once = Once::new();
-    WARM.call_once(|| {
-        if let Ok(mut r) = Resampler::new(48_000, 1, 16_000) {
-            let _ = r.process(&[0; 9600]);
-            let _ = r.flush();
+/// A line read while no `speak` takes lines: on the connection the run keeps open for it, else on one of its own (a new
+/// one each time costs about 1 s more, measured 2026-11-28).
+async fn replay_alone(ctx: &Ctx, target: Replay, line: Line) {
+    let _one = ctx.replay_lock.lock().await;
+    let live = lock(&target.live).clone();
+    let token = line.token.clone();
+    let done = match &target.warm {
+        Some(tts) => replay(tts, &live, &target.emit, line).await,
+        None => {
+            let cfg = ReplayOnce {
+                tts: ctx.tts.clone(),
+                api_key: ctx.api_key.clone(),
+                voice: target.voice.clone(),
+                clock: ctx.clock.clone(),
+            };
+            replay_once(cfg, &live, line, Box::new(NoMeter), target.emit.clone()).await
         }
-    });
+    };
+    if let Err(e) = done {
+        let error = e.to_string();
+        (target.emit)(Event::Replayed(Replayed::Failed { token, error }));
+    }
+}
+
+/// The lines asked for and not answered yet. `replayed` goes to `on_event` itself, also after its run's `stopped`
+/// (as Python), and once per line: a second answer is dropped.
+#[derive(Clone)]
+struct Answers {
+    asked: Arc<Mutex<Vec<Asked>>>,
+    on_event: OnEvent,
+}
+
+/// A line asked for, and who waits for its answer.
+type Asked = (Direction, ReplayToken, oneshot::Sender<()>);
+
+impl Answers {
+    fn ask(&self, dir: Direction, token: ReplayToken) -> Pending {
+        let (tx, answered) = oneshot::channel();
+        lock(&self.asked).push((dir, token.clone(), tx));
+        Pending {
+            answers: self.clone(),
+            dir,
+            token,
+            answered,
+        }
+    }
+
+    fn answer(&self, dir: Direction, r: Replayed) {
+        let token = match &r {
+            Replayed::Read { token, .. } | Replayed::Failed { token, .. } => token,
+        };
+        let asked = {
+            let mut asked = lock(&self.asked);
+            let at = asked.iter().position(|(d, t, _)| *d == dir && t == token);
+            at.map(|i| asked.remove(i))
+        };
+        if let Some((_, _, answered)) = asked {
+            (self.on_event)(dir, Event::Replayed(r));
+            let _ = answered.send(());
+        }
+    }
+}
+
+/// A line asked for: when it is let go unanswered, answered that it was not read.
+struct Pending {
+    answers: Answers,
+    dir: Direction,
+    token: ReplayToken,
+    /// Resolves once the line is answered.
+    answered: oneshot::Receiver<()>,
+}
+
+impl Drop for Pending {
+    fn drop(&mut self) {
+        let token = self.token.clone();
+        let error = SPEAK_STOPPED.into();
+        self.answers
+            .answer(self.dir, Replayed::Failed { token, error });
+    }
+}
+
+/// The sentences each player track is about to play, in order: the `played` event says which one went out.
+type Playing = Arc<Mutex<HashMap<u64, VecDeque<String>>>>;
+
+/// What a TTS reading a line outside `speak` emits, onto the direction's player (`_replay_emit`): its `played` event
+/// names the sentence, as for every sentence of the run; `replayed` goes to [`Answers`].
+fn replay_emit(
+    player: Player,
+    playing: Playing,
+    ev: Emit,
+    answers: Answers,
+    dir: Direction,
+) -> Emit {
+    Arc::new(move |e| match e {
+        Event::Replayed(r) => answers.answer(dir, r),
+        Event::Audio { pcm, .. } => player.write(&pcm16(&pcm), 0),
+        Event::TtsStart { text, .. } => {
+            lock(&playing).entry(0).or_default().push_back(text.clone());
+            player.start_sentence(0);
+            ev(Event::Speaking(text));
+        }
+        Event::TtsEnd { .. } => player.end_sentence(0),
+        e => ev(e),
+    })
 }
 
 /// Nothing is counted: usage records come with the `usage` port.
@@ -335,11 +517,17 @@ struct Opened {
     relay: Option<Arc<Relay>>,
     follow: Option<JoinHandle<()>>,
     passthrough: Option<Passthrough>,
+    /// What a line read again needs, while the voice may play.
+    replay: Arc<Mutex<Option<Replay>>>,
+    /// Push-to-talk: the TTS connection kept open for lines read between presses.
+    warm: Option<Arc<Tts>>,
 }
 
 impl Drop for Opened {
     // Only when the run did not reach its cleanup (its task dropped by the runtime): nothing may stay open.
     fn drop(&mut self) {
+        lock(&self.replay).take();
+        self.warm.take();
         lock(&self.speaking).take();
         if let Some(f) = self.follow.take() {
             f.abort();
@@ -429,6 +617,7 @@ async fn run(
     previous: Option<JoinHandle<()>>,
     cancel: Cancel,
     speaking: Arc<Mutex<Option<Player>>>,
+    replay: Arc<Mutex<Option<Replay>>>,
 ) {
     if let Some(p) = previous {
         let _ = p.await; // the old run releases its devices first
@@ -446,6 +635,7 @@ async fn run(
     let ev = ending.emit();
     let mut opened = Opened::default();
     opened.speaking = speaking;
+    opened.replay = replay;
     let captures = Captures::default();
     let work = AssertUnwindSafe(body(&ctx, dir, &mut plan, &mut opened, &captures, &ev));
     match cancel.run(work.catch_unwind()).await {
@@ -466,6 +656,10 @@ async fn run(
     }
     if let Some(relay) = opened.relay.take() {
         finish(move || relay.close()).await;
+    }
+    lock(&opened.replay).take();
+    if let Some(tts) = opened.warm.take() {
+        tts.close().await;
     }
     lock(&opened.speaking).take();
     if let Some(voice) = opened.voice.take() {
@@ -641,8 +835,7 @@ async fn body(
     }
 
     let player = opened.voice.as_ref().map(|v| v.player.clone());
-    // the sentences each player track is about to play, in order: the `played` event says which one went out
-    let playing: Arc<Mutex<HashMap<u64, VecDeque<String>>>> = Arc::default();
+    let playing: Playing = Arc::default();
     if let Some(p) = &player {
         let (playing, ev, clock) = (playing.clone(), ev.clone(), clock.clone());
         p.set_on_played(Some(Box::new(move |track, tempo, at| {
@@ -658,6 +851,34 @@ async fn body(
                 delay: round3((at - clock()).max(0.0)),
             }));
         })));
+    }
+    let replayers = Replayers::default();
+    if let Some(p) = &player {
+        let answers = ctx.answers.clone();
+        let emit = replay_emit(p.clone(), playing.clone(), ev.clone(), answers, dir);
+        if plan.ptt.is_some() {
+            // lines read again between presses: on a connection already open
+            let voice = Voices::new(&plan.voice_name).main().to_string();
+            let tts_emit = emit.clone();
+            let tts = Arc::new(Tts::new(
+                ctx.tts.clone(),
+                ctx.api_key.expose(),
+                &plan.dst,
+                &voice,
+                clock.clone(),
+                Box::new(NoMeter),
+                Box::new(move |e| tts_emit(e)),
+            ));
+            tts.start(); // keep-alives only (not billed) until a line is read
+            opened.warm = Some(tts);
+        }
+        *lock(&opened.replay) = Some(Replay {
+            live: plan.live.clone(),
+            voice: plan.voice_name.clone(),
+            replayers: replayers.clone(),
+            warm: opened.warm.clone(),
+            emit,
+        });
     }
 
     // the languages the app was last told of: with push-to-talk a press opens its own connection in `Live::langs`, a
@@ -754,8 +975,13 @@ async fn body(
         Arc::new(move |text: &str, span| guard.is_echo(text, clock(), false, None, span)) as Echo
     });
     let emit: Emit = {
-        let (self_heard, clock) = (self_heard.clone(), clock.clone());
+        let (self_heard, clock, answers) = (self_heard.clone(), clock.clone(), ctx.answers.clone());
         Arc::new(move |e: Event| {
+            // also when the worker reading the line retires after `stopped`
+            if let Event::Replayed(r) = e {
+                answers.answer(dir, r);
+                return;
+            }
             if listen && self_heard.load(Ordering::SeqCst) {
                 let hearing = matches!(e, Event::Same(_) | Event::SamePartial(_))
                     && player
@@ -858,6 +1084,7 @@ async fn body(
             diarize: plan.diarize,
             repair: plan.repair.take(),
             live: plan.live.clone(),
+            replayers,
             shown,
             translating,
             failed: AtomicBool::new(false),
@@ -918,7 +1145,7 @@ async fn body(
         voice: plan.voice_name.clone(),
         flush: Flush::default(),
         live: plan.live.clone(),
-        replayers: Replayers::default(),
+        replayers,
         clock,
         echo,
         on_tokens: Some(on_tokens),
@@ -947,6 +1174,8 @@ struct Press<'a> {
     diarize: bool,
     repair: Option<Repair>,
     live: Arc<Mutex<Live>>,
+    /// The run's: a line asked for during a press is read by its voice.
+    replayers: Replayers,
     shown: Arc<Mutex<(String, String)>>,
     translating: Arc<Mutex<Translating>>,
     /// The last press failed: the next one that works says `started` again.
@@ -973,7 +1202,7 @@ impl Press<'_> {
             voice: self.voice.clone(),
             flush: Flush::default(),
             live: self.live.clone(),
-            replayers: Replayers::default(),
+            replayers: self.replayers.clone(),
             clock: self.ctx.clock.clone(),
             echo: self.echo.clone(),
             on_tokens: Some(self.on_tokens.clone()),
