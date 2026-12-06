@@ -536,8 +536,17 @@ async fn dropping_speak_while_voices_are_synthesized_closes_everything_at_once()
         .await
     });
     tokio::time::sleep(Duration::from_millis(400)).await;
-    assert!(s.tts.open.load(Ordering::SeqCst) > 0);
-    assert!(s.tts.asked.load(Ordering::SeqCst) > 0);
+    // a busy machine takes longer to get as far as asking for a voice
+    let began = Instant::now();
+    while s.tts.open.load(Ordering::SeqCst) == 0 || s.tts.asked.load(Ordering::SeqCst) == 0 {
+        assert!(
+            began.elapsed() < Duration::from_secs(20),
+            "no voice is being synthesized: {} TTS connections, {} sentences asked for",
+            s.tts.open.load(Ordering::SeqCst),
+            s.tts.asked.load(Ordering::SeqCst)
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
     let t0 = Instant::now();
     task.abort();
     let _ = task.await;

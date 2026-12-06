@@ -1,0 +1,30 @@
+{
+ "scenarios": [
+  {"id": "from-test-no-compound", "ops": [["start", 101, "ms-teams.exe"], ["apply", 0.3, "all"], ["start", 102, "ms-teams.exe"], ["apply", 0.3, "all"], ["apply", 0.3, "all"], ["apply", 0.3, "all"], ["restore"]]},
+  {"id": "from-test-closed-while-lowered", "ops": [["start", 101, "ms-teams.exe"], ["start", 102, "ms-teams.exe"], ["apply", 0.3, "all"], ["stop", 101], ["stop", 102], ["restore"], ["start", 103, "ms-teams.exe"], ["restore"]]},
+  {"id": "from-test-own-program", "ops": [["start", 201, "python.exe"], ["start", 103, "ms-teams.exe"], ["apply", 0.3, "all"], ["restore"]]},
+  {"id": "own-pid-session", "ops": [["start", 1, "python.exe"], ["start", 103, "ms-teams.exe"], ["apply", 0.3, "all"], ["restore"]]},
+  {"id": "from-test-user-changed", "ops": [["start", 103, "ms-teams.exe"], ["apply", 0.3, "all"], ["set", 103, 0.6], ["restore"]]},
+  {"id": "from-test-only-matching", "ops": [["start", 301, "msedgewebview2.exe"], ["start", 302, "msedgewebview2.exe"], ["set", 302, 0.8], ["apply", 0.3, [301]], ["restore"]]},
+  {"id": "unmatched-later", "ops": [["start", 301, "zoom.exe"], ["apply", 0.5, [301]], ["apply", 0.5, []], ["apply", 1.0, "all"]]},
+  {"id": "from-test-crash-recover", "ops": [["start", 103, "ms-teams.exe"], ["apply", 0.3, "all"], ["recover"]]},
+  {"id": "from-test-old-format", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"103\": 1.0}"], ["recover"]]},
+  {"id": "level-changes", "ops": [["start", 103, "ms-teams.exe"], ["apply", 0.3, "all"], ["apply", 0.5, "all"], ["apply", 0.5, "all"], ["set", 103, 0.7], ["restore"]]},
+  {"id": "level-changes-then-crash", "ops": [["start", 103, "ms-teams.exe"], ["apply", 0.3, "all"], ["apply", 0.5, "all"], ["stop", 103], ["start", 104, "ms-teams.exe"], ["recover"]]},
+  {"id": "full-level-nothing-saved", "ops": [["start", 103, "ms-teams.exe"], ["apply", 1.0, "all"], ["restore"], ["recover"]]},
+  {"id": "pending-across-a-crash", "ops": [["start", 103, "ms-teams.exe"], ["start", 104, "zoom.exe"], ["apply", 0.25, "all"], ["stop", 104], ["restore"], ["recover"], ["start", 105, "zoom.exe"], ["recover"]]},
+  {"id": "any-in-new-format", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"ms-teams.exe\": [1.0, [\"any\"]]}"], ["recover"]]},
+  {"id": "old-format-not-seen", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["proc", 500, "slack.exe"], ["file", "{\"103\": 1.0, \"500\": 0.8}"], ["recover"], ["start", 501, "slack.exe"], ["recover"]]},
+  {"id": "old-format-pid-not-running", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"999\": 1.0}"], ["recover"]]},
+  {"id": "old-and-new-same-program", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"103\": 0.5, \"ms-teams.exe\": [1.0, [0.3]]}"], ["recover"], ["set", 103, 0.3], ["file", "{\"ms-teams.exe\": [0.9, [0.3]], \"103\": 0.5}"], ["recover"]]},
+  {"id": "old-format-two-pids-document-order", "ops": [["start", 104, "ms-teams.exe"], ["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"104\": 0.9, \"103\": 0.6}"], ["recover"]]},
+  {"id": "malformed-json", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"ms-teams.exe\": [1.0, [0.3]"], ["recover"]]},
+  {"id": "not-an-object", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "[[1.0, [0.3]]]"], ["recover"], ["file", "\"ms-teams.exe\""], ["recover"], ["file", ""], ["recover"]]},
+  {"id": "empty-object", "ops": [["start", 103, "ms-teams.exe"], ["file", "{}"], ["recover"]]},
+  {"id": "bad-entries", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["start", 104, "slack.exe"], ["set", 104, 0.27], ["start", 105, "zoom.exe"], ["set", 105, 0.2], ["file", "{\"ms-teams.exe\": [1.0], \"zoom.exe\": [null, [0.2]], \"slack.exe\": [\"0.9\", [0.27, \"0.3\"]], \"x\": 3, \"lark.exe\": [1.0, {}], \"+103\": 1.0, \"discord.exe\": [1.0, [0.5], 3]}"], ["recover"]]},
+  {"id": "key-case-and-number-kinds", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["start", 104, "zoom.exe"], ["set", 104, 1], ["file", "{\"MS-Teams.EXE\": [true, [0.3]], \"zoom.exe\": [0.5, [1, \" 1e0 \"]]}"], ["recover"]]},
+  {"id": "nan-original", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.3], ["file", "{\"ms-teams.exe\": [NaN, [0.3]]}"], ["recover"]]},
+  {"id": "original-above-one", "ops": [["start", 103, "ms-teams.exe"], ["set", 103, 0.6], ["file", "{\"ms-teams.exe\": [2.0, [0.6]]}"], ["recover"]]},
+  {"id": "recover-without-file", "ops": [["start", 103, "ms-teams.exe"], ["recover"], ["apply", 0.4, [103]], ["stop", 103], ["recover"]]}
+ ]
+}

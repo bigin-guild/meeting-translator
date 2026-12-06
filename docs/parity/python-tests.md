@@ -63,7 +63,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_llm_deepseek_openrouter` | DeepSeek and OpenRouter: reasoning off for fast calls, asked again without it when refused, errors | F-45 | rust | mt-engine | 3 | C31 |
 | `tests/app_test.py › test_process_capture_init_failure_releases_interfaces` | A failed per-app capture start releases its COM interfaces | F-03 | rust | mt-platform | test | C25 |
 | `tests/app_test.py › test_process_capture` | Real per-process loopback hears a child's tone; excluding ourselves too (skips without VB-Cable) | F-03 | rust | mt-platform | test, manual | C25 |
-| `tests/app_test.py › test_process_capture_keeps_up` | The per-app capture reader drains often enough that the stream is as long as the wall clock | F-03 | rust | mt-platform | test | C25 |
+| `tests/app_test.py › test_process_capture_keeps_up` | The per-app capture reader drains often enough that the whole stream arrives | F-03 | rust | mt-platform | test | C25 |
 | `tests/app_test.py › test_cancel_once` | Stop then Start quickly cancels a run once; devices are not left open | F-01 | rust | mt-engine | test | C33 |
 | `tests/app_test.py › test_on_demand` | Push-to-translate connects per press with the audio from just before it and a short tail | F-11 | rust | mt-engine | test | C33 |
 | `tests/app_test.py › test_caption_speakers` | Each caption line knows its speaker; a label shows at a speaker change once two have spoken, not when off | F-32 | rust | mt-core | 1 | C07 (model; the drawing goes to UI) |
@@ -123,6 +123,9 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_mic_router` | Only meeting apps get the cable as their input; moved when the cable changes; restore and recovery | F-12 | rust | mt-platform | test | C28 |
 | `tests/app_test.py › test_mixer_peaks` | `volume.peaks()` sees an app playing (real Windows mixer; skips without it) | F-26 | rust | mt-platform | test, manual | C27 |
 | `tests/app_test.py › test_echo_cancel` | Our voice in the speaker loopback (delayed, resampled, quieter) is subtracted; the meeting stays | F-05 | rust | mt-dsp | 4 | C22 |
+| `tests/app_test.py › test_timed_tests_ignore_the_machine` | Added after the tag: the Python tests of timed behaviour keep their verdict when the machine's clock and sleeps stall | — | drop-tool | — | — | — |
+| `tests/app_test.py › test_m1_latency_compares_two_runs` | Added after the tag: `tools/m1_latency.py` finds a WAV's sentences and compares two speak logs' latency per sentence, median, p90 and difference | — | drop-tool | — | — | — |
+| `tests/app_test.py › test_m1_latency_refuses_unusable_logs` | Added after the tag: `tools/m1_latency.py` ends with a clear message and exit 2 on an empty, voiceless, broken or missing log and a silent WAV | — | drop-tool | — | — | — |
 | `tests/app_test.py › test_finalize_on_pause` | A short pause after speech sends one finalize; silence before speech or a long pause sends nothing | F-20 | rust | mt-engine | test | C33 |
 | `tests/app_test.py › test_typer` | The overlay's word-by-word reveal never changes or removes words on screen; `Captions` moves a finished sentence into the history and leaves drafts out of `lines(partials=False)` | F-30, F-31 | ui | ui (Tauri) | test | UI, C07 (the `Captions` assertions: history, drafts, `hearing`, `total`) |
 | `tests/app_test.py › test_no_translation` | `translate=False` sends no translation request; recognized speech becomes the caption | F-02 | rust | mt-engine | 2, 3 | C10 |
