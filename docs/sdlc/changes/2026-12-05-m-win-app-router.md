@@ -1,7 +1,7 @@
 # C28 · Windows: moving other apps' speaker and mic to the cable (`AppRouter`) in `mt-platform`
 
-> **Status: plan, waiting for the product lead's approval (D5).** Define only: no test and no code is written until
-> Danh approves. Sensitive area: an undocumented Windows API that changes other programs' audio devices.
+> **Status: plan approved by the product lead (D5, 2026-12-06, through the approval hook).** Sensitive area: an
+> undocumented Windows API that changes other programs' audio devices.
 
 ## Why
 
@@ -53,6 +53,21 @@ reuses them (Handoff).
 | Own process: the exe is `std::env::current_exe()`'s file name, lowercased (Python: `os.path.basename(sys.executable)`); our own pid (`std::process::id()`) is never moved even under another name | | `_allowed` and `_pids` / `_playing` in Python |
 | **Proposal P2, needs Danh: a manual driver** `crates/mt-platform/examples/route_manual.rs`, run only by hand: `cargo run -p mt-platform --example route_manual -- show | route <device> [--mic] | restore [--mic] | recover [--mic]`, using the real backup folder. Built (not run) by `cargo test`, linted by clippy | No driver (the manual check then waits for the Tauri app or a later `mt-cli` change); an `#[ignore]` test that routes | The manual checks below need something that calls the real router; nothing does yet (`mt-cli` has no routing, Python's `main.py` neither). An example is never run by `cargo test`; an ignored test would run under `cargo test -- --ignored`, which must never move real devices. Recommended: **yes** |
 
+**Approval (Danh, 2026-12-06, `Approve plan`).** Danh approved the plan as written, which accepts its proposals:
+`Router<O: RouteOs>` as the seam; Q6 file names `route_restore.json` / `mic_route_restore.json`; **P1 yes** (the backup
+written to a temporary file and renamed over the old one); `supported` by build 17134; AC-010 pinning the IIDs and slots
+25/26; **P2 yes** (the example `route_manual`, only for the manual check, never run by an agent or a test).
+
+**Adjusted at build start, after C27 merged** (each also a line in the state file's `## Deviations`):
+
+| Decision | Ruled out | Why |
+|---|---|---|
+| The backup is read and written with `mt_core::pyjson` (Python's `json.loads`, key order kept), as C27's restore file is; `ensure_ascii` is applied on top of its compact writer. `serde_json` stays a dev-dependency | Making `serde_json` a dependency | C27 merged with `pyjson` for the same job; one JSON reader for both restore files, no new dependency. `pyjson` keeps the file's key order, so after `recover` `saved` is in the file's order (Python's), not sorted |
+| `RoGetActivationFactory` declared through `windows::core::link!` with the IID as a parameter, as the `windows` crate itself declares it; no new `windows` feature | The `Win32_System_WinRT` feature | The crate's wrapper takes the IID from a type, and the IID here depends on the build; the raw declaration takes it as Python passes it. Smaller than adding a feature |
+| `RouteOs` gives the machine's facts (processes, the pids with an audio session per flow, the endpoints by name, get/set output, own pid, supported); `Router` derives `_playing`, `_pids` and `endpoint_id` from them | A seam replacing `_playing`, `_pids` and `endpoint_id` whole | More of Python's logic runs under the tests (who counts as playing, our own pid, name lookup), and the Windows side stays a thin layer of OS calls |
+| A backup that cannot be written before a change: that app is not changed (and counts as the route's error) | Python's `_write` swallowing the error and changing the device anyway | Constitution IV: a change with no record could not be put back after a crash. Invisible when the write works; the other writes (after a restore, the target) still ignore failures as Python does |
+| `Router::new` takes the backup file's path (`Option<PathBuf>`), as C27's `OriginalVolume::new` does; `ROUTE_BACKUP` / `MIC_ROUTE_BACKUP` name it in the settings folder | Passing the folder | Same shape as C27; Python's `AppRouter(backup=…)` takes the path too |
+
 ## Acceptance criteria
 
 All automated tests run on `Router` with a recording fake `RouteOs` in a temp folder, except AC-010 (pure constants) and
@@ -100,10 +115,10 @@ AC-011 (read-only on real Windows). None of them changes a real device, volume o
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed — expected n/a: the Python app is untouched and the Rust crates are not shipped
-- [ ] Screenshots of every window a UI change touches — expected n/a: no window changes (AC-012's screenshots go in `## Review`)
-- [ ] build.bat still builds when dependencies, imports or assets change — expected n/a: Rust only; no dependency of the Python app changes
-- [ ] User guide notes any new meeting data sent to a third party — expected n/a: nothing is sent anywhere
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — n/a: the Python app is untouched; `WinRouter` is not wired into `mt-cli` or a session (out of scope)
+- [x] Screenshots of every window a UI change touches — n/a: no window changes (AC-012's screenshots wait for the manual check)
+- [x] build.bat still builds when dependencies, imports or assets change — n/a: build.bat builds the Python app only; no dependency changed, `Cargo.toml` and `Cargo.lock` unchanged
+- [x] User guide notes any new meeting data sent to a third party — n/a: nothing is sent anywhere
 
 ## Must never break
 
@@ -144,3 +159,28 @@ AC-011 (read-only on real Windows). None of them changes a real device, volume o
 
 - **T-1** Python leaves a malformed backup in place forever and restores nothing from it (a crash mid-write is enough). Ported as is; P1 removes the torn-write cause in the Rust version only.
 - **T-2** Python's `route` order of sent apps comes from a `set` of pids (hash order); Rust sorts by pid. Only the note's name order can differ.
+
+## Review
+
+**What fired:** Security (`Risk: high`) and Code (`## Public Surface` not none, `Risk: high`, a crash mid-write in the failure modes). High-risk M run unattended: the recommendation was taken (`state.py log`). UI did not fire.
+
+**Round 1.**
+- Security (`sdlc:code-reviewer`, opus): FAIL on S1. S1 (medium bug, raised to **high**: `restore` dropped an app's record when every put-back was refused, so the app stayed on the cable with no record: constitution IV), S2 (medium, unconfirmed: a half-applied `set_output`), S3, S4, S5 (low).
+- Code (built-in `code-review high --max-findings all`, my ratings): CR1 **high** (eMultimedia set, eConsole refused: `route` dropped the record of an app already on the cable; = S2), CR3 **high** (= S1), CR2 medium bug (an unwritable backup failed `route` for an app not playing, so the session stopped trying the cable), CR5 medium bug (null factory pointer from a "successful" `RoGetActivationFactory` → UB; = S5), CR6/CR7 low bugs (a comment calling the pid order Python's; comments naming ticket ids), CR4 low not a bug.
+- Fixed, test first (`tests/router_review.rs`): a refused `route` drops the record only when every process still reads as before (`unmoved`; a read error keeps it); `restore` drops it only when a put-back was accepted; the backup write error counts only for a playing app (still no record, no change); a null factory fails; comments fixed.
+
+**Round 2 (closing check).** Security PASS (every round-1 class gone; F1 low unconfirmed = R2-1, F2/F3 comments). Code PASS: R2-1 medium bug (an app recorded but not moved was skipped by later routes as already sent), R2-2 low bug (a refused put-back of an app already back by itself was never dropped), R2-3 low bug (U+007F written raw; Python escapes it, Q6), R2-5 low (a test doc naming the review round). All fixed test first and closed by verify: apps recorded but not moved are kept apart and tried again on the next `route` with what they had before the first try; `restore` also drops a record whose app already reads `before`; `ensure_ascii` escapes everything past `~`.
+
+**Tickets.**
+- CR4: an app sent, then closed, misses a change of target and plays into the old cable when it starts again until a restore (Python's `route` does the same; Q8).
+- S3: a pid reused by another program between listing and moving it would be moved without a record (Python has the same window).
+- S4: `WinRouteOs` is exported (the read-only Windows test and the example use it); its `set_output` keeps no record. Not in the plan's Public Surface (deviation); narrow it when `WinRouter` is wired into an app.
+- R2-4: `router::MIN_BUILD` / `router::supported_build` share names with `process::` ones (different builds); module-qualified, names from the approved plan.
+- F2: `tests/router_windows.rs` has `expect("C24's device list")`, a message string in a locked test, not a comment.
+- T-1, T-2 above.
+
+**Drift.** Base moved from f0aae22 to 05824f7 (the merge of origin/main with C26/C27 before any C28 code); no dependency changed (`mt_core::pyjson` for the restore file as C27, `RoGetActivationFactory` through `windows::core::link!`, no new `windows` feature); the `RouteOs` seam gives machine facts and `Router` derives `_playing`/`_pids`/`endpoint_id`; `Router::new` takes the file path; a backup that cannot be written blocks that app's change; C27's atomic write moved into a shared `replace_file`; `each_session` made `pub(super)`; `tests/router.rs` rewritten once (the escapes in the Python literal had been turned into characters by the editor), red again at Base. All in `## Deviations`.
+
+**Hardware and manual checks.** AC-011 ran read-only on this machine (endpoints, ids, `get_output` of our own process, session pids; no `set_output`). No automated test or agent called a real `set_output`, and `route_manual` was built but never run. AC-012 (manual, a meeting app in a call: route and restore both flows, kill while routed then recover, Python/Rust cross-recovery): **chưa làm** (rule 15, Q7). F-06 and F-12 stay "đạt một phần" until then.
+
+**Lessons filed:** a line in `docs/sdlc/recurring-defects.md` (a restore record dropped while the OS change may still be in effect).

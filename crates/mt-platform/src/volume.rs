@@ -149,8 +149,7 @@ impl<M: Mixer> OriginalVolume<M> {
     }
 }
 
-// The whole list, written to a `.tmp` beside the file and renamed over it, so a kill leaves the old or the new file
-// whole; no file when nothing is listed.
+// The whole list ([`replace_file`]); no file when nothing is listed.
 fn write_backup(path: &Path, saved: &[(String, Saved)]) -> std::io::Result<()> {
     if saved.is_empty() {
         return match fs::remove_file(path) {
@@ -158,16 +157,21 @@ fn write_backup(path: &Path, saved: &[(String, Saved)]) -> std::io::Result<()> {
             _ => Ok(()),
         };
     }
+    let data = Json::Object(saved.iter().map(|(e, s)| (e.clone(), s.json())).collect());
+    replace_file(path, &pyjson::dumps_compact(&data))
+}
+
+// `text` written to a `.tmp` beside the file and renamed over it, so a kill leaves the old or the new file whole.
+pub(crate) fn replace_file(path: &Path, text: &str) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
-    let data = Json::Object(saved.iter().map(|(e, s)| (e.clone(), s.json())).collect());
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);
     // flushed to the disk before the rename, so a power cut cannot leave the new name on empty blocks
     let mut f = fs::File::create(&tmp)?;
-    f.write_all(pyjson::dumps_compact(&data).as_bytes())?;
+    f.write_all(text.as_bytes())?;
     f.sync_all()?;
     drop(f);
     fs::rename(&tmp, path).inspect_err(|_| {

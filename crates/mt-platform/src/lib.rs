@@ -12,6 +12,7 @@ mod passthrough;
 pub mod process;
 mod relay;
 mod route;
+pub mod router;
 mod unsupported;
 mod virtual_mic;
 mod volume;
@@ -36,7 +37,7 @@ pub use volume::{
     volume_backup_path_in,
 };
 #[cfg(windows)]
-pub use win::{Wasapi, WinHotkeys, WinKeyStore, WinVolume};
+pub use win::{Wasapi, WinHotkeys, WinKeyStore, WinRouteOs, WinRouter, WinVolume};
 
 /// Why a platform call did not do what was asked.
 #[derive(Clone, Debug, PartialEq, Eq)]
