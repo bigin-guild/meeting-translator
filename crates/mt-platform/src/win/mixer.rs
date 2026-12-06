@@ -89,7 +89,7 @@ fn device_id(dev: &IMMDevice) -> windows::core::Result<String> {
 /// Each session's pid (0, the system sounds, left out) and its `T` interface, on every active endpoint of `flow` or
 /// the one whose id is `device`; a device or session that fails is skipped (Python's `except OSError`). Runs on a
 /// COM thread.
-fn each_session<T: Interface>(
+pub(super) fn each_session<T: Interface>(
     flow: EDataFlow,
     device: Option<&str>,
     mut f: impl FnMut(u32, T),
