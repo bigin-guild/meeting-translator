@@ -29,6 +29,7 @@ F-26 ("Giảm tiếng gốc của app họp khi giọng dịch đọc; trả l�
 | Dependencies (Q5): `serde_json` moves from `[dev-dependencies]` to `[dependencies]` (read and write the backup); the existing `windows` crate gains features `Win32_Media_Audio_Endpoints` (`IAudioMeterInformation`) and `Win32_System_Com` (`CoCreateInstance`, `CoTaskMemFree`). No new crate | `serde` derive; `wasapi`'s session API | `serde_json::Value` is enough for a two-level schema. `wasapi` 0.28 only reaches its own stream's session, not other apps' |
 | **Hardware tests and the a2/rule-15 ban (Dừng và hỏi 3, proposed).** Read-only Windows tests (`peaks`, `app_levels`, `raise_own` returning without error, listing from several threads) run wherever there is an output device. The two that need sound or change a volume use a child copy of the test binary playing into **VB-Cable only** (never the speakers; recurring defect "hardware test that sends real sound somewhere"): `test_mixer_peaks`'s port skips without a cable; `test_original_volume`'s port changes only that child's session and also skips unless `MT_TEST_MIXER=1` is set, and always runs `recover` in its cleanup | Running the volume test whenever a cable is there (Python) | Rule 15 and the A2 rules forbid an automatic test changing a volume of the machine, and Windows keeps the child exe's level. The opt-in makes it a recorded manual step in đợt B. Needs Danh's yes (point 2) |
 | Python and Rust running at the same time share one restore file (Dừng và hỏi 4, proposed: not supported, no lock) | A lock file or a second file | Q6 wants one file. Two live instances would each rewrite or delete the other's entries; during the parity period only Danh runs both. Recorded as a risk; revisit if the Rust app ships while Python is still installed |
+| **Danh's approval (2026-12-06, plan dialog).** Dừng và hỏi 1–4 take the proposals above: backup written before each change and nothing lowered when it cannot be written (a departure from Python under Q8, since it changes only what a crash leaves behind); `volume_restore.json` written to a `.tmp` and renamed (Q6); `FakeMixer` for every automatic test; the real-mixer test opt-in; one shared file, no lock | Building before the approval | Rule 10 and constitution IV: changing other apps' audio settings needs the product lead |
 | Golden for the file (tier 1): a new generator `tests/golden/volume_golden.py` runs Python's `OriginalVolume` against the same Windows-like fake mixer on fictional scenarios and records each backup file it wrote, each mixer state after `recover`, and the files of older formats; the Rust test reads them | Hand-written fixtures | Rule 2: proof that Rust reads what Python wrote and writes what Python reads, without calling Python from `cargo test` |
 
 ## Acceptance criteria
@@ -66,10 +67,10 @@ F-26 ("Giảm tiếng gốc của app họp khi giọng dịch đọc; trả l�
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — n/a: nothing user-visible; `WinVolume` is not wired into `mt-cli` or a session yet (out of scope)
+- [x] Screenshots of every window a UI change touches — n/a: no UI
+- [x] build.bat still builds when dependencies, imports or assets change — n/a: build.bat builds the Python app only (no cargo); no new crate, Cargo.lock unchanged
+- [x] User guide notes any new meeting data sent to a third party — n/a: nothing is sent anywhere
 
 ## Must never break
 
@@ -94,3 +95,29 @@ F-26 ("Giảm tiếng gốc của app họp khi giọng dịch đọc; trả l�
 - Moving apps between devices (`AppRouter`, C28), which will reuse `sessions`/`capture_sessions`.
 - Re-basing `FakeVolume` on `OriginalVolume` (ticket).
 - macOS (phase 3).
+
+## Review
+
+**What fired:** Security (`Risk: high`) and Code (`## Public Surface` not none, `Risk: high`, a crash mid-write in the failure modes). High-risk M run unattended: the recommendation was taken (`state.py log`). UI did not fire.
+
+**Round 1.**
+- Security (`sdlc:code-reviewer`, opus): FAIL on S-02. S-01 (high, unconfirmed: no fsync before the rename, so a power cut could leave an empty file), S-02 (medium bug: in `real_mixer_lowers_and_recovers` an `expect` between apply and recover could skip the recovery AC-011 requires), S-03 and S-04 (low).
+- Code (built-in `code-review high --max-findings all`, my ratings): CR-1 **high** (a pass refused because the file could not be written still reported the new `level()`, so the capture gain would amplify about 3x), CR-2 **high** (after a refusal, a lowered program could be dropped from the list and the file: its original lost, breaks "stays there until it has been put back"), CR-3 medium not a bug, CR-4 low not a bug, CR-5 low bug (`FakeMixer` did not leave pid 0 out).
+- Fixed, test first (`tests/original_volume_review.rs`): CR-1, a refused pass keeps the previous level; CR-2, a matched session skipped by a refusal keeps its program listed; CR-5, the fake drops pid 0; S-01, `File::create`, `write_all`, `sync_all`, then rename (no test can cut the power: fixed by reading); S-02, a `Cleanup` drop guard always recovers, kills the child and removes the folder (test-change deviation, red again at Base).
+
+**Round 2 (closing check).** Security PASS (one new medium, S-05, unconfirmed: a pass refused partway leaves `level()` behind). Code PASS: CR2-2 (= S-05, medium bug), CR2-6 (low bug: the tone child's stdout closed early), the rest not bugs. Both fixed test first and closed by verify: each pass now computes every program and level it will set and writes the restore file once before any volume changes, so a refused write refuses the whole pass (`a_pass_writes_every_program_it_lowers_before_the_first_change`); the child's output is drained on a thread.
+
+**Tickets.**
+- CR2-1: an entry whose levels hold `"any"` (written after an old-format file left a program pending) is dropped by `recover`, in Python too (`float("any")`; golden `any-in-new-format`, `old-format-not-seen`). Kept for parity (Q6, Q8); Danh to decide whether both versions read it as "any level".
+- CR-3: `app_levels` resolves the device as Python's `approute.endpoint_id` (exact, then the first containing it), not `device::best_match`.
+- CR-4/CR2-4: `app_levels` compares exe names case-sensitively as Python; `FakeVolume` ignores case. Align when `FakeVolume` is re-based on `OriginalVolume` (with the ticket in Decisions).
+- CR2-7: originals are kept per exe, while Windows remembers per program per device (Python has the same limitation).
+- S-03: `recover` reads the whole file and is quadratic in its entries; S-04: a file that exists but cannot be read is treated as empty and the next write replaces it (Python's behaviour).
+- Old-format files with two pids of one program: handled in document order as Python (pyjson keeps key order; golden `old-format-two-pids-document-order`).
+- Python and Rust running at once share one file (Decisions, not supported).
+
+**Drift.** Base moved to c7fcdca after the main merge; the restore file uses `mt_core::pyjson`/`pyval` (made `pub`) instead of `serde_json`, so no dependency moved; extra windows features `Win32_System_Com_StructuredStorage` and `Win32_System_Variant` (already compiled through `wasapi`, Cargo.lock unchanged); `capture_sessions` left to C28; extra exports `Session`, `Visit`, `raise_own`, `volume_backup_path_in`, `fake::SetSeen`; the tests reflowed by `cargo fmt` and changed by the review, each red again at Base. All in `## Deviations`.
+
+**Hardware and manual checks.** On this machine (no VB-Cable): `mixer_reads_from_many_threads` reads the real mixer (peaks and levels, no change); `peaks_see_a_tone_in_the_cable` and `real_mixer_lowers_and_recovers` say SKIP (no cable; the second also needs `MT_TEST_MIXER=1`, never set here). AC-012 (manual, Danh's machine: lower then put back, kill while lowered then restart, Python/Rust crash across versions): **chưa làm** (rule 15, Q7). F-26 stays "đạt một phần" until then.
+
+**Lessons filed:** a line in `docs/sdlc/recurring-defects.md` (a guard that refuses to act halfway through a pass).

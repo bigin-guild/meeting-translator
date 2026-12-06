@@ -31,9 +31,12 @@ pub use relay::{Followed, Level, RaiseOwn, Relay, RelayCore};
 pub use route::AppRouter;
 pub use unsupported::NotSupported;
 pub use virtual_mic::VirtualMic;
-pub use volume::AppVolume;
+pub use volume::{
+    AppVolume, Mixer, OriginalVolume, Session, Visit, app_pids, raise_own, volume_backup_path,
+    volume_backup_path_in,
+};
 #[cfg(windows)]
-pub use win::{Wasapi, WinHotkeys, WinKeyStore};
+pub use win::{Wasapi, WinHotkeys, WinKeyStore, WinVolume};
 
 /// Why a platform call did not do what was asked.
 #[derive(Clone, Debug, PartialEq, Eq)]
