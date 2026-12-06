@@ -42,6 +42,8 @@ Each is a "Dừng và hỏi" of the request or a choice found while reading. The
 3. **A store that fails to read (not "missing")**: keep Python's "treat as no key" (Q-3, proposed, with a ticket), or report it as an error?
 4. **The automated Windows test touches the real Credential Manager** with fake entries under `MeetingTranslator/MT_RUST_TEST_DELETE_ME*`, deleted at the end, as Python's `test_keystore` already does on every run (Q-4, proposed), or keep it out of the suite (`#[ignore]`, run by hand)?
 
+**Answered 2026-12-06:** the product lead (Danh) approved the plan through the approval hook (`.sdlc/.work/approvals.json`, 2026-12-06T03:28:06Z), which accepts every proposed answer above: Q-1 the Win32 API directly through `windows` (no `keyring`), Q-2 no change to where or how keys are stored, Q-3 a read failure is handled as Python does (`None`, with a ticket), Q-4 the Windows test writes fake `MeetingTranslator/MT_RUST_TEST_DELETE_ME*` entries in the real Credential Manager and deletes them after.
+
 ## Acceptance criteria
 
 - **AC-001** (`test_keystore`'s case) On Windows, `WinKeyStore::put("MT_RUST_TEST_DELETE_ME", "sk-test-123")` then `get` returns `Some("sk-test-123")`; `put(name, "")` deletes it and `get` returns `None`; `put(name, "")` on a missing name returns `Ok(())`.
@@ -70,10 +72,10 @@ Each is a "Dừng và hỏi" of the request or a choice found while reading. The
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — n/a: no app calls the Rust store yet (Out of scope); the Python app is unchanged
+- [x] Screenshots of every window a UI change touches — n/a: no UI change
+- [x] build.bat still builds when dependencies, imports or assets change — n/a: build.bat packages the Python app; only a `windows` crate feature was added to a Rust crate it does not build
+- [x] User guide notes any new meeting data sent to a third party — n/a: nothing is sent anywhere
 
 ## Must never break
 
@@ -98,3 +100,21 @@ Each is a "Dừng và hỏi" of the request or a choice found while reading. The
 - Calling `load_into_env` from any app: `main.py` never reads the store (only `app.py` does), so `mt-cli` keeps reading `.env` only; the Tauri app wires it later.
 - The key entry screen (`app.py` `save_keys`) and its messages: UI change.
 - macOS Keychain (phase 3); the A2-3 secret types; deleting keys on uninstall; any migration of stored keys.
+
+## Review
+
+- **Recommended and chosen:** security (Risk: high, secrets) and code (`## Public Surface` not empty, Risk: high); chosen by the recommendation (unattended A2 run, not asked; `state.py log`).
+- **Verdicts:** round 1: security → `.sdlc/.work/findings/2026-12-05-m-keystore-windows/security-r1.md` → FAIL — S-001; code (built-in `code-review high --max-findings all`) → `code-reviewer-r1.md` → FAIL — CR-1, CR-5. Round 2 (closing check): security → `security-r2.md` → PASS; code → `code-reviewer-r2.md` → PASS (six lows: CR2-5 a bug, fixed; the rest tickets or already done).
+- **Fixed:**
+  - S-001 (high): a stored value with NUL (what Credential Manager's own dialog writes: UTF-16LE, valid UTF-8) would reach the caller's `set_var`, which panics with the value in its message. `load_into_env` now returns `Failed("MeetingTranslator/<NAME>: the stored value contains NUL")` without calling `set`, as Python raises at that key. Test: `keystore_review.rs › load_into_env_refuses_a_value_with_nul`.
+  - CR-1 / S-002 (high, data loss): Credential Manager lost an entry written while another thread wrote or deleted one (the parallel AC tests failed 1 run in 50; the 8-thread test 1 run in 3). A process-wide lock now wraps every Cred call in `WinKeyStore`. Test: `keystore_review.rs › win_key_store_keeps_every_entry_written_from_several_threads`.
+  - CR-5 (medium): the credential decision said an app already calls `load_into_env`; reworded as the intended contract.
+  - CR2-5 (low): the new test file's module doc named the review round; reworded.
+- **Tickets:**
+  - Q-3 parity (CR-2, CR2-1..3): any `CredReadW` failure reads as "no key", any `CredDeleteW` failure as deleted, and `load_into_env` stops at the first bad entry, so a locked store or one bad entry leaves later keys unloaded. All as Python does; revisit together.
+  - CR-3: over `NotSupported`, `load_into_env` returns `Unsupported` unless all six variables are set (AC-008); the future caller must treat that as "no store", not a start-up failure.
+  - S-003: the lock covers one process only; the Python and Rust apps saving different keys at the same moment may still lose one. Needs a two-process probe.
+  - S-004: `WinKeyStore::get` returns a value with NUL to any caller; only `load_into_env` refuses it. A future caller (the key screen) must check too.
+- **Drift and manual checks:** Deviations: Base moved from f0aae22 to b9f697f after the branch merged `origin/main` (coordinator asks Danh); `keys_env.rs` reformatted by `cargo fmt` (no assertion changed); `keystore_windows.rs` tests take turns through a mutex (the lost-write behaviour above; no assertion changed), both re-shown red at b9f697f; new `keystore_review.rs` with the round-1 fixes. AC-009 (manual) is **not done, owed** to the product lead in wave B: write a fake key with `mt.keystore.put`, read it with the Rust `get`, and the reverse, delete from each side, then confirm no `MeetingTranslator/MT_*TEST*` entry is left. Both reviews checked by reading that the entry fields match `mt/keystore.py` line for line, and AC-002/AC-003 check them against the real store.
+- **Security:** S-001 fixed, S-002 fixed (as CR-1), S-003 and S-004 tickets; no value appears in any error, `Debug` output or panic of the crate; no new crate (one `windows` feature, `Win32_Security_Credentials`); no dependency audit tool installed (`cargo audit` absent), and no crate was added, so none ran. Tests touch only fake `MT_RUST_TEST_DELETE_ME*` entries and delete them through drop guards.
+- **Lessons filed:** [credential storage decision](../../../knowledge/decisions/2026-12-credential-storage.md) (Rust store, lock, test entries); two lines in [recurring defects](../recurring-defects.md).
