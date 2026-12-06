@@ -10,10 +10,10 @@ Started: 2026-12-06
 Base: 9019272
 Owner: danh.nguyen@bigin.vn
 Tool: claude-code
-Current: Stage 1 – Define
+Current: Stage 2 – Build
 
 ## Stages
-- [ ] 1 Define   — the change file, the plan sections below
+- [x] 1 Define   — the change file, the plan sections below
 - [ ] 2 Build
 - [ ] 3 Review   — the change file's ## Review
 - [ ] 4 Ship     — PR: (Learn: knowledge, recurring-defects.md)
@@ -53,9 +53,12 @@ inline: this session builds it, one part (after the product lead approves the pl
 
 ## Gate log
 - 2026-12-06 Define: stopped at go-ahead per dot-a2 D5; no test or code written
+- 2026-12-06 plan approved by the product lead (Danh, approvals.json 2026-12-06T07:44:58Z); open points (1) no redirects (2) summary stream call only, prompt/fallback C32 (3) Error::Unexpected with Q8 tickets: all accepted, recorded in Decisions
+- 2026-12-06 Build: parked before the red step: reqwest pulls tracing into Cargo.lock (hyper-util client feature); plan's stop-and-ask fired, no test or code written
+- 2026-12-06 Stage 1: pass — plan approved by Danh; build parked at once on the tracing dependency (open question)
 
 ## Deviations
--
+- 2026-12-06 Base What: branch merged origin/main (b0c9578) after Define, so Base 9019272 no longer is the merge base. Why: keep the PR mergeable (coordinator's instruction, no rebase). Effect: diffs against Base include main's C28 changes; coordinator asks Danh
 
 ## Open questions
-- Plan waits for the product lead's approval (high-risk M, secrets; handoff dot-a2 D5). Open: (1) redirects not followed, a departure from urllib (recommend: approve); (2) the summary's streamed Anthropic call is ported here as transport, prompt stays C32 (recommend: approve, python-tests.md already names C31 for the call part); (3) Python exceptions that escape mt/llm.py become Error::Unexpected with Python's name and text, tickets per Q8 (recommend: approve)
+- Dependency: reqwest (any release, default-features=false + native-tls) pulls tracing 0.1.44 + tracing-core into Cargo.lock via hyper-util's client feature (dep:tracing unconditional); no h2. Plan says stop and ask. Options: (a) allow tracing in the lock, compiled out with a direct tracing dep features [max_level_off, release_max_level_off] (needs tracing approved beside Q5) and a test that tracing's log feature and any tracing-subscriber stay out (recommended); (b) allow tracing as is (no subscriber is ever installed, tracing/log off, events go nowhere); (c) no reqwest: a small HTTP/1.1 client on tokio + tokio-native-tls already in the graph (no new crate, departs from Q5's reqwest)
