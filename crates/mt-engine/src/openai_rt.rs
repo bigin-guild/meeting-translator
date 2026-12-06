@@ -1,7 +1,7 @@
 //! The OpenAI gpt-realtime-translate engine of `mt/openai_rt.py`: one WebSocket, speech in, translated speech and
 //! transcripts out (no prompt, glossary or voice choice). For the command line only, behind the `openai` feature. The
 //! API key is the caller's: it is only put in the `Authorization` header. `tungstenite` logs the handshake, key
-//! included, and every frame at trace level: a logger must keep its targets at info or above.
+//! included, and every frame at trace level: mt-engine caps the `log` facade at info at compile time (its Cargo.toml).
 
 use std::fmt;
 use std::pin::pin;

@@ -3,7 +3,7 @@ type: decision
 title: Resampling in Rust with libsoxr (soxr-sys), not rubato
 description: Why mt_dsp::Resampler binds libsoxr and replays Python soxr's int16 dither, with the measured gaps.
 tags: [rust, dsp, parity, resample]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 # Resampling in Rust with libsoxr (soxr-sys), not rubato
@@ -25,3 +25,4 @@ The Python app resamples with `soxr` 1.2.0, whose wheel bundles the libsoxr fork
 ## Consequences
 - libsoxr is LGPL-2.1 C code that soxr-sys links statically into the Rust binary. A static link obliges more than a notice (LGPL-2.1 §6: users must be able to relink, e.g. from shipped object files), or the library must be linked dynamically; the packaging change of the Rust app has to settle which, before it ships. Python's wheel loads it as a separate extension module.
 - Getting below 2 needs the SIMD engine; revisit if the threshold review asks for it.
+- libsoxr as soxr-sys builds it (no OpenMP) grows one process-wide FFT table without a lock in `soxr_create`; `Soxr` in `resample.rs` holds a process-wide `RwLock` (write for create, read for process). Every libsoxr call goes through `Soxr`. Change A2-1, `docs/sdlc/changes/2026-12-05-m-soxr-thread-safety.md`.

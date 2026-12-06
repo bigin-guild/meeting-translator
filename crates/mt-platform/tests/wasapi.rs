@@ -12,6 +12,8 @@ use mt_platform::{
     AudioCapture, AudioOutput, CaptureSource, DeviceKind, PlatformError, VirtualMic, Wasapi,
 };
 
+mod common;
+
 const RPC_E_CHANGED_MODE: u32 = 0x8001_0106;
 
 // Written to the process's stderr, not through `eprintln!`, so the test harness shows it even for a passing test.
@@ -164,7 +166,16 @@ fn mic_capture_reads_pcm16_mono() {
     if !has_mic() {
         return skip("mic_capture_reads_pcm16_mono", "no microphone");
     }
-    let mut cap = Wasapi.capture(&CaptureSource::Mic(None), 16000).unwrap();
+    let mut cap = match Wasapi.capture(&CaptureSource::Mic(None), 16000) {
+        Ok(cap) => cap,
+        Err(e) if common::mic_refused(&e) => {
+            return skip(
+                "mic_capture_reads_pcm16_mono",
+                "Windows keeps desktop apps from the microphone",
+            );
+        }
+        Err(e) => panic!("the microphone opens: {e:?}"),
+    };
     let start = Instant::now();
     let mut total = 0;
     while start.elapsed() < Duration::from_millis(1000) {

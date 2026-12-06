@@ -11,6 +11,8 @@ use std::time::{Duration, Instant};
 use mt_dsp::{Monotonic, OwnVoice};
 use mt_platform::{AudioCapture, AudioOutput, DeviceKind, Passthrough, Relay, Wasapi};
 
+mod common;
+
 // Written to the process's stderr, not through `eprintln!`, so the test harness shows it even for a passing test.
 fn skip(test: &str, why: &str) {
     let _ = writeln!(std::io::stderr(), "SKIP {test}: {why}");
@@ -61,7 +63,7 @@ fn pipes_open_and_close_on_the_cable() {
     }
     let clock_start = Instant::now();
     let clock: Monotonic = Arc::new(move || clock_start.elapsed().as_secs_f64());
-    let pt = Passthrough::open(
+    let pt = match Passthrough::open(
         &Wasapi,
         None,
         Some("CABLE Input"),
@@ -69,8 +71,13 @@ fn pipes_open_and_close_on_the_cable() {
         0.0,
         Arc::new(Mutex::new(OwnVoice::default())),
         clock,
-    )
-    .expect("passthrough opens from the mic into the cable");
+    ) {
+        Ok(pt) => pt,
+        Err(e) if common::mic_refused(&e) => {
+            return skip(TEST, "Windows keeps desktop apps from the microphone");
+        }
+        Err(e) => panic!("passthrough opens from the mic into the cable: {e:?}"),
+    };
     assert!(pt.names().1.contains("CABLE Input"));
     thread::sleep(Duration::from_millis(300));
     pt.close();

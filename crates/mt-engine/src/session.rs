@@ -18,8 +18,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use futures_util::Stream;
 use mt_core::echoguard::{EchoGate, Judge};
 use mt_core::events::Event;
+use mt_core::text::strip;
 use mt_dsp::{OwnVoice, Translating, own_voice_off};
-use serde_json::Value;
+use serde_json::{Value, json};
 use tokio::sync::watch;
 
 use crate::soniox::Repair;
@@ -133,6 +134,19 @@ impl Plan {
             source: None,
         }
     }
+}
+
+/// The translation-terms box (`app.parse_translation_terms`), "rent roll, cap rate = tỷ suất vốn hoá": Soniox's
+/// `{source, target}` objects; a bare term maps to itself (kept untranslated).
+pub fn parse_translation_terms(text: &str) -> Vec<Value> {
+    text.split([',', ';', '\n'])
+        .filter_map(|part| {
+            let (src, dst) = part.split_once('=').unwrap_or((part, ""));
+            let (src, dst) = (strip(src), strip(dst));
+            let dst = if dst.is_empty() { src } else { dst };
+            (!src.is_empty()).then(|| json!({"source": src, "target": dst}))
+        })
+        .collect()
 }
 
 /// Hold-to-translate (`session.own_voice_gate`): true (your own voice off) while the key is held, while what you said

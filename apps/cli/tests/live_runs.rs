@@ -36,6 +36,23 @@ fn skip(why: &str) {
     eprintln!("SKIP: {why}");
 }
 
+/// Windows' privacy settings keep desktop apps from the microphone: every open is refused.
+fn mic_blocked() -> bool {
+    const STORE: &str = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
+    [
+        format!(r"HKLM\{STORE}"),
+        format!(r"HKCU\{STORE}"),
+        format!(r"HKCU\{STORE}\NonPackaged"),
+    ]
+    .iter()
+    .any(|key| {
+        Command::new("reg")
+            .args(["query", key, "/v", "Value"])
+            .output()
+            .is_ok_and(|found| String::from_utf8_lossy(&found.stdout).contains("Deny"))
+    })
+}
+
 fn scratch(name: &str) -> PathBuf {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -305,6 +322,10 @@ async fn speak_captures_the_default_mic() {
     };
     let (out, seen) = run(&["speak", "--out", "none"], Vec::new(), Some(ONE_SECOND)).await;
     let stderr = String::from_utf8_lossy(&out.stderr);
+    // E_ACCESSDENIED from the open
+    if out.status.code() == Some(1) && stderr.contains("0x80070005") && mic_blocked() {
+        return skip("Windows keeps desktop apps from the microphone");
+    }
     assert_eq!(out.status.code(), Some(0), "stderr: {stderr}");
     assert!(
         stderr.contains(&format!("[audio] mic: {mic} (")),
