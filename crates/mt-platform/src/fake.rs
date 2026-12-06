@@ -6,6 +6,7 @@
 mod audio;
 mod hotkeys;
 mod keys;
+mod mixer;
 mod router;
 mod virtual_mic;
 mod volume;
@@ -15,6 +16,7 @@ use std::sync::{Mutex, MutexGuard};
 pub use audio::FakeAudio;
 pub use hotkeys::FakeHotkeys;
 pub use keys::FakeKeyStore;
+pub use mixer::{FakeMixer, SetSeen};
 pub use router::FakeRouter;
 pub use virtual_mic::FakeVirtualMic;
 pub use volume::FakeVolume;

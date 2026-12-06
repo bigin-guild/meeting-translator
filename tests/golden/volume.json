@@ -1,0 +1,2232 @@
+{
+ "source": "mt/volume.py",
+ "baseline": "python-baseline-2026-12-03",
+ "scenarios": [
+  {
+   "id": "from-test-no-compound",
+   "ops": [
+    {
+     "op": [
+      "start",
+      101,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       101,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       101,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "start",
+      102,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       101,
+       0.3
+      ],
+      [
+       102,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       101,
+       0.3
+      ],
+      [
+       102,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       101,
+       0.3
+      ],
+      [
+       102,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       101,
+       0.3
+      ],
+      [
+       102,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       101,
+       1.0
+      ],
+      [
+       102,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "from-test-closed-while-lowered",
+   "ops": [
+    {
+     "op": [
+      "start",
+      101,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       101,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      102,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       101,
+       1.0
+      ],
+      [
+       102,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       101,
+       0.3
+      ],
+      [
+       102,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "stop",
+      101
+     ],
+     "vol": [
+      [
+       102,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "stop",
+      102
+     ],
+     "vol": [],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "from-test-own-program",
+   "ops": [
+    {
+     "op": [
+      "start",
+      201,
+      "python.exe"
+     ],
+     "vol": [
+      [
+       201,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       201,
+       1.0
+      ],
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       201,
+       1.0
+      ],
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       201,
+       1.0
+      ],
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "own-pid-session",
+   "ops": [
+    {
+     "op": [
+      "start",
+      1,
+      "python.exe"
+     ],
+     "vol": [
+      [
+       1,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       1,
+       1.0
+      ],
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       1,
+       1.0
+      ],
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       1,
+       1.0
+      ],
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "from-test-user-changed",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.6
+     ],
+     "vol": [
+      [
+       103,
+       0.6
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       103,
+       0.6
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "from-test-only-matching",
+   "ops": [
+    {
+     "op": [
+      "start",
+      301,
+      "msedgewebview2.exe"
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      302,
+      "msedgewebview2.exe"
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ],
+      [
+       302,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      302,
+      0.8
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ],
+      [
+       302,
+       0.8
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      [
+       301
+      ]
+     ],
+     "vol": [
+      [
+       301,
+       0.3
+      ],
+      [
+       302,
+       0.8
+      ]
+     ],
+     "pending": true,
+     "file": "{\"msedgewebview2.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ],
+      [
+       302,
+       0.8
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "unmatched-later",
+   "ops": [
+    {
+     "op": [
+      "start",
+      301,
+      "zoom.exe"
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.5,
+      [
+       301
+      ]
+     ],
+     "vol": [
+      [
+       301,
+       0.5
+      ]
+     ],
+     "pending": true,
+     "file": "{\"zoom.exe\": [1.0, [0.5]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.5,
+      []
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      1.0,
+      "all"
+     ],
+     "vol": [
+      [
+       301,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "from-test-crash-recover",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "from-test-old-format",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"103\": 1.0}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"103\": 1.0}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "level-changes",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.5,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.5
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3, 0.5]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.5,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.5
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3, 0.5]]}"
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.7
+     ],
+     "vol": [
+      [
+       103,
+       0.7
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3, 0.5]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       103,
+       0.7
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "level-changes-then-crash",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.3,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "apply",
+      0.5,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.5
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3, 0.5]]}"
+    },
+    {
+     "op": [
+      "stop",
+      103
+     ],
+     "vol": [],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3, 0.5]]}"
+    },
+    {
+     "op": [
+      "start",
+      104,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       104,
+       0.5
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3, 0.5]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       104,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "full-level-nothing-saved",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      1.0,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "pending-across-a-crash",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      104,
+      "zoom.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ],
+      [
+       104,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.25,
+      "all"
+     ],
+     "vol": [
+      [
+       103,
+       0.25
+      ],
+      [
+       104,
+       0.25
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.25]], \"zoom.exe\": [1.0, [0.25]]}"
+    },
+    {
+     "op": [
+      "stop",
+      104
+     ],
+     "vol": [
+      [
+       103,
+       0.25
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.25]], \"zoom.exe\": [1.0, [0.25]]}"
+    },
+    {
+     "op": [
+      "restore"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": true,
+     "file": "{\"zoom.exe\": [1.0, [0.25]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": true,
+     "file": "{\"zoom.exe\": [1.0, [0.25]]}"
+    },
+    {
+     "op": [
+      "start",
+      105,
+      "zoom.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ],
+      [
+       105,
+       0.25
+      ]
+     ],
+     "pending": true,
+     "file": "{\"zoom.exe\": [1.0, [0.25]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ],
+      [
+       105,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "any-in-new-format",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"ms-teams.exe\": [1.0, [\"any\"]]}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [1.0, [\"any\"]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [1.0, [\"any\"]]}"
+    }
+   ]
+  },
+  {
+   "id": "old-format-not-seen",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "proc",
+      500,
+      "slack.exe"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"103\": 1.0, \"500\": 0.8}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"103\": 1.0, \"500\": 0.8}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": true,
+     "file": "{\"slack.exe\": [0.8, [\"any\"]]}"
+    },
+    {
+     "op": [
+      "start",
+      501,
+      "slack.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ],
+      [
+       501,
+       1.0
+      ]
+     ],
+     "pending": true,
+     "file": "{\"slack.exe\": [0.8, [\"any\"]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ],
+      [
+       501,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": "{\"slack.exe\": [0.8, [\"any\"]]}"
+    }
+   ]
+  },
+  {
+   "id": "old-format-pid-not-running",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"999\": 1.0}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"999\": 1.0}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"999\": 1.0}"
+    }
+   ]
+  },
+  {
+   "id": "old-and-new-same-program",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"103\": 0.5, \"ms-teams.exe\": [1.0, [0.3]]}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"103\": 0.5, \"ms-teams.exe\": [1.0, [0.3]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"ms-teams.exe\": [0.9, [0.3]], \"103\": 0.5}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [0.9, [0.3]], \"103\": 0.5}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.9
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "old-format-two-pids-document-order",
+   "ops": [
+    {
+     "op": [
+      "start",
+      104,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       104,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       104,
+       1.0
+      ],
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       104,
+       1.0
+      ],
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"104\": 0.9, \"103\": 0.6}"
+     ],
+     "vol": [
+      [
+       104,
+       1.0
+      ],
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"104\": 0.9, \"103\": 0.6}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       104,
+       0.9
+      ],
+      [
+       103,
+       0.9
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "malformed-json",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"ms-teams.exe\": [1.0, [0.3]"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [1.0, [0.3]"
+    }
+   ]
+  },
+  {
+   "id": "not-an-object",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "[[1.0, [0.3]]]"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "[[1.0, [0.3]]]"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "[[1.0, [0.3]]]"
+    },
+    {
+     "op": [
+      "file",
+      "\"ms-teams.exe\""
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "\"ms-teams.exe\""
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "\"ms-teams.exe\""
+    },
+    {
+     "op": [
+      "file",
+      ""
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": ""
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": ""
+    }
+   ]
+  },
+  {
+   "id": "empty-object",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{}"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": "{}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": "{}"
+    }
+   ]
+  },
+  {
+   "id": "bad-entries",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      104,
+      "slack.exe"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      104,
+      0.27
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       0.27
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      105,
+      "zoom.exe"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       0.27
+      ],
+      [
+       105,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      105,
+      0.2
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       0.27
+      ],
+      [
+       105,
+       0.2
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"ms-teams.exe\": [1.0], \"zoom.exe\": [null, [0.2]], \"slack.exe\": [\"0.9\", [0.27, \"0.3\"]], \"x\": 3, \"lark.exe\": [1.0, {}], \"+103\": 1.0, \"discord.exe\": [1.0, [0.5], 3]}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       0.27
+      ],
+      [
+       105,
+       0.2
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [1.0], \"zoom.exe\": [null, [0.2]], \"slack.exe\": [\"0.9\", [0.27, \"0.3\"]], \"x\": 3, \"lark.exe\": [1.0, {}], \"+103\": 1.0, \"discord.exe\": [1.0, [0.5], 3]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       0.9
+      ],
+      [
+       105,
+       0.2
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "key-case-and-number-kinds",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "start",
+      104,
+      "zoom.exe"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      104,
+      1
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       1
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"MS-Teams.EXE\": [true, [0.3]], \"zoom.exe\": [0.5, [1, \" 1e0 \"]]}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ],
+      [
+       104,
+       1
+      ]
+     ],
+     "pending": false,
+     "file": "{\"MS-Teams.EXE\": [true, [0.3]], \"zoom.exe\": [0.5, [1, \" 1e0 \"]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ],
+      [
+       104,
+       0.5
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "nan-original",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.3
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"ms-teams.exe\": [NaN, [0.3]]}"
+     ],
+     "vol": [
+      [
+       103,
+       0.3
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [NaN, [0.3]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "original-above-one",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "set",
+      103,
+      0.6
+     ],
+     "vol": [
+      [
+       103,
+       0.6
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "file",
+      "{\"ms-teams.exe\": [2.0, [0.6]]}"
+     ],
+     "vol": [
+      [
+       103,
+       0.6
+      ]
+     ],
+     "pending": false,
+     "file": "{\"ms-teams.exe\": [2.0, [0.6]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    }
+   ]
+  },
+  {
+   "id": "recover-without-file",
+   "ops": [
+    {
+     "op": [
+      "start",
+      103,
+      "ms-teams.exe"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [
+      [
+       103,
+       1.0
+      ]
+     ],
+     "pending": false,
+     "file": null
+    },
+    {
+     "op": [
+      "apply",
+      0.4,
+      [
+       103
+      ]
+     ],
+     "vol": [
+      [
+       103,
+       0.4
+      ]
+     ],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.4]]}"
+    },
+    {
+     "op": [
+      "stop",
+      103
+     ],
+     "vol": [],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.4]]}"
+    },
+    {
+     "op": [
+      "recover"
+     ],
+     "vol": [],
+     "pending": true,
+     "file": "{\"ms-teams.exe\": [1.0, [0.4]]}"
+    }
+   ]
+  }
+ ]
+}

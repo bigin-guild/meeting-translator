@@ -20,8 +20,14 @@ use windows::Win32::System::Diagnostics::ToolHelp::{
 use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
 
 mod hotkeys;
+mod keys;
+mod mixer;
+mod route;
 
 pub use hotkeys::WinHotkeys;
+pub use keys::WinKeyStore;
+pub use mixer::WinVolume;
+pub use route::{WinRouteOs, WinRouter};
 
 use crate::device::{DeviceTable, Endpoint, cable_input, cable_key, cable_mic, is_virtual_mic};
 use crate::process::{self, Drain, OPEN_LIMIT, Process, root_pid, running_apps, supported_build};

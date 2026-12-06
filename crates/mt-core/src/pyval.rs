@@ -161,7 +161,7 @@ pub(crate) fn truthy(v: &Json) -> bool {
 }
 
 /// `int(v)`.
-pub(crate) fn int(v: &Json) -> Result<i128, PyError> {
+pub fn int(v: &Json) -> Result<i128, PyError> {
     match v {
         Json::Float(f) if f.is_nan() => Err(PyError::ValueError),
         Json::Float(f) if f.is_infinite() => Err(PyError::OverflowError),
@@ -200,7 +200,7 @@ pub(crate) fn int_lenient(v: Option<&Json>) -> Result<i128, PyError> {
 }
 
 /// `float(v)`.
-pub(crate) fn float(v: &Json) -> Result<f64, PyError> {
+pub fn float(v: &Json) -> Result<f64, PyError> {
     match v {
         Json::Null | Json::List(_) | Json::Object(_) => Err(PyError::TypeError),
         Json::Str(s) => float_of_str(s),

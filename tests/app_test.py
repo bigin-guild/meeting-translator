@@ -6222,6 +6222,89 @@ def test_usage_counts_tokens_per_feature():
                 os.environ[k] = v
 
 
+def _m1_files(starts_py, starts_rs):
+    """A fictional WAV of four 1 s tones at 0.5, 4.0, 8.0 and 12.0 s, and two logs whose audio_start
+    lines come at the given times among other events."""
+    import math
+    import wave
+    from array import array
+    d = Path(tempfile.mkdtemp())
+    rate, samples = 16000, array("h", bytes(2 * 16000 * 15))
+    for on in (0.5, 4.0, 8.0, 12.0):
+        for k in range(rate):
+            samples[int(on * rate) + k] = int(9000 * math.sin(2 * math.pi * 440 * k / rate))
+    with wave.open(str(d / "m1.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(samples.tobytes())
+    for name, starts in (("python", starts_py), ("rust", starts_rs)):
+        recs = [{"t": 0.9, "kind": "src", "text": "Xin chào"}, {"t": 1.1, "kind": "endpoint", "text": ""}]
+        recs += [{"t": t, "kind": "audio_start", "text": ""} for t in starts]
+        (d / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs),
+                                         encoding="utf-8")
+    return d
+
+
+def test_m1_latency_compares_two_runs():
+    """M1's tool finds the WAV's sentences, takes each one's first audio_start before the next sentence,
+    and prints both runs' latencies, median, p90, the difference and the sentences only one run answered."""
+    import io
+    from contextlib import redirect_stdout
+    sys.path.insert(0, str(ROOT / "tools"))
+    import m1_latency
+    # python: 1.2, 1.5 (a second voice start in that sentence is not the latency), 1.0, none
+    # rust: 1.0, 1.8, none, 2.0; and a stray audio_start before any speech
+    d = _m1_files([1.7, 5.5, 6.5, 9.0], [0.2, 1.5, 5.8, 14.0])
+    assert m1_latency.sentences(d / "m1.wav") == [0.5, 4.0, 8.0, 12.0]
+    onsets = m1_latency.sentences(d / "m1.wav")
+    a = m1_latency.latencies(onsets, m1_latency.audio_starts(d / "python.jsonl"))
+    b = m1_latency.latencies(onsets, m1_latency.audio_starts(d / "rust.jsonl"))
+    assert a == [1.2, 1.5, 1.0, None] and b == [1.0, 1.8, None, 2.0], (a, b)
+    rows, summary = m1_latency.compare(onsets, a, b)
+    assert [r["diff"] for r in rows] == [-0.2, 0.3, None, None], rows
+    assert summary["a"] == {"count": 3, "median": 1.2, "p90": 1.5}, summary
+    assert summary["b"] == {"count": 3, "median": 1.8, "p90": 2.0}, summary
+    assert summary["diff"] == {"count": 2, "median": 0.05, "p90": 0.3}, summary
+    assert summary["only_a"] == [3] and summary["only_b"] == [4] and summary["neither"] == [], summary
+    assert m1_latency.p90(list(range(1, 11))) == 9 and m1_latency.p90([5]) == 5
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        code = m1_latency.main(["--wav", str(d / "m1.wav"), str(d / "python.jsonl"), str(d / "rust.jsonl")])
+    out = buf.getvalue()
+    assert code == 0, out
+    assert "| 2 | 4.000 | 1.500 | 1.800 | 0.300 |" in out, out
+    assert "| 3 | 8.000 | 1.000 | n/a | n/a |" in out, out
+    assert "| rust - python | 2 of 4 | 0.050 | 0.300 |" in out, out
+    assert "answered by only python: 3" in out and "answered by only rust: 4" in out, out
+
+
+def test_m1_latency_refuses_unusable_logs():
+    """An empty log, a log with no audio_start, a line that is not a log line and a silent WAV each end
+    the tool with exit 2 and a message naming the file and the problem, never a traceback."""
+    import io
+    from contextlib import redirect_stderr
+    sys.path.insert(0, str(ROOT / "tools"))
+    import m1_latency
+    d = _m1_files([1.7], [1.5])
+    (d / "empty.jsonl").write_text("\n", encoding="utf-8")
+    (d / "voiceless.jsonl").write_text('{"t": 0.9, "kind": "src", "text": "Xin chào"}\n', encoding="utf-8")
+    (d / "broken.jsonl").write_text('{"t": 1.0, "kind": "audio_start", "text": ""}\n{"t": 2.0\n', encoding="utf-8")
+    (d / "silent.wav").write_bytes((d / "m1.wav").read_bytes()[:44] + bytes(32000))
+    cases = [("empty.jsonl", "m1.wav", "empty.jsonl: the log is empty"),
+             ("voiceless.jsonl", "m1.wav", "voiceless.jsonl: no audio_start event"),
+             ("broken.jsonl", "m1.wav", "broken.jsonl:2: not a log line"),
+             ("python.jsonl", "silent.wav", "silent.wav: no speech louder than"),
+             ("missing.jsonl", "m1.wav", "missing.jsonl: cannot read the log")]
+    for log, wav, said in cases:
+        err = io.StringIO()
+        with redirect_stderr(err):
+            code = m1_latency.main(["--wav", str(d / wav), str(d / "python.jsonl"), str(d / log)])
+        assert code == 2 and said in err.getvalue(), (log, code, err.getvalue())
+        assert "Traceback" not in err.getvalue()
+
+
 def test_usage_window():
     """The token window groups the counted calls, lists the selected group's latest calls, follows
     the period and the grouping chosen, and clears the data only when the user confirms."""

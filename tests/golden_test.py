@@ -3079,10 +3079,73 @@ def test_usage_recorded_lines_read_back_in_python():
             assert len(usage.load(p)) == text.count("\n"), text
 
 
+def test_volume_golden_matches_python():
+    from golden.volume_golden import EXPECTED, build, diff
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    problems = diff(expected, build())
+    assert not problems, "\n".join(problems[:20])
+
+
+def test_volume_drifted_golden_names_the_step():
+    from golden.volume_golden import build, diff
+    got = build()
+    drifted = json.loads(json.dumps(got))
+    case = drifted["scenarios"][0]
+    case["ops"][2]["pending"] = not case["ops"][2]["pending"]
+    problems = diff(drifted, got)
+    assert problems and case["id"] in problems[0] and "step 2" in problems[0], problems
+    gone = json.loads(json.dumps(got))
+    lost = gone["scenarios"].pop()
+    assert f"scenarios {lost['id']}: in the golden file, not in the corpus" in diff(got, gone)
+
+
+def test_volume_regenerating_only_adds_cases():
+    from golden import volume_golden
+    corpus = json.loads(volume_golden.CASES.read_text(encoding="utf-8"))
+    current = volume_golden.regenerate(None, "b1", corpus)
+    corpus["scenarios"].append({"id": "added-later", "ops": [["start", 9, "zoom.exe"], ["apply", 0.5, "all"]]})
+    grown = volume_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["scenarios"])
+    changed = json.loads(json.dumps(current))
+    changed["scenarios"][0]["ops"][0]["pending"] = True
+    try:
+        volume_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded volume output moved without a new baseline")
+    for bad in ([["jump", 1]], [["start", 9]], ["start"], [["apply", 0.5]]):
+        try:
+            volume_golden.build(dict(corpus, scenarios=[{"id": "bad", "ops": bad}]))
+        except ValueError as e:
+            assert "bad" in str(e), e
+        else:
+            raise AssertionError(f"a scenario with ops {bad} was accepted")
+
+
+def test_volume_corpus_covers_the_python_test_and_old_files():
+    from golden import volume_golden
+    from mt import volume
+    got = {c["id"]: c for c in volume_golden.build()["scenarios"]}
+    tree = ast.parse((HERE / "app_test.py").read_text(encoding="utf-8"))
+    assert any(isinstance(n, ast.FunctionDef) and n.name == "test_original_volume_logic" for n in tree.body)
+    for cid in ("from-test-no-compound", "from-test-closed-while-lowered", "from-test-own-program",
+                "from-test-user-changed", "from-test-only-matching", "from-test-crash-recover",
+                "from-test-old-format"):
+        assert cid in got, f"test_original_volume_logic's {cid} is not a scenario"
+    files = [s["file"] for c in got.values() for s in c["ops"]]
+    assert any(f and '"any"' in f for f in files), "no restore file with an \"any\" level"
+    assert any(f is not None and not f.startswith("{") for f in files), "no restore file that is not an object"
+    written = [json.loads(s["file"]) for c in got.values() for s in c["ops"]
+               if s["op"][0] in ("apply", "restore") and s["file"]]
+    assert written and all(isinstance(v, list) and len(v) == 2 for w in written for v in w.values())
+    assert volume.OriginalVolume.SAME == 0.005
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
                   "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
-                  "device_list", "settings", "usage")
+                  "device_list", "settings", "usage", "volume")
 
 
 def write_golden(args: list[str]) -> Path:

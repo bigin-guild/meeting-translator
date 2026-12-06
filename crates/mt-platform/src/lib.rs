@@ -12,6 +12,7 @@ mod passthrough;
 pub mod process;
 mod relay;
 mod route;
+pub mod router;
 mod unsupported;
 mod virtual_mic;
 mod volume;
@@ -25,15 +26,18 @@ pub use audio::{
     InputStream, OutputStream,
 };
 pub use hotkeys::{Callback, HotkeyRegistration, Hotkeys, PTT_KEYS, VK_LCONTROL, VK_RCONTROL};
-pub use keys::KeyStore;
+pub use keys::{KEYS, KeyStore, PREFIX, load_into_env};
 pub use passthrough::{Closed, Passthrough, PassthroughCore};
 pub use relay::{Followed, Level, RaiseOwn, Relay, RelayCore};
 pub use route::AppRouter;
 pub use unsupported::NotSupported;
 pub use virtual_mic::VirtualMic;
-pub use volume::AppVolume;
+pub use volume::{
+    AppVolume, Mixer, OriginalVolume, Session, Visit, app_pids, raise_own, volume_backup_path,
+    volume_backup_path_in,
+};
 #[cfg(windows)]
-pub use win::{Wasapi, WinHotkeys};
+pub use win::{Wasapi, WinHotkeys, WinKeyStore, WinRouteOs, WinRouter, WinVolume};
 
 /// Why a platform call did not do what was asked.
 #[derive(Clone, Debug, PartialEq, Eq)]
