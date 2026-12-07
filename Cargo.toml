@@ -11,5 +11,5 @@ members = [
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
-license = "MIT"
+license = "LicenseRef-Bigin-Proprietary"
 publish = false
