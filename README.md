@@ -104,4 +104,6 @@ Cargo.toml, crates/, apps/   Rust core being ported (mt-core, mt-dsp, mt-engine,
 
 ## License
 
-[MIT](LICENSE)
+Proprietary. Copyright (c) 2026 Bigin. All rights reserved.
+The source is published for viewing only; see [LICENSE](LICENSE).
+For a commercial license, contact Bigin through https://bigin.vn.
