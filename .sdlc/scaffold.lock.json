@@ -1,42 +1,42 @@
 {
-  "scaffold_version": "3.17.0",
+  "scaffold_version": "3.27.0",
   "hosts": [
     "claude-code"
   ],
   "files": {
     ".claude/rules/sdlc.md": {
       "class": "generated",
-      "sha256": "94af27e344df43bd1fd31cd247e73126bb0dfac83d9cb08d271a5a7ea4134733",
+      "sha256": "05035278bca3ac67addb65975807d6a3395a9708750d6644d23463441fce73c6",
       "template": "templates/project/rules/sdlc.md"
     },
     ".claude/rules/sdlc-code-style.md": {
       "class": "generated",
-      "sha256": "404dca28241b74e1061f71cb4a1b6e395fe536441cf3d1d70f30061979a9af78",
+      "sha256": "576338fec0f64a98232e43c609a6e22304fdef5a2d43bb768c5e0174138f8ce6",
       "template": "templates/project/rules/code-style.md"
     },
     ".claude/rules/sdlc-tests.md": {
       "class": "generated",
-      "sha256": "8e80f9b37bb1cb431400699ad6950c15b094cd73c732bd74842fff6ff8088b30",
+      "sha256": "d9f3b104954dcca8a17898211d66c309c999f7c053c2300a750cd2de6c5bdf69",
       "template": "templates/project/rules/tests.md"
     },
     ".claude/rules/sdlc-migrations.md": {
       "class": "generated",
-      "sha256": "2f6fe530a8b9e5332f058e911d5006c042489814203c8443d0da0167451bcfe6",
+      "sha256": "78558b184c3816139f260c840b88bea58350a84c737dabd20c05f740bfb5e696",
       "template": "templates/project/rules/migrations.md"
     },
     ".claude/rules/sdlc-sensitive.md": {
       "class": "generated",
-      "sha256": "f98a494298ca636cf4f033807a2efb9ae606d7297099c6ef05a8325374351ffa",
+      "sha256": "a665586e54c45fe842d63c64dbae7cd0ba1dd4cb4606477f5137aabda3f0fcc9",
       "template": "templates/project/rules/sensitive.md"
     },
     ".claude/rules/sdlc-ci.md": {
       "class": "generated",
-      "sha256": "709cef1ee4a990fd6ddb8713b4623bb5e72c148a6af0d31bc7c7ad91759bc22d",
+      "sha256": "23bdb09f0e130c34e502a85c80f6cc762dd6aa2656451c6e9febb7c6c2c5e1ee",
       "template": "templates/project/rules/ci.md"
     },
     ".claude/rules/sdlc-ui.md": {
       "class": "generated",
-      "sha256": "88c1fd25ad73128dcddd483e926e115e1bcf1ba4a08f1f654b6da881a81887eb",
+      "sha256": "f95c98acade4fefe6b3067f640a3b0ef438ac38a84d0cc9c3369d78af96b0e6e",
       "template": "templates/project/rules/ui.md"
     },
     ".claude/hookify/sdlc-console-log.md": {
@@ -101,7 +101,7 @@
     },
     ".claude/hookify/sdlc-sensitive-files.md": {
       "class": "seeded",
-      "sha256": "13995ed7006bc4c0a417076deb78bf673650c29c681ee13026f889fc88da7f05",
+      "sha256": "18b55b3d70b3db4ad5d0f35ad9e5f3820765c76d4852acff6578109f9088646c",
       "template": "templates/project/hookify/sdlc-sensitive-files.md"
     },
     ".claude/hookify/sdlc-suppressions.md": {
@@ -120,7 +120,9 @@
       "Bash(python -m pip install -r requirements.txt -r requirements-dev.txt:*)",
       "Bash(python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py:*)",
       "Bash(python -m pyflakes app.py main.py mt tests tools:*)",
-      "Bash(./build.bat:*)"
+      "Bash(./build.bat:*)",
+      "Bash(python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && cargo test --workspace:*)",
+      "Bash(python -m pyflakes app.py main.py mt tests tools && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings:*)"
     ],
     ".claude/settings.local.json#plugin": [
       "extraKnownMarketplaces.sdlc",
@@ -137,7 +139,9 @@
     ]
   },
   "migrations": {
-    "applied": [],
+    "applied": [
+      "3.26.0-review-rounds-top"
+    ],
     "skipped": {}
   },
   "setup": {
@@ -178,25 +182,25 @@
         "command": "python -m pip install -r requirements.txt -r requirements-dev.txt",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T08:06:38Z"
+        "at": "2026-12-07T07:42:41Z"
       },
       "lint": {
-        "command": "python -m pyflakes app.py main.py mt tests tools",
+        "command": "python -m pyflakes app.py main.py mt tests tools && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
         "ran": true,
-        "exit": 1,
-        "at": "2026-12-03T08:06:43Z"
+        "exit": 0,
+        "at": "2026-12-07T07:42:45Z"
       },
       "build": {
         "command": "./build.bat",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T08:06:45Z"
+        "at": "2026-12-07T07:43:02Z"
       },
       "test": {
-        "command": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py",
+        "command": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && cargo test --workspace",
         "ran": true,
-        "exit": 1,
-        "at": "2026-12-03T08:08:29Z"
+        "exit": 0,
+        "at": "2026-12-07T07:44:58Z"
       }
     }
   }

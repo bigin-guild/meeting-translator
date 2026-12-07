@@ -6,7 +6,7 @@ paths:
   - "requirements*.txt"
   - "tools/make_icon.py"
 ---
-<!-- Managed by the sdlc plugin v3.17.0; regenerated on upgrade. Change paths via "areas.ci" in .sdlc/config.json. -->
+<!-- Managed by the sdlc plugin v3.27.0; regenerated on upgrade. Change paths via "areas.ci" in .sdlc/config.json. -->
 # CI, build and infrastructure (sdlc policy)
 
 - Changes here need the user's go-ahead before they are committed: they affect everyone and every environment.
