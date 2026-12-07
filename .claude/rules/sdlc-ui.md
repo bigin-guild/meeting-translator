@@ -8,7 +8,7 @@ paths:
   - "mt/captions.py"
   - "assets/**"
 ---
-<!-- Managed by the sdlc plugin v3.17.0; regenerated on upgrade. Change paths via "areas.ui" in .sdlc/config.json. -->
+<!-- Managed by the sdlc plugin v3.27.0; regenerated on upgrade. Change paths via "areas.ui" in .sdlc/config.json. -->
 # UI (sdlc policy)
 
 Design system
