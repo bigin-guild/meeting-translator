@@ -120,7 +120,9 @@
       "Bash(python -m pip install -r requirements.txt -r requirements-dev.txt:*)",
       "Bash(python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py:*)",
       "Bash(python -m pyflakes app.py main.py mt tests tools:*)",
-      "Bash(./build.bat:*)"
+      "Bash(./build.bat:*)",
+      "Bash(python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && cargo test --workspace:*)",
+      "Bash(python -m pyflakes app.py main.py mt tests tools && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings:*)"
     ],
     ".claude/settings.local.json#plugin": [
       "extraKnownMarketplaces.sdlc",
