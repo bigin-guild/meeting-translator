@@ -68,6 +68,7 @@ inline, one part, after the product lead approves the plan
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 Stage 3: pass
+- 2026-12-10 Ship: commit b0518c0, push, PR #56 ready (khong merge). Test/lint/typecheck day du sau commit cuoi: exit 0.
 
 ## Deviations
 - 2026-12-09 Proxies::default() la rong (khong proxy), khong phai system() nhu plan ghi: de test nao dung ..Server::default() cung khong doc proxy that cua may (luat an ninh). from_env() cua Server/TtsServer/openai_rt::Server dung Proxies::system(); desktop real_deps truyen Proxies::system() (sua apps/desktop/src-tauri/src/lib.rs, them UI review).
