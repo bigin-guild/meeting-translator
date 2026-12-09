@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
+import type { MainView } from '@/engine/session'
 import { LANGUAGES, LINES, LISTEN_SOURCES, MICS, PROFILES, speakerName } from '@/mock'
 import { Kbd, LevelMeter, Segmented, SelectField, speakerBg } from './shared'
 
@@ -17,9 +18,29 @@ const TOOLS: { icon: IconName; label: string }[] = [
 ]
 
 export function MainScreen({ state }: { state: string }) {
-  const running = state === 'running' || state === 'error-no-audio'
-  const keyRejected = state === 'error-key'
-  const noAudio = state === 'error-no-audio'
+  return <MainWindow view={mockMainView(state)} />
+}
+
+/** The design route's view: the approved screenshots' fake data. */
+function mockMainView(state: string): MainView {
+  const line = LINES[LINES.length - 1]
+  return {
+    running: state === 'running' || state === 'error-no-audio',
+    keyRejected: state === 'error-key',
+    noAudio: state === 'error-no-audio',
+    speakOn: state === 'running' || state === 'error-no-audio',
+    elapsed: '00:12:43',
+    lastLine: { speaker: line.speaker, name: speakerName(line.speaker), text: line.translation },
+  }
+}
+
+export function MainWindow({ view, canStart = true, onStart, onStop }: {
+  view: MainView
+  canStart?: boolean
+  onStart?: () => void
+  onStop?: () => void
+}) {
+  const { running, keyRejected, noAudio } = view
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
@@ -28,7 +49,7 @@ export function MainScreen({ state }: { state: string }) {
           <Icon name="translate" className="size-5" />
         </span>
         <h1 className="text-heading">Meeting Translator</h1>
-        <SessionStatus running={running} stopped={keyRejected} />
+        <SessionStatus running={running} stopped={keyRejected} elapsed={view.elapsed} />
         <div className="ml-auto flex items-center gap-1">
           <Badge variant="secondary" className="mr-2 h-7 gap-1.5 px-2.5">
             <Icon name="user-group" className="size-4" />
@@ -53,37 +74,37 @@ export function MainScreen({ state }: { state: string }) {
         )}
         <div className="grid grid-cols-2 items-start gap-4">
           <ListenCard running={running} noAudio={noAudio} />
-          <SpeakCard running={running} />
+          <SpeakCard running={running} on={view.speakOn} />
         </div>
       </main>
 
       <footer className="flex h-16 shrink-0 items-center gap-4 bg-card px-6 shadow-e2">
-        {running ? <LastLine /> : (
+        {running ? <LastLine line={view.lastLine} /> : (
           <p className="min-w-0 flex-1 truncate text-body text-muted-foreground">
-            {keyRejected ? 'Phiên dịch đã dừng.' : 'Nghe đang bật, Nói đang tắt. Bấm Bắt đầu khi cuộc họp có tiếng.'}
+            {view.note ?? (keyRejected ? 'Phiên dịch đã dừng.' : 'Nghe đang bật, Nói đang tắt. Bấm Bắt đầu khi cuộc họp có tiếng.')}
           </p>
         )}
         <span className="hidden text-meta text-muted-foreground lg:inline"><Kbd keys={['Ctrl', 'Alt', 'S']} /></span>
         {running ? (
           <div className="flex gap-2">
             <Button variant="outline" size="lg"><Icon name="pause" className="size-4" />Tạm dừng</Button>
-            <Button variant="destructive" size="lg"><Icon name="stop" className="size-4" />Dừng</Button>
+            <Button variant="destructive" size="lg" onClick={onStop}><Icon name="stop" className="size-4" />Dừng</Button>
           </div>
         ) : (
-          <Button size="lg" disabled={keyRejected} className="px-4"><Icon name="play" active className="size-4" />Bắt đầu</Button>
+          <Button size="lg" disabled={keyRejected || !canStart} onClick={onStart} className="px-4"><Icon name="play" active className="size-4" />Bắt đầu</Button>
         )}
       </footer>
     </div>
   )
 }
 
-function SessionStatus({ running, stopped }: { running: boolean; stopped: boolean }) {
+function SessionStatus({ running, stopped, elapsed }: { running: boolean; stopped: boolean; elapsed: string }) {
   if (stopped) return <Badge variant="destructive">Đã dừng</Badge>
   if (!running) return <Badge variant="outline">Sẵn sàng</Badge>
   return (
     <Badge className="gap-1.5">
       <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
-      Đang dịch · <span className="tabular-nums">00:12:43</span>
+      Đang dịch · <span className="tabular-nums">{elapsed}</span>
     </Badge>
   )
 }
@@ -103,7 +124,7 @@ function DirectionHeader({ icon, title, description, on, running }: {
           <CardDescription className="truncate">{description}</CardDescription>
         </div>
       </div>
-      <CardAction><Switch defaultChecked={on} aria-label={`Bật ${title}`} /></CardAction>
+      <CardAction><Switch key={String(on)} defaultChecked={on} aria-label={`Bật ${title}`} /></CardAction>
     </CardHeader>
   )
 }
@@ -147,10 +168,10 @@ function ListenCard({ running, noAudio }: { running: boolean; noAudio: boolean }
   )
 }
 
-function SpeakCard({ running }: { running: boolean }) {
+function SpeakCard({ running, on }: { running: boolean; on: boolean }) {
   return (
     <Card className="min-w-0">
-      <DirectionHeader icon="mic-01" title="Nói" description="Bạn nói → giọng dịch vào cuộc họp qua micro ảo" on={running} running={running} />
+      <DirectionHeader icon="mic-01" title="Nói" description="Bạn nói → giọng dịch vào cuộc họp qua micro ảo" on={on} running={running} />
       <CardContent className="grid gap-4">
         <SelectField id="speak-mic" label="Micro" value="mic-headset" options={MICS} />
         <div className="grid gap-1.5">
@@ -170,7 +191,7 @@ function SpeakCard({ running }: { running: boolean }) {
           ]} />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <MeterRow running={running} label={running ? 'Giữ Ctrl+Alt+V để nói' : 'Đang tắt'} />
+          <MeterRow running={running && on} label={running && on ? 'Giữ Ctrl+Alt+V để nói' : 'Đang tắt'} />
           <Badge variant="success" className="shrink-0">
             <Icon name="checkmark-circle-02" className="size-3.5" />CABLE Input sẵn sàng
           </Badge>
@@ -189,13 +210,13 @@ function MeterRow({ running, label }: { running: boolean; label: string }) {
   )
 }
 
-function LastLine() {
-  const line = LINES[LINES.length - 1]
+function LastLine({ line }: { line: MainView['lastLine'] }) {
+  if (!line) return <p className="min-w-0 flex-1 truncate text-body text-muted-foreground">Đang chờ câu dịch đầu tiên…</p>
   return (
     <div className="flex min-w-0 flex-1 items-center gap-3">
       <span className={cn('size-2 shrink-0 rounded-full', speakerBg(line.speaker))} />
-      <span className="shrink-0 text-label">{speakerName(line.speaker)}</span>
-      <span className="truncate text-body text-muted-foreground">{line.translation}</span>
+      <span className="shrink-0 text-label">{line.name}</span>
+      <span className="truncate text-body text-muted-foreground">{line.text}</span>
     </div>
   )
 }

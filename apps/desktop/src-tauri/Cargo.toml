@@ -1,0 +1,31 @@
+[package]
+name = "mt-desktop"
+description = "The Tauri desktop app: the ui/ frontend over the Rust core, with a replay engine for logs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "mt_desktop"
+
+[[bin]]
+name = "mt-desktop"
+path = "src/main.rs"
+
+[features]
+# Embeds ui/dist instead of loading the Vite dev server (what `tauri build` turns on).
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = "2.8.0"
+
+[dependencies]
+mt-core = { path = "../../../crates/mt-core" }
+mt-engine = { path = "../../../crates/mt-engine" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+tauri = "2.13.0"
+
+[dev-dependencies]
+tauri = { version = "2.13.0", features = ["test"] }

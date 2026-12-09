@@ -1,0 +1,92 @@
+//! AC-001: the app is a workspace member whose webview gets only what this change needs.
+
+use std::path::{Component, Path, PathBuf};
+
+use serde_json::Value;
+
+fn here(rel: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(rel)
+}
+
+fn read(rel: &str) -> String {
+    std::fs::read_to_string(here(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+}
+
+fn json(rel: &str) -> Value {
+    serde_json::from_str(&read(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+}
+
+fn normal(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in path.components() {
+        match c {
+            Component::ParentDir => {
+                out.pop();
+            }
+            Component::CurDir => {}
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+#[test]
+fn shell_is_a_workspace_member_with_a_minimal_capability() {
+    let workspace = read("../../../Cargo.toml");
+    assert!(
+        workspace.contains("\"apps/desktop/src-tauri\""),
+        "not a workspace member"
+    );
+    let manifest = read("Cargo.toml");
+    assert!(manifest.contains("license.workspace = true"), "{manifest}");
+
+    let conf = json("tauri.conf.json");
+    let dist = conf["build"]["frontendDist"]
+        .as_str()
+        .expect("frontendDist");
+    assert_eq!(
+        normal(&here(dist)),
+        normal(&here("../../../ui/dist")),
+        "frontendDist must be ui/dist"
+    );
+    let dev = conf["build"]["devUrl"].as_str().expect("devUrl");
+    assert_eq!(dev, "http://localhost:5173", "Vite's dev server");
+    assert_eq!(
+        conf["bundle"]["active"],
+        Value::Bool(false),
+        "no bundle (E4)"
+    );
+    let csp = conf["app"]["security"]["csp"].as_str().expect("a CSP");
+    assert!(csp.starts_with("default-src 'self'"), "{csp}");
+
+    let files: Vec<String> = std::fs::read_dir(here("capabilities"))
+        .expect("capabilities/")
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(files, ["default.json"], "one capability");
+    let cap = json("capabilities/default.json");
+    assert_eq!(cap["windows"], serde_json::json!(["main"]));
+    let mut perms: Vec<&str> = cap["permissions"]
+        .as_array()
+        .expect("permissions")
+        .iter()
+        .map(|p| p.as_str().expect("a permission name, no scopes"))
+        .collect();
+    perms.sort_unstable();
+    assert_eq!(
+        perms,
+        [
+            "allow-engine-status",
+            "allow-replay-start",
+            "allow-replay-stop",
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+        ]
+    );
+    for banned in ["fs", "shell", "http"] {
+        assert!(
+            !perms.iter().any(|p| p.starts_with(&format!("{banned}:"))),
+            "{banned}"
+        );
+    }
+}
