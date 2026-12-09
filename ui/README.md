@@ -50,9 +50,19 @@ The webview receives every core event on the Tauri event `mt-event` as `{dir, ki
 being the event's name and payload of `docs/parity/events.md` unchanged (`audio` is never sent); `src/engine/events.ts`
 holds their types. 
 
+Two caption overlays, `overlay-listen` and `overlay-speak` (`src-tauri/src/overlay.rs`, `src/screens/Overlay.tsx`),
+sit over every window like the Python app's: see-through, no frame, never in the taskbar, never taking the focus, and
+clicks pass through them. Their rows come from `mt_core::captions` fed the same events (only final text, fillers out,
+the speaker's label in their colour), on the Tauri event `mt-overlay`; each shows while it has something new
+(`hide_after_s`) and its card's **Phụ đề** switch is on. The layouts are `lines`, `paragraph` and `sentences`
+(`listen_overlay.layout` / `speak_overlay.layout` in `settings.json`). Edit mode (`overlay_edit`, from Settings in a
+later change) lets you drag a box and resize it by its bottom corners: **Enter** saves the place under the Python app's
+keys (`preset` `custom`, `x`, `y`, `w`, `h`, `rows`), every other key of the file kept; **Esc** puts it back. The
+replay never writes `settings.json`.
+
 ## Tests
 
 - `node --test "ui/tests/*.test.mjs"` (from the repo root): the tokens, contrast pairs and screenshot set
   (`design.test.mjs`), the bridge contract and the engine's main view (`engine.test.mjs`), and the session's
-  status and choices as the main window shows them (`live.test.mjs`).
+  status and choices as the main window shows them (`live.test.mjs`), and the caption overlay's lines (`overlay.test.mjs`).
 - `npm --prefix ui run typecheck`: TypeScript.

@@ -16,6 +16,40 @@
         "height": 800,
         "minWidth": 960,
         "minHeight": 600
+      },
+      {
+        "label": "overlay-listen",
+        "title": "Phụ đề Nghe",
+        "create": false,
+        "url": "index.html?window=overlay&dir=listen",
+        "width": 948,
+        "height": 238,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "shadow": false,
+        "resizable": true
+      },
+      {
+        "label": "overlay-speak",
+        "title": "Phụ đề Nói",
+        "create": false,
+        "url": "index.html?window=overlay&dir=speak",
+        "width": 948,
+        "height": 238,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "shadow": false,
+        "resizable": true
       }
     ],
     "security": {

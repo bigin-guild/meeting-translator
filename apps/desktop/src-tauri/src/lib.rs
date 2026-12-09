@@ -6,24 +6,27 @@ pub mod commands;
 pub mod live;
 pub mod log;
 pub mod options;
+pub mod overlay;
 pub mod replay;
 pub mod runner;
 pub mod watch;
 
 use std::process::ExitCode;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use mt_core::settings::Settings;
 use mt_dsp::OwnVoice;
 use mt_engine::session::Clock;
+use mt_engine::session::OnEvent;
 use mt_platform::Devices;
 use mt_platform::fake::FakeAudio;
-use tauri::{Emitter, Manager, RunEvent};
+use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
 use crate::live::{Deps, LIVE_EVENT, Live, OnLive};
 use crate::log::AppLog;
 use crate::options::{Mode, Options};
+use crate::overlay::{LABELS, Overlays, Surface, WindowSurface};
 use crate::runner::ReplayRunner;
 
 fn clock() -> Clock {
@@ -158,7 +161,6 @@ pub fn run(opts: Options) -> ExitCode {
     let built = tauri::Builder::default()
         .setup(move |app| {
             let log = opts.log_dir.as_deref().map(AppLog::new);
-            let sink = bridge::sink(app.handle().clone(), log);
             let handle = app.handle().clone();
             let on_status: OnLive = Arc::new(move |status| {
                 if let Err(e) = handle.emit(LIVE_EVENT, status) {
@@ -169,9 +171,45 @@ pub fn run(opts: Options) -> ExitCode {
                 Mode::Replay => replay_deps(&opts),
                 Mode::Real => real_deps(),
             };
+            // the main window's state first: its first commands come as soon as it loads
+            let overlays: Arc<OnceLock<Overlays>> = Arc::default();
+            let forward = bridge::sink(app.handle().clone(), log);
+            let fed = overlays.clone();
+            let sink: OnEvent = Arc::new(move |dir, event| {
+                if let Some(o) = fed.get() {
+                    o.feed(dir, &event);
+                }
+                forward(dir, event);
+            });
+            let (settings, clock) = (deps.settings.clone(), deps.clock.clone());
             let live = Live::new(deps, sink, on_status);
             live.spawn_poll();
             app.manage(live);
+            let mut surfaces: Vec<Arc<dyn Surface>> = Vec::new();
+            // made here, after the main window's state: three webviews loading at once delay the setup
+            for label in LABELS {
+                let config = app
+                    .config()
+                    .app
+                    .windows
+                    .iter()
+                    .find(|w| w.label == label)
+                    .ok_or_else(|| format!("no window {label} in tauri.conf.json"))?
+                    .clone();
+                let window =
+                    tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.build()?;
+                surfaces.push(Arc::new(WindowSurface::new(window)));
+            }
+            let surfaces: [Arc<dyn Surface>; 2] = [surfaces.remove(0), surfaces.remove(0)];
+            // the replay never writes the user's settings, nor a run that did not read them (`real_deps`)
+            let settings_path = match opts.mode {
+                Mode::Real if cfg!(windows) => mt_core::settings::path(),
+                _ => None,
+            };
+            let made = Overlays::new(&settings, settings_path, surfaces, clock);
+            made.spawn_tick();
+            overlays.get_or_init(|| made.clone());
+            app.manage(made);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -182,8 +220,24 @@ pub fn run(opts: Options) -> ExitCode {
             commands::session_stop,
             commands::session_pause,
             commands::session_dismiss,
-            commands::session_set
+            commands::session_set,
+            commands::overlay_view,
+            commands::overlay_edit,
+            commands::overlay_cancel,
+            commands::overlay_layout
         ])
+        .on_window_event(|window, event| {
+            // the overlays are hidden windows: they must not keep the app running
+            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+            // Alt+F4 on a focused overlay in edit mode must not take its captions away for the session
+            if let WindowEvent::CloseRequested { api, .. } = event
+                && LABELS.contains(&window.label())
+            {
+                api.prevent_close();
+            }
+        })
         .build(tauri::generate_context!());
     let app = match built {
         Ok(app) => app,
@@ -194,10 +248,13 @@ pub fn run(opts: Options) -> ExitCode {
     };
     app.run(|handle, event| {
         // the app ends: translating stops and the volume and the apps' devices are put back
-        if let RunEvent::Exit = event
-            && let Some(live) = handle.try_state::<Live>()
-        {
-            live.shutdown();
+        if let RunEvent::Exit = event {
+            if let Some(overlays) = handle.try_state::<Overlays>() {
+                overlays.close();
+            }
+            if let Some(live) = handle.try_state::<Live>() {
+                live.shutdown();
+            }
         }
     });
     ExitCode::SUCCESS

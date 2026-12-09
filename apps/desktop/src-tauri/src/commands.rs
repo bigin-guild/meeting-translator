@@ -10,6 +10,7 @@ use tauri::State;
 
 use crate::live::{Change, DeviceList, Live, LiveStatus, MainConfig};
 use crate::options::{Mode, Options};
+use crate::overlay::{OverlayView, Overlays};
 use crate::replay::{self, DEMO_LISTEN, DEMO_SPEAK, Player};
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -143,6 +144,53 @@ pub fn session_dismiss(live: State<'_, Live>) -> LiveStatus {
 }
 
 #[tauri::command]
-pub async fn session_set(live: State<'_, Live>, change: Change) -> Result<MainConfig, String> {
-    live.set(&change)
+pub async fn session_set(
+    live: State<'_, Live>,
+    overlays: State<'_, Overlays>,
+    change: Change,
+) -> Result<MainConfig, String> {
+    let config = live.set(&change)?;
+    // the card's caption switch shows or hides that direction's overlay
+    if change.key == "captions" {
+        let on = match change.dir.as_str() {
+            "listen" => Some((Direction::Listen, config.listen.captions)),
+            "speak" => Some((Direction::Speak, config.speak.captions)),
+            _ => None,
+        };
+        if let Some((dir, on)) = on {
+            overlays.set_enabled(dir, on);
+        }
+    }
+    Ok(config)
+}
+
+// The overlay windows' commands: async, so never on the thread whose event loop their window calls wait on.
+
+#[tauri::command]
+pub async fn overlay_view(
+    overlays: State<'_, Overlays>,
+    dir: String,
+) -> Result<OverlayView, String> {
+    overlays.view_of(&dir)
+}
+
+/// `on`: edit mode; off saves the places dragged to.
+#[tauri::command]
+pub async fn overlay_edit(overlays: State<'_, Overlays>, on: bool) -> Result<(), String> {
+    overlays.edit(on)
+}
+
+#[tauri::command]
+pub async fn overlay_cancel(overlays: State<'_, Overlays>) -> Result<(), String> {
+    overlays.cancel();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn overlay_layout(
+    overlays: State<'_, Overlays>,
+    dir: String,
+    layout: String,
+) -> Result<(), String> {
+    overlays.set_layout(&dir, &layout)
 }

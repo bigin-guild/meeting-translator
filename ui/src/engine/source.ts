@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { decodeEnvelope } from './events.ts'
+import type { OverlayView } from './overlay.ts'
 import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
 import { initialSession, mainView, reduce, type MainControls, type MainView, type SessionState } from './session.ts'
 
@@ -79,4 +80,20 @@ export function useEngineMain(): EngineMain {
     dismiss: () => command('session_dismiss'),
     change,
   }
+}
+
+/** A caption overlay window's view: the app's `mt-overlay` events for that direction. */
+export function useOverlay(dir: DirName): OverlayView | null {
+  const [view, setView] = useState<OverlayView | null>(null)
+  useEffect(() => {
+    const off = listen<OverlayView>('mt-overlay', (e) => {
+      if (e.payload.dir === dir) setView(e.payload)
+    })
+    // an event that came first is newer than this answer
+    invoke<OverlayView>('overlay_view', { dir }).then((v) => setView((prev) => prev ?? v), console.error)
+    return () => {
+      off.then((f) => f(), console.error)
+    }
+  }, [dir])
+  return view
 }
