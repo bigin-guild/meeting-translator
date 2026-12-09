@@ -30,20 +30,29 @@ cargo run -p mt-desktop -- --engine replay                   # or: the Vite dev 
 
 | Flag | Variable | Meaning |
 |---|---|---|
-| `--engine real\|replay` | `MT_ENGINE` | `real` (default): the Rust engine; its session commands come with the main window's change. `replay`: plays logs, opens no audio device and calls no network |
+| `--engine real\|replay` | `MT_ENGINE` | `real` (default): the Rust engine on Windows (WASAPI, the Volume Mixer, the apps' devices), the key from `SONIOX_API_KEY`. `replay`: plays logs, opens no audio device, changes no setting and calls no network |
 | `--replay <file>` | `MT_REPLAY` | the listen direction's log (default: the invented demo meeting, `apps/desktop/replay/demo-listen.jsonl`) |
 | `--replay-speak <file>` | `MT_REPLAY_SPEAK` | the speak direction's log (default `demo-speak.jsonl`) |
 | `--speed <x>` | `MT_REPLAY_SPEED` | replay speed factor, a positive number (default 1) |
 | `--log-dir <folder>` | `MT_LOG_DIR` | write a JSONL log per direction, `listen-<unix seconds>.jsonl` and `speak-…`, in `mt-cli --log`'s format (`tools/m1_latency.py` reads them) |
 
-A flag wins over its variable. In replay, **Bắt đầu** plays the logs from their start and **Dừng** stops them.
+A flag wins over its variable.
+
+The main window drives one session (`src-tauri/src/live.rs`) through the commands `session_status`, `session_config`,
+`session_devices`, `session_start`, `session_stop`, `session_pause`, `session_dismiss` and `session_set` (a card's
+choice: `{dir, key, value}`); its status arrives on `mt-live`. **Bắt đầu** runs the directions switched on with the
+choices on the cards, which start from `settings.json` and are not saved back; a language changed while running
+switches without a restart, a source or mode restarts that direction. **Dừng**, **Tạm dừng** and closing the window
+put the meeting's volume and the apps' devices back. In replay the same window plays the logs instead (the demo's
+choices: Teams as the source, Nói on with the hold-key mode).
 
 The webview receives every core event on the Tauri event `mt-event` as `{dir, kind, track, text}`, `kind` and `text`
 being the event's name and payload of `docs/parity/events.md` unchanged (`audio` is never sent); `src/engine/events.ts`
-holds their types. Replay status changes arrive on `mt-engine`.
+holds their types. 
 
 ## Tests
 
 - `node --test "ui/tests/*.test.mjs"` (from the repo root): the tokens, contrast pairs and screenshot set
-  (`design.test.mjs`), and the bridge contract and the engine's main view (`engine.test.mjs`).
+  (`design.test.mjs`), the bridge contract and the engine's main view (`engine.test.mjs`), and the session's
+  status and choices as the main window shows them (`live.test.mjs`).
 - `npm --prefix ui run typecheck`: TypeScript.

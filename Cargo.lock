@@ -2043,12 +2043,17 @@ dependencies = [
 name = "mt-desktop"
 version = "0.0.0"
 dependencies = [
+ "futures-util",
  "mt-core",
+ "mt-dsp",
  "mt-engine",
+ "mt-platform",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
+ "tokio",
+ "tokio-tungstenite",
 ]
 
 [[package]]

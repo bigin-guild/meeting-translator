@@ -22,10 +22,15 @@ tauri-build = "2.8.0"
 
 [dependencies]
 mt-core = { path = "../../../crates/mt-core" }
+mt-dsp = { path = "../../../crates/mt-dsp" }
 mt-engine = { path = "../../../crates/mt-engine" }
+mt-platform = { path = "../../../crates/mt-platform" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 tauri = "2.13.0"
 
 [dev-dependencies]
+futures-util = { version = "0.3.34", default-features = false, features = ["std", "sink"] }
 tauri = { version = "2.13.0", features = ["test"] }
+tokio = { version = "1.54.1", features = ["rt", "net", "time", "macros", "sync"] }
+tokio-tungstenite = "0.30.0"

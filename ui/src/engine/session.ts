@@ -34,8 +34,34 @@ export interface MainView {
   /** hh:mm:ss since the session started. */
   elapsed: string
   lastLine: { speaker: SpeakerId; name: string; text: string } | null
-  /** Replaces the idle hint in the footer. */
+  /** An error a command answered with, shown above the cards. */
   note?: string | null
+  paused?: boolean
+  /** The Listen card's silence hint; the Speak card's mic without signal. */
+  noAudioText?: string | null
+  speakNoAudio?: string | null
+  /** An engine error other than the key: a lost connection, for one. */
+  problem?: { title: string; text: string; detail: string } | null
+  /** A note of the session (a warning, apps moved into the cable). */
+  info?: { text: string; error: boolean } | null
+}
+
+export interface Option {
+  value: string
+  label: string
+}
+
+/** The Listen and Speak cards' choices, and the lists they pick from. */
+export interface MainControls {
+  listen: { enabled: boolean; source: string; from: string; to: string; captions: boolean; voice: boolean; meterLabel: string }
+  speak: { enabled: boolean; mic: string; mode: string; to: string; meterLabel: string; cable: { ready: boolean; label: string } }
+  sources: Option[]
+  mics: Option[]
+  fromLangs: Option[]
+  toLangs: Option[]
+  speakTargets: Option[]
+  profile: string | null
+  idleHint: string
 }
 
 const setDir = (s: SessionState, dir: Dir, d: DirState): SessionState => ({ ...s, [dir]: d })
@@ -55,11 +81,6 @@ export function reduce(s: SessionState, e: EngineEvent, now: number): SessionSta
     default:
       return s
   }
-}
-
-/** A replay stopped before its log ended: nothing runs any more. */
-export function replayEnded(s: SessionState): SessionState {
-  return { ...s, listen: initialSession.listen, speak: initialSession.speak }
 }
 
 function formatElapsed(ms: number): string {
@@ -86,11 +107,4 @@ export function mainView(s: SessionState, now: number): MainView {
     elapsed: formatElapsed(running ? now - Math.min(...starts) : 0),
     lastLine: s.lastLine ? { ...speakerOf(s.lastLine.speaker), text: s.lastLine.text } : null,
   }
-}
-
-/** What the idle footer says instead of the start hint: why the engine cannot start, or the error that stopped it. */
-export function engineNote(mode: 'real' | 'replay' | null, error: string | null): string | null {
-  if (error) return error
-  if (mode === 'real') return 'Chế độ real chưa có lệnh phiên. Chạy app với --engine replay để phát lại log.'
-  return null
 }

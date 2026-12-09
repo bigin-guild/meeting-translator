@@ -1,4 +1,4 @@
-//! The engine behind the window and the Tauri commands of this change: its status, starting and stopping a replay.
+//! The replay engine, and the Tauri commands of the main window's session ([`crate::live`]).
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -8,6 +8,7 @@ use mt_engine::session::OnEvent;
 use serde::Serialize;
 use tauri::State;
 
+use crate::live::{Change, DeviceList, Live, LiveStatus, MainConfig};
 use crate::options::{Mode, Options};
 use crate::replay::{self, DEMO_LISTEN, DEMO_SPEAK, Player};
 
@@ -107,16 +108,41 @@ impl Engine {
 }
 
 #[tauri::command]
-pub fn engine_status(engine: State<'_, Engine>) -> Status {
-    engine.status()
+pub fn session_status(live: State<'_, Live>) -> LiveStatus {
+    live.status()
 }
 
 #[tauri::command]
-pub fn replay_start(engine: State<'_, Engine>) -> Result<Status, String> {
-    engine.start_replay()
+pub fn session_config(live: State<'_, Live>) -> MainConfig {
+    live.config()
 }
 
 #[tauri::command]
-pub fn replay_stop(engine: State<'_, Engine>) -> Result<Status, String> {
-    engine.stop_replay()
+pub async fn session_devices(live: State<'_, Live>) -> Result<DeviceList, String> {
+    live.devices()
+}
+
+#[tauri::command]
+pub async fn session_start(live: State<'_, Live>) -> Result<LiveStatus, String> {
+    live.start()
+}
+
+#[tauri::command]
+pub async fn session_stop(live: State<'_, Live>) -> Result<LiveStatus, String> {
+    Ok(live.stop())
+}
+
+#[tauri::command]
+pub async fn session_pause(live: State<'_, Live>) -> Result<LiveStatus, String> {
+    live.pause()
+}
+
+#[tauri::command]
+pub fn session_dismiss(live: State<'_, Live>) -> LiveStatus {
+    live.dismiss()
+}
+
+#[tauri::command]
+pub async fn session_set(live: State<'_, Live>, change: Change) -> Result<MainConfig, String> {
+    live.set(&change)
 }

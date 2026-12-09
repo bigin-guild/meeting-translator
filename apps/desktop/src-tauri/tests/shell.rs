@@ -76,9 +76,14 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     assert_eq!(
         perms,
         [
-            "allow-engine-status",
-            "allow-replay-start",
-            "allow-replay-stop",
+            "allow-session-config",
+            "allow-session-devices",
+            "allow-session-dismiss",
+            "allow-session-pause",
+            "allow-session-set",
+            "allow-session-start",
+            "allow-session-status",
+            "allow-session-stop",
             "core:event:allow-listen",
             "core:event:allow-unlisten",
         ]
