@@ -53,8 +53,8 @@ export interface Option {
 
 /** The Listen and Speak cards' choices, and the lists they pick from. */
 export interface MainControls {
-  listen: { enabled: boolean; source: string; from: string; to: string; captions: boolean; voice: boolean; meterLabel: string }
-  speak: { enabled: boolean; mic: string; mode: string; to: string; meterLabel: string; cable: { ready: boolean; label: string } }
+  listen: { enabled: boolean; source: string; from: string; to: string; captions: boolean; voice: boolean; meterLabel: string; pair: string }
+  speak: { enabled: boolean; mic: string; mode: string; to: string; meterLabel: string; cable: { ready: boolean; label: string }; pair: string }
   sources: Option[]
   mics: Option[]
   fromLangs: Option[]

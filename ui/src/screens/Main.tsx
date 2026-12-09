@@ -49,12 +49,12 @@ function mockControls(view: MainView): MainControls {
   return {
     listen: {
       enabled: true, source: 'app-teams', from: 'auto', to: 'vi', captions: true, voice: false,
-      meterLabel: view.running ? 'Đang nghe Teams' : 'Chưa nghe',
+      meterLabel: view.running ? 'Đang nghe Teams' : 'Chưa nghe', pair: 'EN → VI',
     },
     speak: {
       enabled: view.speakOn, mic: 'mic-headset', mode: 'key', to: 'en',
       meterLabel: view.running && view.speakOn ? 'Giữ Ctrl+Alt+V để nói' : 'Đang tắt',
-      cable: { ready: true, label: 'CABLE Input sẵn sàng' },
+      cable: { ready: true, label: 'CABLE Input sẵn sàng' }, pair: 'VI → EN',
     },
     sources: LISTEN_SOURCES,
     mics: MICS,
@@ -70,7 +70,7 @@ function mockControls(view: MainView): MainControls {
   }
 }
 
-export function MainWindow({ view, controls, canStart = true, onStart, onStop, onPause, onDismiss, onChange, onSettings }: {
+export function MainWindow({ view, controls, canStart = true, onStart, onStop, onPause, onDismiss, onChange, onSettings, onCompact }: {
   view: MainView
   controls: MainControls
   canStart?: boolean
@@ -80,6 +80,7 @@ export function MainWindow({ view, controls, canStart = true, onStart, onStop, o
   onDismiss?: () => void
   onChange?: OnChange
   onSettings?: () => void
+  onCompact?: () => void
 }) {
   const { running, keyRejected, noAudio } = view
   const paused = view.paused ?? false
@@ -101,7 +102,7 @@ export function MainWindow({ view, controls, canStart = true, onStart, onStop, o
           )}
           {TOOLS.map((t) => (
             <Button key={t.icon} variant="ghost" size="icon" aria-label={t.label} title={t.label} className="text-muted-foreground"
-              onClick={t.icon === 'settings-01' ? onSettings : undefined}>
+              onClick={t.icon === 'settings-01' ? onSettings : t.icon === 'picture-in-picture-on' ? onCompact : undefined}>
               <Icon name={t.icon} className="size-5" />
             </Button>
           ))}

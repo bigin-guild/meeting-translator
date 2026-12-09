@@ -14,6 +14,7 @@
     "allow-session-pause",
     "allow-session-dismiss",
     "allow-session-set",
-    "allow-settings-open"
+    "allow-settings-open",
+    "allow-compact-enter"
   ]
 }

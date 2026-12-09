@@ -1,7 +1,9 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ROUTES } from '@/routes'
 import { invoke } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { inTauri, useEngineMain, useEngineSettings, useOverlay } from '@/engine/source'
+import { CompactBar } from '@/screens/CompactBar'
 import { MainWindow } from '@/screens/Main'
 import { OverlayWindow } from '@/screens/Overlay'
 import { SettingsWindow } from '@/screens/SettingsWindow'
@@ -33,7 +35,8 @@ function EngineApp() {
   }
   return (
     <MainWindow view={e.view} controls={e.controls} onStart={e.start} onStop={e.stop} onPause={e.pause}
-      onDismiss={e.dismiss} onChange={e.change} onSettings={() => void invoke('settings_open').catch(console.error)} />
+      onDismiss={e.dismiss} onChange={e.change} onSettings={() => void invoke('settings_open').catch(console.error)}
+      onCompact={() => void invoke('compact_enter').catch(console.error)} />
   )
 }
 
@@ -43,6 +46,51 @@ function SettingsApp() {
   const [tab, setTab] = useState(params.get('tab') ?? 'devices')
   useWindowsTheme()
   return <SettingsWindow engine={engine} tab={tab} onTab={setTab} />
+}
+
+const EDGE_FADE = {
+  maskImage: 'linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent), '
+    + 'linear-gradient(to bottom, transparent, black 24px, black calc(100% - 24px), transparent)',
+  maskComposite: 'intersect',
+}
+
+/** The compact bar's window: always dark, see-through around the bar, sized to it by the app. */
+function CompactApp() {
+  const e = useEngineMain(true)
+  const bar = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('dark')
+    document.documentElement.style.background = 'transparent'
+    document.body.style.background = 'transparent'
+  }, [])
+  // measured whenever its size changes (a state, a language, a late font), not only when React renders
+  useLayoutEffect(() => {
+    const el = bar.current
+    if (!el) return
+    const fit = () => void invoke('compact_fit', { width: el.offsetWidth, height: el.offsetHeight }).catch(console.error)
+    const watch = new ResizeObserver(fit)
+    watch.observe(el)
+    void document.fonts.ready.then(fit)
+    return () => watch.disconnect()
+  }, [e.controls === null])
+  if (!e.controls) return null
+  const c = e.controls
+  const call = (name: string) => () => void invoke(name).catch(console.error)
+  return (
+    // the shadow fades out over the window's see-through edge (`tray::SHADOW`) instead of stopping at it
+    <div className="flex h-screen items-center justify-center p-6" style={EDGE_FADE}>
+      <CompactBar ref={bar} running={e.view.running} paused={e.view.paused} elapsed={e.view.elapsed}
+        listen={{ on: c.listen.enabled, pair: c.listen.pair }} speak={{ on: c.speak.enabled, pair: c.speak.pair }}
+        startOff={e.view.keyRejected} toolsOff={['transcript']}
+        onStart={e.start} onStop={e.stop} onPause={e.pause}
+        onDirection={(dir, on) => e.change(dir, 'enabled', on)}
+        onTool={(tool) => {
+          if (tool === 'captions') call('captions_toggle')()
+          if (tool === 'expand') call('compact_leave')()
+        }}
+        onDrag={() => void getCurrentWindow().startDragging().catch(console.error)} />
+    </div>
+  )
 }
 
 /** A caption overlay window: always dark, see-through around its box. */
@@ -61,6 +109,7 @@ export default function App() {
     return <OverlayApp dir={params.get('dir') === 'speak' ? 'speak' : 'listen'} />
   }
   if (inTauri() && params.get('window') === 'settings') return <SettingsApp />
+  if (inTauri() && params.get('window') === 'compact') return <CompactApp />
   const route = ROUTES.find((r) => r.id === params.get('screen'))
   if (!route && inTauri()) return <EngineApp />
   if (!route) {

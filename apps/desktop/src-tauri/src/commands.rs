@@ -14,6 +14,7 @@ use crate::options::{Mode, Options};
 use crate::overlay::{OverlayView, Overlays};
 use crate::prefs::{HotkeyAnswer, Prefs, SettingsView};
 use crate::replay::{self, DEMO_LISTEN, DEMO_SPEAK, Player};
+use crate::tray::Tray;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Status {
@@ -181,13 +182,28 @@ pub async fn overlay_view(
 
 /// `on`: edit mode; off saves the places dragged to.
 #[tauri::command]
-pub async fn overlay_edit(overlays: State<'_, Overlays>, on: bool) -> Result<(), String> {
-    overlays.edit(on)
+pub async fn overlay_edit<R: Runtime>(
+    app: AppHandle<R>,
+    overlays: State<'_, Overlays>,
+    on: bool,
+) -> Result<(), String> {
+    let done = overlays.edit(on);
+    // the tray's "Chỉnh vị trí phụ đề" tick
+    if let Some(tray) = app.try_state::<Tray>() {
+        tray.refresh();
+    }
+    done
 }
 
 #[tauri::command]
-pub async fn overlay_cancel(overlays: State<'_, Overlays>) -> Result<(), String> {
+pub async fn overlay_cancel<R: Runtime>(
+    app: AppHandle<R>,
+    overlays: State<'_, Overlays>,
+) -> Result<(), String> {
     overlays.cancel();
+    if let Some(tray) = app.try_state::<Tray>() {
+        tray.refresh();
+    }
     Ok(())
 }
 
@@ -198,6 +214,39 @@ pub async fn overlay_layout(
     layout: String,
 ) -> Result<(), String> {
     overlays.set_layout(&dir, &layout)
+}
+
+// The compact bar's commands, and the main window's way to it.
+
+#[tauri::command]
+pub async fn compact_enter(tray: State<'_, Tray>) -> Result<(), String> {
+    tray.enter_compact();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn compact_leave(tray: State<'_, Tray>) -> Result<(), String> {
+    tray.leave_compact();
+    Ok(())
+}
+
+/// The bar's size in CSS pixels, as the webview measured it.
+#[tauri::command]
+pub async fn compact_fit(tray: State<'_, Tray>, width: f64, height: f64) -> Result<(), String> {
+    tray.fit(width, height);
+    Ok(())
+}
+
+/// Start or Pause on the bar (`what`: `"start"`, `"pause"`); refused, the main window takes its place and says why.
+#[tauri::command]
+pub async fn compact_run(tray: State<'_, Tray>, what: String) -> Result<LiveStatus, String> {
+    tray.from_bar(&what)
+}
+
+#[tauri::command]
+pub async fn captions_toggle(tray: State<'_, Tray>) -> Result<(), String> {
+    tray.toggle_captions()
+        .inspect_err(|e| tray.refused_on_bar(e))
 }
 
 // The settings window's commands.
@@ -284,6 +333,11 @@ pub fn handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + 
         overlay_edit,
         overlay_cancel,
         overlay_layout,
+        compact_enter,
+        compact_leave,
+        compact_fit,
+        compact_run,
+        captions_toggle,
         settings_open,
         settings_view,
         settings_set,

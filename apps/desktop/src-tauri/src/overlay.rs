@@ -810,6 +810,11 @@ impl Overlays {
         written
     }
 
+    /// The boxes are in edit mode.
+    pub fn editing(&self) -> bool {
+        self.state().editing
+    }
+
     /// Esc in edit mode: every box back where it was, nothing saved.
     pub fn cancel(&self) {
         let _order = lock(&self.0.apply);

@@ -69,10 +69,20 @@ same way. A new hotkey is checked for a clash with the others and tried once wit
 Profiles are saved, used (not while translating) and deleted as in the Python app. Every window re-reads on the event
 `mt-settings`. The replay writes nothing.
 
+The tray icon and the compact bar (`src-tauri/src/tray.rs`, `src/screens/CompactBar.tsx`): the icon's colour follows
+the session as the Python app's does (grey off, yellow connecting, green translating, red error, blue paused), and its
+menu is `mt/tray.py`'s (the live transcript and notes items stay greyed out until their windows exist). Closing the
+main window hides it in the tray while translating goes on (`close_to_tray`, on by default; with no tray icon the app
+quits); **Thoát** in the tray menu stops translating and puts the system back before the app ends. The compact bar
+(`compact`, a frameless always-on-top window, always dark) replaces the main window from its **Thu gọn thành thanh
+nhỏ** button, the tray, or minimizing it; it opens at the top right or where it was dragged (`compact_x`, `compact_y`),
+and the app opens as the bar when it was left so (`compact`). Only one copy of the app runs
+(`tauri-plugin-single-instance`): a second launch exits and brings the window in use forward.
+
 ## Tests
 
 - `node --test "ui/tests/*.test.mjs"` (from the repo root): the tokens, contrast pairs and screenshot set
   (`design.test.mjs`), the bridge contract and the engine's main view (`engine.test.mjs`), and the session's
   status and choices as the main window shows them (`live.test.mjs`), the caption overlay's lines (`overlay.test.mjs`), and the settings window's hotkey keys, profile line and outputs
-  (`settings.test.mjs`).
+  (`settings.test.mjs`), the compact bar's language pairs and buttons (`compact.test.mjs`).
 - `npm --prefix ui run typecheck`: TypeScript.

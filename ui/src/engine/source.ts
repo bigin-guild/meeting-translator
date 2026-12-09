@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { listen } from '@tauri-apps/api/event'
+import { emitTo, listen } from '@tauri-apps/api/event'
 import { decodeEnvelope } from './events.ts'
 import type { OverlayView } from './overlay.ts'
 import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
@@ -22,7 +22,8 @@ export interface EngineMain {
   change: (dir: DirName, key: string, value: string | boolean) => void
 }
 
-export function useEngineMain(): EngineMain {
+/** `bar`: the compact bar's window, which shows no errors: the main window takes its place and says why. */
+export function useEngineMain(bar = false): EngineMain {
   const [session, setSession] = useState<SessionState>(initialSession)
   const [status, setStatus] = useState<{ at: number; s: LiveStatus } | null>(null)
   const [config, setConfig] = useState<MainConfig | null>(null)
@@ -31,7 +32,17 @@ export function useEngineMain(): EngineMain {
   const [now, setNow] = useState(() => Date.now())
 
   const took = (s: LiveStatus) => setStatus((prev) => (newer(prev?.s ?? null, s) ? { at: Date.now(), s } : prev))
-  const failed = (e: unknown) => setError(String(e))
+  const failed = (e: unknown) => {
+    if (!bar) return setError(String(e))
+    emitTo('main', 'mt-note', String(e)).catch(console.error)
+    invoke('compact_leave').catch(console.error)
+  }
+  // the bar's window stays made while hidden: a read nobody asked for never brings the main window up
+  const quiet = bar ? console.error : failed
+  // the bar shows no device
+  const readDevices = (onError: (e: unknown) => void) => {
+    if (!bar) invoke<DeviceList>('session_devices').then(setDevices, onError)
+  }
 
   useEffect(() => {
     const offs = [
@@ -44,15 +55,17 @@ export function useEngineMain(): EngineMain {
         }
       }),
       listen<LiveStatus>('mt-live', (e) => took(e.payload)),
+      // a start refused from the tray or the bar
+      ...(bar ? [] : [listen<string>('mt-note', (e) => setError(e.payload))]),
       // the settings window changed a choice the cards show
       listen('mt-settings', () => {
-        invoke<MainConfig>('session_config').then(setConfig, failed)
-        invoke<DeviceList>('session_devices').then(setDevices, failed)
+        invoke<MainConfig>('session_config').then(setConfig, quiet)
+        readDevices(quiet)
       }),
     ]
-    invoke<LiveStatus>('session_status').then(took, (e) => setError(`Không đọc được trạng thái phiên: ${String(e)}`))
+    invoke<LiveStatus>('session_status').then(took, (e) => failed(`Không đọc được trạng thái phiên: ${String(e)}`))
     invoke<MainConfig>('session_config').then(setConfig, failed)
-    invoke<DeviceList>('session_devices').then(setDevices, failed)
+    readDevices(failed)
     const tick = window.setInterval(() => setNow(Date.now()), 1000)
     return () => {
       window.clearInterval(tick)
@@ -64,6 +77,11 @@ export function useEngineMain(): EngineMain {
     // cleared before the call: the run's first events can arrive before its answer
     if (name === 'session_start') setSession(initialSession)
     setError(null)
+    // refused on the bar, the app itself puts the main window in its place with why
+    if (bar && (name === 'session_start' || name === 'session_pause')) {
+      invoke<LiveStatus>('compact_run', { what: name.slice('session_'.length) }).then(took, console.error)
+      return
+    }
     invoke<LiveStatus>(name).then(took, failed)
   }
   const change = (dir: DirName, key: string, value: string | boolean) => {
@@ -71,7 +89,7 @@ export function useEngineMain(): EngineMain {
     invoke<MainConfig>('session_set', { change: changeOf(dir, key, value) }).then((c) => {
       setConfig(c)
       // the lists depend on the choices (the cable Speak plays into is not a Listen source)
-      invoke<DeviceList>('session_devices').then(setDevices, failed)
+      readDevices(failed)
     }, failed)
   }
 

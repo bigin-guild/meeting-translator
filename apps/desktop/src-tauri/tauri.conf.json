@@ -52,6 +52,21 @@
         "resizable": true
       },
       {
+        "label": "compact",
+        "title": "Thanh thu gọn",
+        "create": false,
+        "url": "index.html?window=compact",
+        "width": 708,
+        "height": 96,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false,
+        "resizable": false
+      },
+      {
         "label": "settings",
         "title": "Cài đặt",
         "create": false,
