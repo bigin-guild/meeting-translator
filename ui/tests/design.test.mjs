@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 const UI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(UI, '..');
 const SHOTS = path.join(ROOT, '.sdlc', 'state', '2026-12-03-l-ui-v2-design', 'ui');
-const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+// git may check text out with CRLF (core.autocrlf on Windows): the checks below match on LF
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 
 export const SCREENS = ['first-run', 'main', 'settings', 'captions-overlay', 'live-transcript', 'notes', 'compact-bar'];
 

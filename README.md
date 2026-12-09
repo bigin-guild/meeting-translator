@@ -80,6 +80,7 @@ python tests/mock_test.py    # engine message flow against a mock server
 python tests/pace_test.py    # catch-up logic
 python tests/app_test.py     # settings, captions, session, minutes, UI
 python tests/golden_test.py  # parity goldens in tests/golden/ still match the Python modules
+node --test "ui/tests/*.test.mjs"   # the desktop UI: tokens, screenshots, the engine bridge contract
 cargo test --workspace       # Rust core (being ported), checked against those goldens
 ```
 
@@ -99,7 +100,7 @@ mt/                 engines (soniox, openai_rt), audio capture/playback, session
 tests/              mock, pace, app and smoke tests
 tools/              icon, audio probes, overlap and usage reports
 build.bat, installer.iss, MeetingTranslator.spec   packaging
-Cargo.toml, crates/, apps/   Rust core being ported (mt-core, mt-dsp, mt-engine, mt-platform, mt-cli); not shipped yet
+Cargo.toml, crates/, apps/   Rust core being ported (mt-core, mt-dsp, mt-engine, mt-platform, mt-cli) and the Tauri desktop app (apps/desktop, frontend ui/; see ui/README.md); not shipped yet
 ```
 
 ## License
