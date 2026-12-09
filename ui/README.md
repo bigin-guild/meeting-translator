@@ -55,14 +55,24 @@ sit over every window like the Python app's: see-through, no frame, never in the
 clicks pass through them. Their rows come from `mt_core::captions` fed the same events (only final text, fillers out,
 the speaker's label in their colour), on the Tauri event `mt-overlay`; each shows while it has something new
 (`hide_after_s`) and its card's **Phụ đề** switch is on. The layouts are `lines`, `paragraph` and `sentences`
-(`listen_overlay.layout` / `speak_overlay.layout` in `settings.json`). Edit mode (`overlay_edit`, from Settings in a
-later change) lets you drag a box and resize it by its bottom corners: **Enter** saves the place under the Python app's
+(`listen_overlay.layout` / `speak_overlay.layout` in `settings.json`). Edit mode (`overlay_edit`, **Chỉnh vị trí** in
+Settings) lets you drag a box and resize it by its bottom corners: **Enter** saves the place under the Python app's
 keys (`preset` `custom`, `x`, `y`, `w`, `h`, `rows`), every other key of the file kept; **Esc** puts it back. The
 replay never writes `settings.json`.
+
+The settings window (`settings`, opened by the main window's **Cài đặt** button; `src-tauri/src/prefs.rs`,
+`src/screens/SettingsWindow.tsx`) shows the Python app's settings in six sections: Thiết bị, Giọng đọc, Phụ đề, AI
+(without the API keys), Phím tắt and Hồ sơ. Each change goes through `settings_set` (checked and clamped like the
+Python control), is taken by the running session or overlay, and only the keys it changed are written to
+`settings.json` (`mt_core::settings::save_fields`), every other key kept; the main window's card choices are saved the
+same way. A new hotkey is checked for a clash with the others and tried once with Windows, never kept registered.
+Profiles are saved, used (not while translating) and deleted as in the Python app. Every window re-reads on the event
+`mt-settings`. The replay writes nothing.
 
 ## Tests
 
 - `node --test "ui/tests/*.test.mjs"` (from the repo root): the tokens, contrast pairs and screenshot set
   (`design.test.mjs`), the bridge contract and the engine's main view (`engine.test.mjs`), and the session's
-  status and choices as the main window shows them (`live.test.mjs`), and the caption overlay's lines (`overlay.test.mjs`).
+  status and choices as the main window shows them (`live.test.mjs`), the caption overlay's lines (`overlay.test.mjs`), and the settings window's hotkey keys, profile line and outputs
+  (`settings.test.mjs`).
 - `npm --prefix ui run typecheck`: TypeScript.

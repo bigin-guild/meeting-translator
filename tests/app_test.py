@@ -6719,5 +6719,25 @@ def test_overlay_settings_written_by_rust_load():
     assert data["listen_overlay"]["glow"] == "kept by the app that wrote it", data
 
 
+def test_settings_window_file_written_by_rust_loads():
+    """The desktop app's settings window (Rust) writes only the keys it changed: this app reads that file back."""
+    from mt import settings
+    path = ROOT / "apps" / "desktop" / "fixtures" / "settings-window-after.json"
+    s = settings.load(path)
+    assert s.current_profile == "Họp nội bộ", s.current_profile
+    assert (s.listen.src, s.listen.dst, s.tts_speed) == ("en", "vi", 1.0), (s.listen, s.tts_speed)
+    assert (s.listen_overlay.layout, s.listen_overlay.font_size) == ("paragraph", 20), s.listen_overlay
+    assert s.run_hotkey == "Ctrl+Alt+R", s.run_hotkey  # app-wide: kept when the profile was used
+    assert sorted(s.profiles) == ["Họp nội bộ", "Khách hàng"], s.profiles
+    assert s.profiles["Khách hàng"]["tts_speed"] == 1.23, s.profiles["Khách hàng"]
+    assert s.profiles["Khách hàng"]["terms"] == "Acme, rent roll", s.profiles["Khách hàng"]
+    assert "run_hotkey" not in s.profiles["Khách hàng"], s.profiles["Khách hàng"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["future_flag"] == {"a": 1, "b": [True, None, 2.5]}, data
+    assert data["listen"]["glow"] == "kept by the app that wrote it", data
+    assert data["speak"]["legacy_x"] == [1, 2, 3], data
+    assert data["profiles"]["Họp nội bộ"]["extra"] == "a key of a newer version", data
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

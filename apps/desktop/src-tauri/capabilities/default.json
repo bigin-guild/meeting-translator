@@ -13,6 +13,7 @@
     "allow-session-stop",
     "allow-session-pause",
     "allow-session-dismiss",
-    "allow-session-set"
+    "allow-session-set",
+    "allow-settings-open"
   ]
 }

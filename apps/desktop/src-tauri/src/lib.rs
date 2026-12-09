@@ -7,6 +7,7 @@ pub mod live;
 pub mod log;
 pub mod options;
 pub mod overlay;
+pub mod prefs;
 pub mod replay;
 pub mod runner;
 pub mod watch;
@@ -27,6 +28,7 @@ use crate::live::{Deps, LIVE_EVENT, Live, OnLive};
 use crate::log::AppLog;
 use crate::options::{Mode, Options};
 use crate::overlay::{LABELS, Overlays, Surface, WindowSurface};
+use crate::prefs::{Prefs, SETTINGS_EVENT};
 use crate::runner::ReplayRunner;
 
 fn clock() -> Clock {
@@ -156,6 +158,16 @@ fn real_deps() -> Deps {
     }
 }
 
+/// Where the settings window tries a new hotkey: Windows' in the real engine, none in the replay.
+fn trial_hotkeys(mode: Mode) -> Option<Arc<dyn mt_platform::Hotkeys>> {
+    #[cfg(windows)]
+    if mode == Mode::Real {
+        return Some(Arc::new(mt_platform::WinHotkeys));
+    }
+    let _ = mode;
+    None
+}
+
 /// Opens the window and runs until it is closed.
 pub fn run(opts: Options) -> ExitCode {
     let built = tauri::Builder::default()
@@ -206,26 +218,26 @@ pub fn run(opts: Options) -> ExitCode {
                 Mode::Real if cfg!(windows) => mt_core::settings::path(),
                 _ => None,
             };
-            let made = Overlays::new(&settings, settings_path, surfaces, clock);
+            let made = Overlays::new(&settings, settings_path.clone(), surfaces, clock);
             made.spawn_tick();
             overlays.get_or_init(|| made.clone());
-            app.manage(made);
+            app.manage(made.clone());
+            let handle = app.handle().clone();
+            let prefs = Prefs::new(
+                settings_path,
+                app.state::<Live>().inner().clone(),
+                made,
+                trial_hotkeys(opts.mode),
+                Arc::new(move || {
+                    if let Err(e) = handle.emit(SETTINGS_EVENT, ()) {
+                        eprintln!("[settings] change not sent: {e}");
+                    }
+                }),
+            );
+            app.manage(prefs);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            commands::session_status,
-            commands::session_config,
-            commands::session_devices,
-            commands::session_start,
-            commands::session_stop,
-            commands::session_pause,
-            commands::session_dismiss,
-            commands::session_set,
-            commands::overlay_view,
-            commands::overlay_edit,
-            commands::overlay_cancel,
-            commands::overlay_layout
-        ])
+        .invoke_handler(commands::handler())
         .on_window_event(|window, event| {
             // the overlays are hidden windows: they must not keep the app running
             if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {

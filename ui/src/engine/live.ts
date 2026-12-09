@@ -56,6 +56,8 @@ export interface MainConfig {
 export interface DeviceList {
   sources: Option[]
   mics: Option[]
+  /** The outputs a translated voice can play into. */
+  outs: Option[]
   voice_out_found: boolean
 }
 

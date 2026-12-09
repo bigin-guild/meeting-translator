@@ -50,6 +50,16 @@
         "focusable": false,
         "shadow": false,
         "resizable": true
+      },
+      {
+        "label": "settings",
+        "title": "Cài đặt",
+        "create": false,
+        "url": "index.html?window=settings",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 600
       }
     ],
     "security": {
