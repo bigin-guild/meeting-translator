@@ -67,8 +67,13 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     files.sort_unstable();
     assert_eq!(
         files,
-        ["default.json", "overlay.json", "settings.json"],
-        "the main window's, the overlays' and the settings window's"
+        [
+            "compact.json",
+            "default.json",
+            "overlay.json",
+            "settings.json"
+        ],
+        "the main window's, the compact bar's, the overlays' and the settings window's"
     );
     let cap = json("capabilities/default.json");
     assert_eq!(cap["windows"], serde_json::json!(["main"]));
@@ -82,6 +87,7 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     assert_eq!(
         perms,
         [
+            "allow-compact-enter",
             "allow-session-config",
             "allow-session-devices",
             "allow-session-dismiss",
@@ -187,9 +193,66 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     assert_eq!(w["url"], "index.html?window=settings");
     assert_eq!(w["create"], Value::Bool(false), "made when it is opened");
 
+    // the compact bar: the session commands it shows, its own, the events, dragging it
+    let cap = json("capabilities/compact.json");
+    assert_eq!(cap["windows"], serde_json::json!(["compact"]));
+    let mut perms: Vec<&str> = cap["permissions"]
+        .as_array()
+        .expect("permissions")
+        .iter()
+        .map(|p| p.as_str().expect("a permission name, no scopes"))
+        .collect();
+    perms.sort_unstable();
+    assert_eq!(
+        perms,
+        [
+            "allow-captions-toggle",
+            "allow-compact-fit",
+            "allow-compact-leave",
+            "allow-compact-run",
+            "allow-session-config",
+            "allow-session-set",
+            "allow-session-status",
+            "allow-session-stop",
+            "core:event:allow-emit-to",
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:window:allow-start-dragging",
+        ]
+    );
+    let w = windows
+        .iter()
+        .find(|w| w["label"] == "compact")
+        .expect("no window compact");
+    assert_eq!(w["url"], "index.html?window=compact");
+    for (key, want) in [
+        ("create", false),
+        ("transparent", true),
+        ("decorations", false),
+        ("alwaysOnTop", true),
+        ("skipTaskbar", true),
+        ("visible", false),
+        ("shadow", false),
+        ("resizable", false),
+    ] {
+        assert_eq!(w[key], Value::Bool(want), "compact {key}");
+    }
+
+    // the dependencies this change may add (E5): the single-instance plugin and Tauri's own tray
+    assert!(
+        manifest.contains("tauri-plugin-single-instance = \"2."),
+        "{manifest}"
+    );
+    assert!(manifest.contains("\"tray-icon\""), "{manifest}");
+
     // every command is declared, so the capabilities decide who may call it
     let build = read("build.rs");
     for cmd in [
+        "compact_enter",
+        "compact_leave",
+        "compact_fit",
+        "compact_run",
+        "captions_toggle",
         "settings_open",
         "settings_view",
         "settings_set",

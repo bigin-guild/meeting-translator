@@ -10,6 +10,7 @@ pub mod overlay;
 pub mod prefs;
 pub mod replay;
 pub mod runner;
+pub mod tray;
 pub mod watch;
 
 use std::process::ExitCode;
@@ -30,6 +31,7 @@ use crate::options::{Mode, Options};
 use crate::overlay::{LABELS, Overlays, Surface, WindowSurface};
 use crate::prefs::{Prefs, SETTINGS_EVENT};
 use crate::runner::ReplayRunner;
+use crate::tray::{AppDesk, Tray};
 
 fn clock() -> Clock {
     let start = Instant::now();
@@ -171,12 +173,25 @@ fn trial_hotkeys(mode: Mode) -> Option<Arc<dyn mt_platform::Hotkeys>> {
 /// Opens the window and runs until it is closed.
 pub fn run(opts: Options) -> ExitCode {
     let built = tauri::Builder::default()
+        // first: a second launch only brings this one's window forward, before it makes anything
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(tray) = app.try_state::<Tray>() {
+                let tray = tray.inner().clone();
+                std::thread::spawn(move || tray.second_instance());
+            }
+        }))
         .setup(move |app| {
             let log = opts.log_dir.as_deref().map(AppLog::new);
             let handle = app.handle().clone();
+            // the tray follows the session and the settings; made once the parts it reads are
+            let tray_cell: Arc<OnceLock<Tray>> = Arc::default();
+            let told = tray_cell.clone();
             let on_status: OnLive = Arc::new(move |status| {
                 if let Err(e) = handle.emit(LIVE_EVENT, status) {
                     eprintln!("[bridge] status not sent: {e}");
+                }
+                if let Some(tray) = told.get() {
+                    tray.refresh();
                 }
             });
             let deps = match opts.mode {
@@ -223,25 +238,74 @@ pub fn run(opts: Options) -> ExitCode {
             overlays.get_or_init(|| made.clone());
             app.manage(made.clone());
             let handle = app.handle().clone();
+            let told = tray_cell.clone();
             let prefs = Prefs::new(
                 settings_path,
                 app.state::<Live>().inner().clone(),
-                made,
+                made.clone(),
                 trial_hotkeys(opts.mode),
                 Arc::new(move || {
                     if let Err(e) = handle.emit(SETTINGS_EVENT, ()) {
                         eprintln!("[settings] change not sent: {e}");
                     }
+                    if let Some(tray) = told.get() {
+                        tray.refresh();
+                    }
                 }),
             );
-            app.manage(prefs);
+            app.manage(prefs.clone());
+            let desk = Arc::new(AppDesk::new(app.handle().clone()));
+            let tray = Tray::new(
+                app.state::<Live>().inner().clone(),
+                made,
+                prefs,
+                desk.clone(),
+            );
+            // a tray that cannot be made leaves the app usable: closing the window then quits
+            let has_tray = desk
+                .make_tray(&tray)
+                .inspect_err(|e| eprintln!("[tray] no tray icon: {e}"))
+                .is_ok();
+            tray.set_has_tray(has_tray);
+            tray_cell.get_or_init(|| tray.clone());
+            app.manage(tray.clone());
+            tray.start();
             Ok(())
         })
         .invoke_handler(commands::handler())
         .on_window_event(|window, event| {
-            // the overlays are hidden windows: they must not keep the app running
-            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
-                window.app_handle().exit(0);
+            let tray = || {
+                window
+                    .app_handle()
+                    .try_state::<Tray>()
+                    .map(|t| t.inner().clone())
+            };
+            if window.label() == "main" {
+                match event {
+                    // the overlays are hidden windows: they must not keep the app running
+                    WindowEvent::Destroyed => window.app_handle().exit(0),
+                    WindowEvent::CloseRequested { api, .. } => {
+                        if tray().is_some_and(|t| t.close_main()) {
+                            api.prevent_close();
+                        }
+                    }
+                    // minimized: the compact bar instead, made off the event loop's thread
+                    WindowEvent::Resized(_) if window.is_minimized().unwrap_or(false) => {
+                        if let Some(t) = tray() {
+                            std::thread::spawn(move || t.minimized());
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            // Alt+F4 on the bar: back to the full window, never a bar gone with no way to it
+            if window.label() == "compact"
+                && let WindowEvent::CloseRequested { api, .. } = event
+            {
+                api.prevent_close();
+                if let Some(t) = tray() {
+                    std::thread::spawn(move || t.leave_compact());
+                }
             }
             // Alt+F4 on a focused overlay in edit mode must not take its captions away for the session
             if let WindowEvent::CloseRequested { api, .. } = event

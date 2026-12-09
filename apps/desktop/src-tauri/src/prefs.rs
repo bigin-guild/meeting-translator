@@ -506,6 +506,13 @@ impl Prefs {
         Ok(self.view())
     }
 
+    /// App-wide keys the app itself changes (the compact bar's place), never the webview: taken by the session and
+    /// saved alone.
+    pub fn keep(&self, names: &[&str], change: impl FnOnce(&mut Settings)) -> Result<(), String> {
+        self.0.live.update(change, false, false);
+        self.saved_keys(names)
+    }
+
     /// A card of the main window changed a choice (`session_set`): saved under the same key.
     pub fn card_changed(&self, change: &Change) -> Result<(), String> {
         let key = format!("{}.{}", change.dir, change.key);

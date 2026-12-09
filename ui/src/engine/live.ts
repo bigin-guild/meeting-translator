@@ -153,8 +153,8 @@ export function liveControls(config: MainConfig, devices: DeviceList | null, sta
       : { ready: false, label: `Chưa thấy ${out}` }
   const onOff = (on: boolean) => (on ? 'bật' : 'tắt')
   return {
-    listen: { enabled: listen.enabled, source: listen.source, from: listen.src, to: listen.dst, captions: listen.captions, voice: listen.voice, meterLabel: listenLabel },
-    speak: { enabled: speak.enabled, mic: speak.device || DEFAULT_MIC, mode: speak.mode, to: speak.dst, meterLabel: speakLabel, cable },
+    listen: { enabled: listen.enabled, source: listen.source, from: listen.src, to: listen.dst, captions: listen.captions, voice: listen.voice, meterLabel: listenLabel, pair: pairLabel(listen.src, listen.dst) },
+    speak: { enabled: speak.enabled, mic: speak.device || DEFAULT_MIC, mode: speak.mode, to: speak.dst, meterLabel: speakLabel, cable, pair: pairLabel(speak.src, speak.dst) },
     sources,
     mics,
     fromLangs: langOptions(['auto', ...LANGS]),
@@ -163,6 +163,22 @@ export function liveControls(config: MainConfig, devices: DeviceList | null, sta
     profile: config.profile || null,
     idleHint: `Nghe đang ${onOff(listen.enabled)}, Nói đang ${onOff(speak.enabled)}. Bấm Bắt đầu khi cuộc họp có tiếng.`,
   }
+}
+
+/** A direction's languages as the compact bar writes them: `EN → VI`. */
+export function pairLabel(from: string, to: string): string {
+  const code = (c: string) => (c === 'auto' ? 'Tự động' : c.toUpperCase())
+  return `${code(from)} → ${code(to)}`
+}
+
+/** What the compact bar shows besides its directions: Start alone, or the run's controls (`CompactBar.update_state`). */
+export function compactBar(view: { running: boolean; paused?: boolean }): {
+  live: boolean
+  pause: { icon: 'pause' | 'play'; label: string } | null
+} {
+  const paused = view.paused ?? false
+  if (!view.running && !paused) return { live: false, pause: null }
+  return { live: true, pause: paused ? { icon: 'play', label: 'Tiếp tục' } : { icon: 'pause', label: 'Tạm dừng' } }
 }
 
 /** A card's choice as the `session_set` command takes it. */
