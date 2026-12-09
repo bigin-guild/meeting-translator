@@ -58,6 +58,7 @@ inline
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 review: ran code-review, ui-review (Code: Public Surface not none, >5 source files; UI: diff touches ui/**, apps/desktop/**), not asked: low risk
 - 2026-12-09 Stage 3: pass
+- 2026-12-09 shipped: PR #60 https://github.com/bigin-guild/meeting-translator/pull/60 (commit 54b54d4); not merged
 
 ## Deviations
 - 2026-12-09 test-change apps/desktop/src-tauri/tests/overlay.rs What: four expectations fixed after the red step: fillers::live capitalises the first word ("Xin chào."), a same-language tail with no sentence being spoken is a row of its own (Python's "same", not "same_join"), the fake window keeps every view sent apart from the ops a test takes, and after saving with nothing to show the box is hidden (Python withdraws it) instead of being sent a view. Also asserts on the fixture overlay-settings-after.json written from the code's output and checked by eye and by the Python test. Why: the test was wrong about Python's behaviour, not weakened. Effect: same ACs, same coverage.
