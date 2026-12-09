@@ -6705,5 +6705,19 @@ def test_runner_names_failures():
     assert re_.search(r"^1 passed in [\d.]+s$", out.getvalue(), re_.M), out.getvalue()
 
 
+def test_overlay_settings_written_by_rust_load():
+    """The desktop app (Rust) saves a dragged caption box under the same keys: this app reads that file back."""
+    from mt import settings
+    path = ROOT / "apps" / "desktop" / "fixtures" / "overlay-settings-after.json"
+    s = settings.load(path)
+    o = s.listen_overlay
+    assert (o.preset, o.x, o.y, o.w, o.h, o.rows) == ("custom", 100, 691, 1000, 309, 8), o
+    assert (o.layout, o.font_size, o.show_source) == ("lines", 22, True), o
+    assert s.listen.source == "app:ms-teams.exe", s.listen
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["future_flag"] == {"a": 1, "b": [True, None, 2.5]}, data
+    assert data["listen_overlay"]["glow"] == "kept by the app that wrote it", data
+
+
 if __name__ == "__main__":
     sys.exit(run(globals()))

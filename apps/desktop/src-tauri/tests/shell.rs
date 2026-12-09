@@ -63,7 +63,13 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
         .expect("capabilities/")
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
-    assert_eq!(files, ["default.json"], "one capability");
+    let mut files = files;
+    files.sort_unstable();
+    assert_eq!(
+        files,
+        ["default.json", "overlay.json"],
+        "the main window's and the overlays'"
+    );
     let cap = json("capabilities/default.json");
     assert_eq!(cap["windows"], serde_json::json!(["main"]));
     let mut perms: Vec<&str> = cap["permissions"]
@@ -93,5 +99,57 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
             !perms.iter().any(|p| p.starts_with(&format!("{banned}:"))),
             "{banned}"
         );
+    }
+
+    // the caption overlays: their own commands, the events, and dragging their box
+    let cap = json("capabilities/overlay.json");
+    assert_eq!(
+        cap["windows"],
+        serde_json::json!(["overlay-listen", "overlay-speak"])
+    );
+    let mut perms: Vec<&str> = cap["permissions"]
+        .as_array()
+        .expect("permissions")
+        .iter()
+        .map(|p| p.as_str().expect("a permission name, no scopes"))
+        .collect();
+    perms.sort_unstable();
+    assert_eq!(
+        perms,
+        [
+            "allow-overlay-cancel",
+            "allow-overlay-edit",
+            "allow-overlay-layout",
+            "allow-overlay-view",
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:window:allow-start-dragging",
+            "core:window:allow-start-resize-dragging",
+        ]
+    );
+
+    // over every window, see-through, no frame, never in the taskbar, never taking the focus when shown
+    let windows = conf["app"]["windows"].as_array().expect("windows");
+    for (label, dir) in [("overlay-listen", "listen"), ("overlay-speak", "speak")] {
+        let w = windows
+            .iter()
+            .find(|w| w["label"] == label)
+            .unwrap_or_else(|| panic!("no window {label}"));
+        assert_eq!(
+            w["url"],
+            Value::String(format!("index.html?window=overlay&dir={dir}"))
+        );
+        for (key, want) in [
+            ("transparent", true),
+            ("decorations", false),
+            ("alwaysOnTop", true),
+            ("skipTaskbar", true),
+            ("visible", false),
+            ("focus", false),
+            ("focusable", false),
+            ("shadow", false),
+        ] {
+            assert_eq!(w[key], Value::Bool(want), "{label} {key}");
+        }
     }
 }

@@ -144,6 +144,7 @@ Every test of the Python version, at tag `python-baseline-2026-12-03`, with the 
 | `tests/app_test.py › test_ttk_monitor_tamed` | ttk's helper window stays invisible: off screen, transparent, not on the taskbar | — | drop-tk | — | — | — |
 | `tests/app_test.py › test_approute_lint_clean` | `mt/approute.py` has no pyflakes warnings | — | drop-tool | — | — | — |
 | `tests/app_test.py › test_runner_names_failures` | The Python runner keeps going after a failure and ends with a pytest-style summary | — | drop-tool | — | — | — |
+| `tests/app_test.py › test_overlay_settings_written_by_rust_load` | `mt.settings.load` reads the settings file the desktop app wrote after a caption box was dragged (fixture `apps/desktop/fixtures/overlay-settings-after.json`): the place under the Python keys, unknown keys kept | F-34 | ui | mt-desktop | 1 | UI |
 | `tests/pace_test.py › test_decide` | `pace.decide`: speed for keeping up, catching up, and dropping a sentence | F-25 | rust | mt-core | 1 | C04 |
 | `tests/pace_test.py › test_stretch` | `pace.stretch` keeps the dominant frequency and changes the length by the speed | F-25 | rust | mt-dsp | 4 | C05 |
 | `tests/pace_test.py › test_player_streaming_sentence_not_slowed` | A sentence still streaming in is not slowed down | F-25 | rust | mt-dsp | 4 | C13 |

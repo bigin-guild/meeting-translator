@@ -1,7 +1,8 @@
 import { useLayoutEffect } from 'react'
 import { ROUTES } from '@/routes'
-import { inTauri, useEngineMain } from '@/engine/source'
+import { inTauri, useEngineMain, useOverlay } from '@/engine/source'
 import { MainWindow } from '@/screens/Main'
+import { OverlayWindow } from '@/screens/Overlay'
 
 const params = new URLSearchParams(window.location.search)
 
@@ -29,7 +30,21 @@ function EngineApp() {
   )
 }
 
+/** A caption overlay window: always dark, see-through around its box. */
+function OverlayApp({ dir }: { dir: 'listen' | 'speak' }) {
+  const view = useOverlay(dir)
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('dark')
+    document.documentElement.style.background = 'transparent'
+    document.body.style.background = 'transparent'
+  }, [])
+  return view ? <OverlayWindow view={view} /> : null
+}
+
 export default function App() {
+  if (inTauri() && params.get('window') === 'overlay') {
+    return <OverlayApp dir={params.get('dir') === 'speak' ? 'speak' : 'listen'} />
+  }
   const route = ROUTES.find((r) => r.id === params.get('screen'))
   if (!route && inTauri()) return <EngineApp />
   if (!route) {

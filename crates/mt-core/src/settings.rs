@@ -555,17 +555,60 @@ pub fn dumps(s: &Settings) -> String {
 /// Settings holding a lone surrogate are refused (`InvalidData`) and `p` is left as it was, where Python's `save`
 /// raises `UnicodeEncodeError`.
 pub fn save(s: &Settings, p: &Path) -> io::Result<()> {
+    write_json(&s.to_json(), p)
+}
+
+/// Sets `fields` in the object `section` of the settings file `p` and writes it as [`save`] does, every other key
+/// and value of the file kept, unknown ones included; a missing file becomes the default settings with them. A file
+/// that is not a JSON object is left as it is (`InvalidData`).
+pub fn save_section(p: &Path, section: &str, fields: &[(String, Json)]) -> io::Result<()> {
+    let invalid = |why: &str| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("{}: {why}", p.display()),
+        )
+    };
+    let mut data = match std::fs::read(p) {
+        Ok(bytes) => {
+            let text = String::from_utf8(bytes).map_err(|_| invalid("not UTF-8"))?;
+            match pyjson::loads(&text) {
+                Ok(Json::Object(entries)) => entries,
+                Ok(_) => return Err(invalid("not a JSON object")),
+                Err(_) => return Err(invalid("not JSON")),
+            }
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => match Settings::default().to_json() {
+            Json::Object(entries) => entries,
+            _ => unreachable!("a dataclass is an object"),
+        },
+        Err(e) => return Err(e),
+    };
+    match data.iter_mut().find(|(k, _)| k == section) {
+        Some((_, Json::Object(obj))) => {
+            for (key, value) in fields {
+                match obj.iter_mut().find(|(k, _)| k == key) {
+                    Some((_, v)) => *v = value.clone(),
+                    None => obj.push((key.clone(), value.clone())),
+                }
+            }
+        }
+        Some((_, other)) => *other = Json::Object(fields.to_vec()),
+        None => data.push((section.to_string(), Json::Object(fields.to_vec()))),
+    }
+    write_json(&Json::Object(data), p)
+}
+
+fn write_json(json: &Json, p: &Path) -> io::Result<()> {
     if let Some(dir) = p.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir)?;
     }
-    let json = s.to_json();
-    if pyjson::has_lone_surrogate(&json) {
+    if pyjson::has_lone_surrogate(json) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "UnicodeEncodeError: a setting holds a lone surrogate, which UTF-8 cannot encode",
         ));
     }
-    let mut text = pyjson::dumps(&json);
+    let mut text = pyjson::dumps(json);
     if cfg!(windows) {
         text = text.replace('\n', "\r\n");
     }
