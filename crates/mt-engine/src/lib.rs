@@ -4,6 +4,7 @@ mod api_key;
 pub mod llm;
 #[cfg(feature = "openai")]
 pub mod openai_rt;
+pub mod proxy;
 pub mod session;
 pub mod soniox;
 

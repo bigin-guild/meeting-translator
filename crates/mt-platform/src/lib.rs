@@ -10,6 +10,7 @@ mod hotkeys;
 mod keys;
 mod passthrough;
 pub mod process;
+mod proxy;
 mod relay;
 mod route;
 pub mod router;
@@ -28,6 +29,7 @@ pub use audio::{
 pub use hotkeys::{Callback, HotkeyRegistration, Hotkeys, PTT_KEYS, VK_LCONTROL, VK_RCONTROL};
 pub use keys::{KEYS, KeyStore, PREFIX, load_into_env};
 pub use passthrough::{Closed, Passthrough, PassthroughCore};
+pub use proxy::ProxySettings;
 pub use relay::{Followed, Level, RaiseOwn, Relay, RelayCore};
 pub use route::AppRouter;
 pub use unsupported::NotSupported;
@@ -37,7 +39,9 @@ pub use volume::{
     volume_backup_path_in,
 };
 #[cfg(windows)]
-pub use win::{Wasapi, WinHotkeys, WinKeyStore, WinRouteOs, WinRouter, WinVolume};
+pub use win::{
+    Wasapi, WinHotkeys, WinKeyStore, WinProxySettings, WinRouteOs, WinRouter, WinVolume,
+};
 
 /// Why a platform call did not do what was asked.
 #[derive(Clone, Debug, PartialEq, Eq)]

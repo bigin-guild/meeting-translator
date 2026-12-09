@@ -20,6 +20,7 @@ use tokio_tungstenite::tungstenite::{Error as WsError, Message};
 use super::client::{CLOSE_TIMEOUT, Count, Meter, Opening, Ws, lock, open, server_error};
 use super::truthy;
 use crate::ApiKey;
+use crate::proxy::Proxies;
 
 pub const TTS_URL: &str = "wss://tts-rt.soniox.com/tts-websocket";
 pub const TTS_MODEL: &str = "tts-rt-v2";
@@ -32,11 +33,12 @@ const URL_VAR: &str = "SONIOX_TTS_URL";
 const MODEL_VAR: &str = "SONIOX_TTS_MODEL";
 const KEEP_EVERY: Duration = Duration::from_secs(2);
 
-/// Where Soniox TTS is and which model speaks.
+/// Where Soniox TTS is, which model speaks, and where the proxy settings are read.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TtsServer {
     pub url: String,
     pub model: String,
+    pub proxies: Proxies,
 }
 
 impl Default for TtsServer {
@@ -44,17 +46,19 @@ impl Default for TtsServer {
         TtsServer {
             url: TTS_URL.into(),
             model: TTS_MODEL.into(),
+            proxies: Proxies::default(),
         }
     }
 }
 
 impl TtsServer {
-    /// The defaults, overridden by `SONIOX_TTS_URL` and `SONIOX_TTS_MODEL`.
+    /// The defaults, overridden by `SONIOX_TTS_URL` and `SONIOX_TTS_MODEL`; the machine's proxy.
     pub fn from_env() -> TtsServer {
         let var = |name| std::env::var_os(name).map(|v| v.to_string_lossy().into_owned());
         TtsServer {
             url: var(URL_VAR).unwrap_or_else(|| TTS_URL.into()),
             model: var(MODEL_VAR).unwrap_or_else(|| TTS_MODEL.into()),
+            proxies: Proxies::system(),
         }
     }
 }
@@ -238,18 +242,22 @@ impl Drop for Tts {
 impl Inner {
     async fn ensure(&self, conn: &mut Conn) -> Result<(), Fail> {
         if conn.ws.is_none() {
-            let ws = open(&self.server.url, self.api_key.expose())
-                .await
-                .map_err(|e| match e {
-                    Opening::TimedOut
-                    | Opening::Failed(
-                        WsError::Io(_)
-                        | WsError::Tls(_)
-                        | WsError::ConnectionClosed
-                        | WsError::AlreadyClosed,
-                    ) => Fail::Lost,
-                    other => Fail::Fatal(TtsError::Connect(other.to_string())),
-                })?;
+            let ws = open(
+                &self.server.url,
+                self.api_key.expose(),
+                &self.server.proxies,
+            )
+            .await
+            .map_err(|e| match e {
+                Opening::TimedOut
+                | Opening::Failed(
+                    WsError::Io(_)
+                    | WsError::Tls(_)
+                    | WsError::ConnectionClosed
+                    | WsError::AlreadyClosed,
+                ) => Fail::Lost,
+                other => Fail::Fatal(TtsError::Connect(other.to_string())),
+            })?;
             conn.ws = Some(ws);
             conn.last_used = (self.clock)();
         }

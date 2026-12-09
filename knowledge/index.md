@@ -37,6 +37,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/soniox-limits-and-latency.md](gotchas/soniox-limits-and-latency.md) — 300-min streams, cold TTS cost, split speakers, AI term insertion
 - [gotchas/gh-defaults-to-upstream.md](gotchas/gh-defaults-to-upstream.md) — plain `gh pr create` targets upstream; always pass `--repo`
 - [gotchas/python-rust-text-parity.md](gotchas/python-rust-text-parity.md) — whitespace, lengths, `$`, `\w`, isdigit, ignore-case, JSON floats differ in Python and Rust
+- [gotchas/proxy-urls-and-windows-sockets.md](gotchas/proxy-urls-and-windows-sockets.md) — parser errors quote passwords; slow refused connects and RST in Windows tests
 - [gotchas/tailwind-merge-custom-tokens.md](gotchas/tailwind-merge-custom-tokens.md) — custom text/radius roles silently dropped by cn() unless registered
 
 ## Design

@@ -121,3 +121,9 @@ impl VirtualMic for NotSupported {
         no("VirtualMic")
     }
 }
+
+impl crate::ProxySettings for NotSupported {
+    fn internet_settings(&self) -> Option<mt_core::proxy::InternetSettings> {
+        None
+    }
+}

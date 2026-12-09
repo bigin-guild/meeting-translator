@@ -1,0 +1,1480 @@
+{
+  "cases": [
+    {
+      "id": "nothing",
+      "env": [],
+      "reg": null,
+      "hosts": [
+        "api.openai.com",
+        "localhost"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "key-missing-values",
+      "env": [],
+      "reg": {},
+      "hosts": [
+        "api.openai.com"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "one-proxy-for-all",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.corp.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "*.corp.example;<local>"
+        ]
+      },
+      "hosts": [
+        "api.openai.com",
+        "intranet",
+        "wiki.corp.example",
+        "corp.example",
+        "WIKI.CORP.EXAMPLE:443",
+        "10.0.0.5"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://127.0.0.1:8000/v1/chat/completions",
+        "https://wiki.corp.example/x",
+        "https://intranet:8443/x"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket",
+        "ws://intranet:9000/x",
+        "wss://tts.corp.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "https://wiki.corp.example/v1/messages"
+      ]
+    },
+    {
+      "id": "proxy-disabled",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          0
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.corp.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "api.openai.com",
+        "intranet"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "enable-missing",
+      "env": [],
+      "reg": {
+        "ProxyServer": [
+          "sz",
+          "proxy.corp.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "intranet"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "server-missing",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "intranet",
+        "api.openai.com"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "per-protocol",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "http=web.example:3128;https=secure.example:3129;ftp=ftp.example:21"
+        ]
+      },
+      "hosts": [
+        "api.openai.com"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket",
+        "ws://echo.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://127.0.0.1:8000/v1/messages"
+      ]
+    },
+    {
+      "id": "per-protocol-https-only",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "https=secure.example:3129"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket",
+        "ws://echo.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1/messages"
+      ]
+    },
+    {
+      "id": "with-schemes",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "http=http://web.example:3128;https=https://secure.example:443"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket",
+        "ws://echo.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "one-proxy-with-scheme",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "http://proxy.example:8080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "socks-only",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "socks=socks.example:1080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket",
+        "ws://echo.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "socks-and-http",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "http=web.example:3128;socks=socks.example:1080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "broken-part",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "http=web.example:3128;garbage;https=secure.example:3129;socks=s.example:1080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "semicolon-no-equals",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "a.example:1;b.example:2"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "server-empty",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          ""
+        ],
+        "ProxyOverride": [
+          "sz",
+          ""
+        ]
+      },
+      "hosts": [
+        "intranet"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "enable-string-zero",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "sz",
+          "0"
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "intranet",
+        "api.openai.com"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "enable-empty-string",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "sz",
+          ""
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "intranet"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "enable-qword",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "qword",
+          4294967296
+        ],
+        "ProxyServer": [
+          "expand_sz",
+          "proxy.example:8080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "server-dword",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "dword",
+          8080
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "server-multi-sz",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "multi_sz",
+          [
+            "a.example:1",
+            "b's"
+          ]
+        ],
+        "ProxyOverride": [
+          "multi_sz",
+          [
+            "intranet",
+            "x"
+          ]
+        ]
+      },
+      "hosts": [
+        "intranet"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "server-binary",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "binary",
+          "01"
+        ],
+        "ProxyServer": [
+          "binary",
+          "61003a5c27"
+        ],
+        "ProxyOverride": [
+          "binary",
+          ""
+        ]
+      },
+      "hosts": [
+        "intranet"
+      ],
+      "urllib": [],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "enable-binary-empty",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "binary",
+          ""
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "override-wildcards",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          " 192.168.* ; host?.lan;[a-c]ix.example;[!x]y.example; *.Mixed.CASE ;10.0.0.[1-3]"
+        ]
+      },
+      "hosts": [
+        "192.168.1.20",
+        "192.168.1.20:8443",
+        "host1.lan",
+        "host12.lan",
+        "bix.example",
+        "dix.example",
+        "zy.example",
+        "xy.example",
+        "a.mixed.case",
+        "MIXED.case",
+        "10.0.0.2",
+        "10.0.0.4",
+        "127.0.0.1"
+      ],
+      "urllib": [
+        "https://192.168.1.20/x",
+        "https://bix.example/x"
+      ],
+      "ws": [
+        "wss://192.168.1.20:8443/x",
+        "ws://host1.lan/x"
+      ],
+      "sdk": [
+        "https://bix.example/v1/messages"
+      ]
+    },
+    {
+      "id": "override-local-only",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "localhost",
+        "localhost:8080",
+        "127.0.0.1",
+        "intranet:443",
+        "api.openai.com"
+      ],
+      "urllib": [
+        "http://localhost:8000/v1",
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "ws://localhost:9000/x"
+      ],
+      "sdk": [
+        "http://localhost:8000/v1/messages"
+      ]
+    },
+    {
+      "id": "env-wins",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://envproxy.example:3128"
+        ],
+        [
+          "Path",
+          "C:\\Windows"
+        ]
+      ],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "intranet",
+        "api.openai.com"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/transcribe-websocket",
+        "ws://intranet/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "env-lowercase-names",
+      "env": [
+        [
+          "http_proxy",
+          "web.example:3128"
+        ],
+        [
+          "no_proxy",
+          ".corp.example, localhost"
+        ]
+      ],
+      "reg": null,
+      "hosts": [
+        "wiki.corp.example",
+        "corp.example",
+        "xcorp.example",
+        "localhost:80",
+        "LOCALHOST"
+      ],
+      "urllib": [
+        "http://wiki.corp.example/x",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "ws://api.example/x",
+        "ws://wiki.corp.example/x"
+      ],
+      "sdk": [
+        "http://api.example/v1/messages",
+        "http://wiki.corp.example/v1"
+      ]
+    },
+    {
+      "id": "no-proxy-star",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://p.example:1"
+        ],
+        [
+          "NO_PROXY",
+          "*"
+        ]
+      ],
+      "reg": null,
+      "hosts": [
+        "api.openai.com"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "no-proxy-forms",
+      "env": [
+        [
+          "ALL_PROXY",
+          "p.example:1"
+        ],
+        [
+          "HTTPS_PROXY",
+          "http://h.example:2"
+        ],
+        [
+          "NO_PROXY",
+          "127.0.0.1, ::1, localhost, example.org, http://direct.example:8080, 10.0.0.0/8"
+        ]
+      ],
+      "reg": null,
+      "hosts": [
+        "127.0.0.1",
+        "127.0.0.1:8080",
+        "api.example.org",
+        "example.org",
+        "localhost"
+      ],
+      "urllib": [
+        "https://api.example.org/x",
+        "https://127.0.0.1:8443/x"
+      ],
+      "ws": [
+        "wss://api.example.org/x",
+        "ws://127.0.0.1:9000/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://127.0.0.1:8000/v1/messages",
+        "https://api.example.org/v1",
+        "http://direct.example:8080/v1",
+        "http://direct.example/v1",
+        "http://10.1.2.3:8000/v1",
+        "http://[::1]:8000/v1",
+        "http://localhost:8000/v1"
+      ]
+    },
+    {
+      "id": "request-method",
+      "env": [
+        [
+          "REQUEST_METHOD",
+          "GET"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://h.example:1"
+        ],
+        [
+          "HTTPS_PROXY",
+          "http://s.example:2"
+        ]
+      ],
+      "reg": null,
+      "hosts": [
+        "api.example"
+      ],
+      "urllib": [
+        "http://api.example/v1",
+        "https://api.example/v1"
+      ],
+      "ws": [
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "http://api.example/v1"
+      ]
+    },
+    {
+      "id": "request-method-only-http",
+      "env": [
+        [
+          "REQUEST_METHOD",
+          "GET"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://h.example:1"
+        ]
+      ],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "http://api.example/v1"
+      ],
+      "ws": [],
+      "sdk": []
+    },
+    {
+      "id": "empty-variable",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          ""
+        ],
+        [
+          "HTTP_PROXY",
+          ""
+        ]
+      ],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example:8080"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "<local>"
+        ]
+      },
+      "hosts": [
+        "intranet"
+      ],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "credentials",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://us%40er:p%3Ass@proxy.example:3128"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://onlyuser@proxy.example:3128"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1"
+      ]
+    },
+    {
+      "id": "credentials-registry",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "user:secret@proxy.example:8080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "bad-proxy-urls",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http:/no-authority"
+        ],
+        [
+          "WSS_PROXY",
+          "ftp://ws.example:21"
+        ],
+        [
+          "HTTP_PROXY",
+          "socks5://s.example:1080"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "ws-proxy-variable",
+      "env": [
+        [
+          "WSS_PROXY",
+          "http://wss.example:3128/"
+        ],
+        [
+          "WS_PROXY",
+          "https://ws.example"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "sdk-socks4",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "socks=127.0.0.1:1080"
+        ]
+      },
+      "hosts": [],
+      "urllib": [],
+      "ws": [],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "sdk-unknown-scheme",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "ftp://p.example:21"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [],
+      "ws": [],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "sdk-bad-network",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://p.example:1"
+        ],
+        [
+          "NO_PROXY",
+          "10.0.0.1/abc"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [],
+      "ws": [],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages"
+      ]
+    },
+    {
+      "id": "sdk-override-ignored",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "127.0.0.1:3128"
+        ],
+        "ProxyOverride": [
+          "sz",
+          "127.0.0.1;<local>"
+        ]
+      },
+      "hosts": [
+        "127.0.0.1"
+      ],
+      "urllib": [
+        "http://127.0.0.1:8000/v1"
+      ],
+      "ws": [
+        "ws://127.0.0.1:9000/x"
+      ],
+      "sdk": [
+        "http://127.0.0.1:8000/v1/messages"
+      ]
+    },
+    {
+      "id": "password-specials",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://user:ab/cd@proxy.example:8080"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://user:secret"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1"
+      ]
+    },
+    {
+      "id": "password-specials-2",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://user:ab#cd@proxy.example:8080"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://user:ab?cd@proxy.example:8080"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1"
+      ]
+    },
+    {
+      "id": "password-brackets",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://user:p[x]ss@proxy.example:8080"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://u:p]w[@proxy.example:3128"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1"
+      ]
+    },
+    {
+      "id": "proxy-no-port",
+      "env": [
+        [
+          "HTTPS_PROXY",
+          "http://proxy.example"
+        ],
+        [
+          "HTTP_PROXY",
+          "http://[::1]"
+        ]
+      ],
+      "reg": null,
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1"
+      ]
+    },
+    {
+      "id": "proxy-no-port-registry",
+      "env": [],
+      "reg": {
+        "ProxyEnable": [
+          "dword",
+          1
+        ],
+        "ProxyServer": [
+          "sz",
+          "proxy.example"
+        ]
+      },
+      "hosts": [],
+      "urllib": [
+        "https://api.openai.com/v1/chat/completions",
+        "http://api.example/v1"
+      ],
+      "ws": [
+        "wss://stt-rt.soniox.com/x",
+        "ws://api.example/x"
+      ],
+      "sdk": [
+        "https://api.anthropic.com/v1/messages",
+        "http://api.example/v1"
+      ]
+    }
+  ],
+  "parse": [
+    {
+      "id": "authority",
+      "in": "proxy.example:8080"
+    },
+    {
+      "id": "url",
+      "in": "http://proxy.example:8080"
+    },
+    {
+      "id": "url-path",
+      "in": "http://proxy.example:8080/"
+    },
+    {
+      "id": "upper-scheme",
+      "in": "HTTP://Proxy.Example:8080"
+    },
+    {
+      "id": "credentials",
+      "in": "http://user:pa%40ss@proxy.example:3128"
+    },
+    {
+      "id": "at-in-password",
+      "in": "http://user:p@ss@proxy.example:3128/x"
+    },
+    {
+      "id": "user-only",
+      "in": "http://user@proxy.example:3128"
+    },
+    {
+      "id": "no-authority",
+      "in": "http:/proxy.example"
+    },
+    {
+      "id": "socks4",
+      "in": "socks4://socks.example:1080"
+    },
+    {
+      "id": "https-default-port",
+      "in": "https://secure.example"
+    },
+    {
+      "id": "http-default-port",
+      "in": "http://web.example"
+    },
+    {
+      "id": "port-zero",
+      "in": "http://web.example:0"
+    },
+    {
+      "id": "bad-port",
+      "in": "http://web.example:80x"
+    },
+    {
+      "id": "big-port",
+      "in": "http://web.example:70000"
+    },
+    {
+      "id": "no-host",
+      "in": "http://:8080"
+    },
+    {
+      "id": "query",
+      "in": "http://web.example:1?x=1"
+    },
+    {
+      "id": "fragment",
+      "in": "http://web.example:1#f"
+    },
+    {
+      "id": "path",
+      "in": "http://web.example:1/path"
+    },
+    {
+      "id": "ipv6",
+      "in": "http://[::1]:3128"
+    },
+    {
+      "id": "bad-ipv6",
+      "in": "http://[::1:3128"
+    },
+    {
+      "id": "empty",
+      "in": ""
+    },
+    {
+      "id": "password-slash",
+      "in": "http://user:ab/cd@proxy.example:8080"
+    },
+    {
+      "id": "password-hash",
+      "in": "http://user:ab#cd@proxy.example:8080"
+    },
+    {
+      "id": "password-query",
+      "in": "http://user:ab?cd@proxy.example:8080"
+    },
+    {
+      "id": "password-no-host",
+      "in": "http://user:secret"
+    },
+    {
+      "id": "password-brackets",
+      "in": "http://user:p[x]ss@proxy.example:8080"
+    },
+    {
+      "id": "password-brackets-reversed",
+      "in": "http://u:p]w[@proxy.example:3128"
+    },
+    {
+      "id": "bracket-ipv4",
+      "in": "http://[127.0.0.1]:8080"
+    },
+    {
+      "id": "bracket-future",
+      "in": "http://[v1.fe]:8080"
+    },
+    {
+      "id": "bracket-bad-future",
+      "in": "http://[vz.fe]:8080"
+    },
+    {
+      "id": "bracket-zone",
+      "in": "http://[fe80::1%eth0]:8080"
+    },
+    {
+      "id": "bracket-trailing",
+      "in": "http://[::1]x:8080"
+    }
+  ],
+  "fnmatch": [
+    {
+      "id": "star",
+      "in": [
+        "a.example",
+        "*.example"
+      ]
+    },
+    {
+      "id": "star-no-dot",
+      "in": [
+        "example",
+        "*.example"
+      ]
+    },
+    {
+      "id": "question",
+      "in": [
+        "host1",
+        "host?"
+      ]
+    },
+    {
+      "id": "question-two",
+      "in": [
+        "host12",
+        "host?"
+      ]
+    },
+    {
+      "id": "set",
+      "in": [
+        "b",
+        "[abc]"
+      ]
+    },
+    {
+      "id": "range",
+      "in": [
+        "5",
+        "[0-9]"
+      ]
+    },
+    {
+      "id": "negated",
+      "in": [
+        "x",
+        "[!x]"
+      ]
+    },
+    {
+      "id": "negated-other",
+      "in": [
+        "y",
+        "[!x]"
+      ]
+    },
+    {
+      "id": "reversed-range",
+      "in": [
+        "m",
+        "[z-a]"
+      ]
+    },
+    {
+      "id": "reversed-range-tail",
+      "in": [
+        "b",
+        "[z-ab]"
+      ]
+    },
+    {
+      "id": "unclosed",
+      "in": [
+        "[ab",
+        "[ab"
+      ]
+    },
+    {
+      "id": "bracket-first",
+      "in": [
+        "]",
+        "[]a]"
+      ]
+    },
+    {
+      "id": "dash-last",
+      "in": [
+        "-",
+        "[a-]"
+      ]
+    },
+    {
+      "id": "case",
+      "in": [
+        "HOST.Example",
+        "host.EXAMPLE"
+      ]
+    },
+    {
+      "id": "slash",
+      "in": [
+        "a/b",
+        "a\\b"
+      ]
+    },
+    {
+      "id": "multi-star",
+      "in": [
+        "abcabc",
+        "a**c*c"
+      ]
+    },
+    {
+      "id": "empty-pattern",
+      "in": [
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "regex-chars",
+      "in": [
+        "a+b",
+        "a+b"
+      ]
+    },
+    {
+      "id": "caret",
+      "in": [
+        "^",
+        "[^]"
+      ]
+    },
+    {
+      "id": "many-stars",
+      "in": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "*a*a*a*a*a*a*a*a*a*a*a*a*b"
+      ]
+    },
+    {
+      "id": "many-stars-match",
+      "in": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+        "*a*a*a*a*a*a*a*a*a*a*a*a*b"
+      ]
+    }
+  ]
+}

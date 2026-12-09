@@ -74,6 +74,7 @@ fn replay_deps(opts: &Options) -> Deps {
 /// file, and the user's settings as saved.
 #[cfg(windows)]
 fn real_deps() -> Deps {
+    use mt_engine::proxy::Proxies;
     use mt_engine::session::Platform;
     use mt_engine::soniox::client::Server;
     use mt_engine::soniox::tts::TtsServer;
@@ -123,8 +124,14 @@ fn real_deps() -> Deps {
         mode: Mode::Real.name(),
         audio,
         runner: Box::new(runner::SessionRunner::new(
-            Server::default(),
-            TtsServer::default(),
+            Server {
+                proxies: Proxies::system(),
+                ..Server::default()
+            },
+            TtsServer {
+                proxies: Proxies::system(),
+                ..TtsServer::default()
+            },
             platform,
             clock.clone(),
         )),

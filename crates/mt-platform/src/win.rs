@@ -22,11 +22,13 @@ use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
 mod hotkeys;
 mod keys;
 mod mixer;
+mod proxy;
 mod route;
 
 pub use hotkeys::WinHotkeys;
 pub use keys::WinKeyStore;
 pub use mixer::WinVolume;
+pub use proxy::WinProxySettings;
 pub use route::{WinRouteOs, WinRouter};
 
 use crate::device::{DeviceTable, Endpoint, cable_input, cable_key, cable_mic, is_virtual_mic};

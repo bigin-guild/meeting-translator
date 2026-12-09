@@ -9,7 +9,7 @@ use mt_core::usage;
 use reqwest::header::{ACCEPT, AUTHORIZATION, CONTENT_TYPE, HeaderMap, HeaderValue};
 use serde_json::{Value, json};
 
-use super::{Ctx, Error, client, py_error, py_str, py_strip, sensitive, unexpected, var};
+use super::{Ctx, Error, Via, client, py_error, py_str, py_strip, sensitive, unexpected, var};
 use crate::ApiKey;
 
 const DEFAULT_BASE: &str = "https://api.anthropic.com";
@@ -83,10 +83,22 @@ pub async fn anthropic_chat(
 ) -> Result<String, Error> {
     let body = json!({"model": model, "max_tokens": 4096, "system": system, "thinking": {"type": "disabled"},
                       "output_config": {"effort": "low"}, "messages": [{"role": "user", "content": user}]});
+    let via = sdk_proxy(ctx)?;
     let mut call = usage::Call::start("anthropic", model, ctx.clock);
     let got = async {
         let auth = auth(key, ctx)?;
-        let Answer::Body(raw) = send(ctx, &auth, None, &body, timeout, timeout, 1, true).await?
+        let Answer::Body(raw) = send(
+            ctx,
+            via.as_ref(),
+            &auth,
+            None,
+            &body,
+            timeout,
+            timeout,
+            1,
+            true,
+        )
+        .await?
         else {
             unreachable!("a buffered send answers with the body")
         };
@@ -137,11 +149,13 @@ pub async fn anthropic_stream(
 ) -> Result<Message, Error> {
     let body = json!({"model": model, "max_tokens": 16000, "system": system, "output_config": {"effort": "medium"},
                       "fallbacks": "default", "messages": [{"role": "user", "content": user}], "stream": true});
+    let via = sdk_proxy(ctx)?;
     let mut call = usage::Call::start("anthropic", model, ctx.clock);
     let got = async {
         let auth = auth(key, ctx)?;
         let Answer::Stream(response) = send(
             ctx,
+            via.as_ref(),
             &auth,
             Some(FALLBACK_BETA),
             &body,
@@ -227,6 +241,21 @@ fn string(v: Option<&Json>) -> Option<String> {
     }
 }
 
+// The proxy the SDK's client sends to: its mounts are built with the client, before the call is metered, so a proxy
+// URL it refuses fails the call whatever the target.
+fn sdk_proxy(ctx: &Ctx<'_>) -> Result<Option<Via>, Error> {
+    let mounts = mt_core::proxy::sdk_mounts(&ctx.proxies.getproxies());
+    if mounts.is_empty() {
+        return Ok(None);
+    }
+    let chosen = mt_core::proxy::sdk_proxy_for(&mounts, &base(ctx))
+        .map_err(|e| unexpected(e.kind, &e.message))?;
+    Ok(chosen.map(|p| Via {
+        url: p.url(),
+        basic: p.basic,
+    }))
+}
+
 fn base(ctx: &Ctx<'_>) -> String {
     let mut base = var(ctx.env, "ANTHROPIC_BASE_URL").unwrap_or_else(|| DEFAULT_BASE.into());
     if !base.ends_with('/') {
@@ -246,6 +275,7 @@ enum Answer {
 #[allow(clippy::too_many_arguments)]
 async fn send(
     ctx: &Ctx<'_>,
+    via: Option<&Via>,
     auth: &HeaderValue,
     beta: Option<&str>,
     body: &Value,
@@ -255,7 +285,7 @@ async fn send(
     buffered: bool,
 ) -> Result<Answer, Error> {
     let fail = |e: ApiError| Error::Anthropic(e);
-    let client = client(connect, read).map_err(|_| fail(ApiError::Connection))?;
+    let client = client(connect, read, via).map_err(|_| fail(ApiError::Connection))?;
     let url = base(ctx);
     let body = serde_json::to_vec(body).expect("a JSON body");
     let mut taken = 0;

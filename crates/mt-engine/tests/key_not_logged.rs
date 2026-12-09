@@ -235,6 +235,7 @@ async fn tts(refuse: bool) -> String {
         TtsServer {
             url,
             model: "tts-rt-v2".into(),
+            ..TtsServer::default()
         },
         KEY,
         "en",

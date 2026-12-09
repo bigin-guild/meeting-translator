@@ -26,7 +26,7 @@ Người dùng ở công ty thường đi Internet qua proxy cài trong Windows 
 
 Vì Python dùng proxy cho WebSocket, change này port cả phía WebSocket (theo dòng "Python dùng thì port cùng cách" của request); không có ticket Q8 "giữ bỏ qua".
 
-**The user's words:** Chưa hỏi (chạy không người, đợt C). Proxy có xác thực trong bản Python lấy user và password **ngay trong URL proxy** (biến môi trường hay `ProxyServer`); không cần nơi lưu mật khẩu mới, nên "Dừng và hỏi" của request không kích hoạt. Các điểm cần Danh quyết nằm ở `## Open questions` của state và trong câu hỏi duyệt plan.
+**The user's words:** Define chạy không người (đợt C); ngày 2026-12-09 Danh trả lời câu hỏi "Approve plan" là Approve và xác nhận Q2–Q4. Proxy có xác thực trong bản Python lấy user và password **ngay trong URL proxy** (biến môi trường hay `ProxyServer`); không cần nơi lưu mật khẩu mới, nên "Dừng và hỏi" của request không kích hoạt. Các điểm cần Danh quyết nằm ở `## Open questions` của state và trong câu hỏi duyệt plan.
 
 ## Decisions
 
@@ -37,12 +37,16 @@ Vì Python dùng proxy cho WebSocket, change này port cả phía WebSocket (the
 | Đọc registry sau trait `mt_platform::ProxySettings` (`fn internet_settings(&self) -> Option<InternetSettings>`): bản Windows `WinProxySettings` mở `HKCU\…\Internet Settings` bằng `RegOpenKeyExW` với `KEY_QUERY_VALUE` và đọc bằng `RegQueryValueExW` (không bao giờ ghi); `NotSupported` trả `None`; bản giả `fake::FakeProxySettings` cho test. Thêm feature `Win32_System_Registry` của crate `windows` ở mt-platform | `windows-registry`; tính năng `system-proxy` của reqwest; `winreg` | E1. Đúng mẫu trait + bản Windows + bản giả của mt-platform |
 | Nguồn proxy truyền vào client bằng `mt_engine::proxy::Proxies` (mới): `Proxies::system()` (mặc định: `std::env::vars_os()` đọc lúc gọi, cùng registry thật) hoặc `Proxies::fixed(vars, settings)` cho test. `llm::Ctx` thêm trường `proxies: &Proxies`; `Server` (STT), `TtsServer`, `openai_rt::Server` thêm trường `proxies: Proxies` (mặc định `system()`) | Đọc thẳng `std::env` trong client; biến toàn cục để test thay | Test không đổi được môi trường tiến trình an toàn (edition 2024, test song song); Ctx đã là chỗ tiêm môi trường của llm (C31). `Debug` của `Proxies` không in giá trị biến hay URL proxy |
 | Lời gọi urllib (`llm::chat`): bảng proxy đọc **một lần cho cả tiến trình** ở lần gọi đầu khi nguồn là `system()` (như `_opener` của urllib); với `fixed` thì đọc mỗi lần; bypass luôn đọc lại. Proxy được dựng thành `reqwest::Proxy::all("http://<hostport>")` cho đích https (tunnel `CONNECT`, mọi scheme proxy, như `http.client`), forward thường cho đích http với proxy `http`; header `Proxy-Authorization` dựng bằng `custom_http_auth`, đánh dấu sensitive, chỉ khi user và password đều khác rỗng (unquote như Python). Client luôn gọi `.no_proxy()` trước, nên luật của hyper-util không còn chạy | Để reqwest tự đọc môi trường | Đúng `ProxyHandler.proxy_open`; tránh hai luật chồng nhau |
-| Lời gọi Anthropic theo luật của SDK, không theo urllib: mount từ `get_environment_proxies()`, mount cụ thể nhất thắng (`URLPattern.priority`), `ProxyOverride` không áp dụng; bảng đọc mỗi lần dựng client (mỗi lời gọi) | Dùng luật urllib cho cả Anthropic | Quy tắc chung 1: hành vi lấy từ bản Python, mà bản Python gọi Anthropic qua SDK. **Chốt 2026-12-09 (coordinator, theo lời dặn của Danh: chỗ không critical chọn hướng an toàn nhất):** luật SDK, giữ hành vi Python (Q8) |
+| Lời gọi Anthropic theo luật của SDK, không theo urllib: mount từ `get_environment_proxies()`, mount cụ thể nhất thắng (`URLPattern.priority`), `ProxyOverride` không áp dụng; bảng đọc mỗi lần dựng client (mỗi lời gọi) | Dùng luật urllib cho cả Anthropic | Quy tắc chung 1: hành vi lấy từ bản Python, mà bản Python gọi Anthropic qua SDK. **Danh xác nhận 2026-12-09 (Q2):** luật SDK, giữ hành vi Python (Q8) |
 | WebSocket (`soniox::client::open`, dùng chung cho STT, TTS và OpenAI realtime): proxy chọn bằng `get_proxy` của websockets mỗi lần mở; proxy `http://` thì tự mở TCP tới proxy, gửi `CONNECT host:port HTTP/1.1` với `Host` (và `Proxy-Authorization` khi URL có user:password), đọc dòng trạng thái và header, 2xx thì bắt tay WebSocket (và TLS khi `wss`) qua `client_async_tls_with_config` trên tunnel đó, tất cả trong `OPEN_TIMEOUT` 10 s như `open_timeout` của Python. Không gửi `User-Agent` của Python (như C31 bỏ header mô tả client Python) | Thêm crate proxy | Không cần crate mới: tokio và tokio-tungstenite đã có |
-| Proxy mà bản Rust chưa làm được thì **lỗi, không bao giờ đi thẳng**: SOCKS ở mọi client (Python cũng lỗi: thiếu `python-socks`/`socksio`, hoặc `socks4://` là scheme lạ); proxy `https://` (TLS tới chính proxy) cho WebSocket. Lỗi mang tên lớp và lời của Python khi Python cũng lỗi; với `https://` cho WebSocket (Python chạy được) là lệch. **Chốt 2026-12-09 (coordinator, hướng an toàn):** báo lỗi, không bao giờ đi thẳng, không thêm dependency; ghi vào "Lệch đã duyệt" (agent chốt theo hướng an toàn 2026-12-09, chờ Danh xác nhận) và ticket cho bản port đầy đủ | Đi thẳng khi không dùng được proxy; thêm `native-tls`/`tokio-native-tls` làm dependency trực tiếp | Đi thẳng bỏ qua proxy người dùng đã cài; crate ngoài Q5 phải hỏi |
-| Lời lỗi trích URL proxy (urllib `proxy URL with no authority: %r`, websockets `<proxy> isn't a valid proxy: …`, httpx2 `Unknown scheme for proxy URL URL('…')`) giữ phần chữ của Python nhưng **bỏ URL** (có thể chứa password). Cùng lớp với R2-1 mà E2 đã duyệt | Chép nguyên lời Python | Recurring defect "ported error text that quotes a configured value" (high). **Chốt 2026-12-09 (coordinator, hướng an toàn):** bỏ URL, giữ phần chữ; ghi vào "Lệch đã duyệt" cùng lớp R2-1 với dòng "agent chốt theo hướng an toàn 2026-12-09, chờ Danh xác nhận" |
-| E2: tạo mục "Lệch đã duyệt" trong `docs/parity/protocol.md` (chưa có danh sách nào trong repo hay spec), mỗi dòng: điểm lệch, change, người duyệt, ngày. Hai dòng đã có quyết định: không theo chuyển hướng (C31, Danh, 2026-12-06) và lời lỗi giấu URL ghi đè (C31 R2-1, Danh, 2026-12-09, E2). Thêm hai dòng U0 ghi "agent chốt theo hướng an toàn 2026-12-09, chờ Danh xác nhận": lời lỗi trích URL proxy bỏ URL; proxy `https://` cho WebSocket báo lỗi | Ghi vào spec repo | Spec repo không thuộc change này; `docs/parity/` là nơi bằng chứng parity của repo code |
+| Proxy mà bản Rust chưa làm được thì **lỗi, không bao giờ đi thẳng**: SOCKS ở mọi client (Python cũng lỗi: thiếu `python-socks`/`socksio`, hoặc `socks4://` là scheme lạ); proxy `https://` (TLS tới chính proxy) cho WebSocket. Lỗi mang tên lớp và lời của Python khi Python cũng lỗi; với `https://` cho WebSocket (Python chạy được) là lệch. **Danh xác nhận 2026-12-09 (Q3):** báo lỗi, không bao giờ đi thẳng, không thêm dependency; ghi vào "Lệch đã duyệt" (người duyệt Danh, 2026-12-09) và ticket cho bản port đầy đủ | Đi thẳng khi không dùng được proxy; thêm `native-tls`/`tokio-native-tls` làm dependency trực tiếp | Đi thẳng bỏ qua proxy người dùng đã cài; crate ngoài Q5 phải hỏi |
+| Lời lỗi trích URL proxy (urllib `proxy URL with no authority: %r`, websockets `<proxy> isn't a valid proxy: …`, httpx2 `Unknown scheme for proxy URL URL('…')`) giữ phần chữ của Python nhưng **bỏ URL** (có thể chứa password). Cùng lớp với R2-1 mà E2 đã duyệt | Chép nguyên lời Python | Recurring defect "ported error text that quotes a configured value" (high). **Danh xác nhận 2026-12-09 (Q4):** bỏ URL, giữ phần chữ; ghi vào "Lệch đã duyệt" cùng lớp R2-1 (người duyệt Danh, 2026-12-09) |
+| E2: tạo mục "Lệch đã duyệt" trong `docs/parity/protocol.md` (chưa có danh sách nào trong repo hay spec), mỗi dòng: điểm lệch, change, người duyệt, ngày. Hai dòng đã có quyết định: không theo chuyển hướng (C31, Danh, 2026-12-06) và lời lỗi giấu URL ghi đè (C31 R2-1, Danh, 2026-12-09, E2). Thêm hai dòng U0 (người duyệt Danh, 2026-12-09): lời lỗi trích URL proxy bỏ URL; proxy `https://` cho WebSocket báo lỗi | Ghi vào spec repo | Spec repo không thuộc change này; `docs/parity/` là nơi bằng chứng parity của repo code |
 | Dependency: không crate mới; chỉ thêm feature `Win32_System_Registry` cho `windows` 0.62.2 ở mt-platform. Test khoá lại: `Cargo.lock` không có `windows-registry`, reqwest của mt-engine không bật `system-proxy` (kiểm feature graph bằng `cargo metadata`/`Cargo.lock` như AC-010 của C31) | | E1, Q5 |
+| Danh duyệt plan ngày 2026-12-09 (câu hỏi "Approve plan" → Approve) và xác nhận Q2–Q4 như đã chốt: Anthropic theo luật SDK; proxy `https://` cho WebSocket báo lỗi, không thêm dependency; lời lỗi bỏ URL proxy. Q1 đóng | | Gate duyệt plan của M risk high |
+| `Proxies::default()` là rỗng (không proxy); `from_env()` và `real_deps` của desktop dùng `Proxies::system()`. Đổi API công khai: `Server`, `TtsServer`, `openai_rt::Server` thêm trường `proxies`, `llm::Ctx` thêm `proxies`; chỗ gọi trong `apps/desktop` đã cập nhật | Mặc định `system()` như plan ghi | Test nào dùng `..Server::default()` cũng không đọc proxy thật của máy |
+| urllib, đích http qua proxy không phải http (Python mở lại theo scheme của proxy): bản Rust báo lỗi offline, không đi thẳng. Agent chốt theo hướng an toàn 2026-12-09 (coordinator xác nhận giữ), chờ Danh xác nhận | Đi thẳng | Không bao giờ vượt qua proxy người dùng đặt |
+| `CONNECT` tới proxy cho WebSocket không gửi `User-Agent` (Python gửi của `websockets`). Agent chốt theo hướng an toàn 2026-12-09 (coordinator xác nhận giữ), chờ Danh xác nhận | Gửi `User-Agent` giống Python | Bắt tay WebSocket của bản Rust vốn không gửi header mô tả client Python |
 
 **Proposals not asked for:** None.
 
@@ -58,7 +62,7 @@ Vì Python dùng proxy cho WebSocket, change này port cả phía WebSocket (the
 - **AC-008** URL proxy có `user:password`: proxy giả nhận `Proxy-Authorization: Basic <base64(user:password)>` (đã unquote) ở `CONNECT` và ở yêu cầu forward; không gửi khi thiếu user hoặc password; server đích không bao giờ nhận header đó.
 - **AC-009** SEC-001: với key giả và password proxy giả, qua đi thẳng, qua proxy, proxy từ chối, proxy hỏng và URL proxy sai, không bản ghi log nào (mọi target ở `Trace`), lời lỗi, `Debug` của kiểu công khai (`Proxies`, `InternetSettings`, `Server`, `TtsServer`, `Ctx`) hay dòng usage chứa key hoặc password ở dạng thường, base64 hay hex.
 - **AC-010** `Cargo.lock` không có gói `windows-registry`; reqwest của mt-engine không bật `system-proxy`; mt-platform bật `Win32_System_Registry` của `windows`.
-- **AC-011** (E2) `docs/parity/protocol.md` có mục "Lệch đã duyệt" liệt kê "lời lỗi giấu URL ghi đè" (C31 R2-1, Danh, 2026-12-09) và "không theo chuyển hướng" (C31, Danh, 2026-12-06), cùng hai dòng U0 "lời lỗi trích URL proxy bỏ URL" và "proxy `https://` cho WebSocket báo lỗi" (agent chốt theo hướng an toàn 2026-12-09, chờ Danh xác nhận), mỗi dòng có ngày và người duyệt.
+- **AC-011** (E2) `docs/parity/protocol.md` có mục "Lệch đã duyệt" liệt kê "lời lỗi giấu URL ghi đè" (C31 R2-1, Danh, 2026-12-09) và "không theo chuyển hướng" (C31, Danh, 2026-12-06), cùng hai dòng U0 "lời lỗi trích URL proxy bỏ URL" và "proxy `https://` cho WebSocket báo lỗi" (Danh, 2026-12-09), mỗi dòng có ngày và người duyệt.
 
 ## Acceptance tests
 
@@ -78,10 +82,10 @@ Vì Python dùng proxy cho WebSocket, change này port cả phía WebSocket (the
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — `docs/user-guide.md`, Engine details and limitations: một dòng về proxy
+- [x] Screenshots of every window a UI change touches — n/a: không màn nào đổi (UI review vòng 1 PASS, chỉ `real_deps` đổi)
+- [x] build.bat still builds when dependencies, imports or assets change — n/a: không đổi Python, import hay asset; Rust không thêm crate
+- [x] User guide notes any new meeting data sent to a third party — n/a: không có dữ liệu họp mới; proxy do người dùng tự đặt
 
 ## Must never break
 
@@ -105,3 +109,37 @@ Vì Python dùng proxy cho WebSocket, change này port cả phía WebSocket (the
 - SOCKS cho bất kỳ client nào (bản Python cũng không chạy được trên máy build), PAC/`AutoConfigURL` và WPAD (Python không đọc).
 - Proxy `https://` (TLS tới chính proxy) cho WebSocket: báo lỗi, không thêm dependency (chốt hướng an toàn 2026-12-09); ticket cho bản port đầy đủ.
 - Đổi hành vi bản Python; lưu mật khẩu proxy ở nơi mới (không cần: nằm trong URL proxy).
+
+## Review
+
+Risk high nên có security review và code review. Diff chạm `apps/desktop/**`, nên UI review cũng chạy. Tất cả reviewer chạy trên opus. Báo cáo ở `.sdlc/.work/findings/2026-12-09-m-windows-proxy/`.
+
+**Vòng 1.**
+- Security: FAIL (S1, S2), `security-r1.md`.
+- Code: FAIL (H1, M1, M2), `code-r1.md`.
+- UI: PASS, không có thay đổi nhìn thấy nên không chụp ảnh, `ui-r1.md`.
+
+| ID | Mức | Nội dung | Xử lý |
+|---|---|---|---|
+| S1, M3 | high | Lời lỗi trích port hay host, nên lộ một phần mật khẩu proxy khi mật khẩu có `/`, `?`, `#` hoặc URL không có host | Sửa: bỏ giá trị trích (`Port could not be cast to integer value`, `Invalid port`). Golden chuẩn hoá lời của Python theo cùng cách. AC-009 thêm các dạng mật khẩu này |
+| S2, H1 | high | `expect("a bracket")` panic khi mật khẩu có `[ ]` | Sửa: `check_bracketed_netloc` làm theo CPython, lời lỗi không trích host. Thêm case vào corpus |
+| M1 | medium | Proxy không ghi port: `chat` nối cổng 80, Python nối 443 với đích https | Sửa: `http_client_address` (theo `_get_hostport` của http.client). Golden ghi thêm `connect` |
+| M2 | medium | Test CLI đọc proxy thật của máy qua `from_env()` | Sửa: xoá biến `*_PROXY` và đặt `NO_PROXY=*` trong ba harness |
+| L1 | low | Đọc trả lời CONNECT lỏng hơn websockets | Sửa: `connect_answer` dùng luật của `Response.parse(proxy=True)`. EOF hay lỗi đọc cho InvalidProxyMessage, TTS coi là Fatal |
+| S5, L2 | low | fnmatch chậm theo cấp số mũ | Sửa: matcher lặp. Thêm case nhiều dấu sao |
+| S4, L5 | low | Giá trị registry lớn lên giữa hai lần đọc thì bị coi như không có | Sửa: thử lại khi gặp ERROR_MORE_DATA. MULTI_SZ dừng ở chuỗi rỗng đầu tiên, giống CPython |
+| L3 | low | Hai lệch chưa ghi (không gửi `User-Agent` khi CONNECT; urllib, đích http qua proxy khác http thì báo offline) | Agent chốt theo hướng an toàn 2026-12-09, coordinator xác nhận giữ, chờ Danh xác nhận. Ghi ở Decisions và `docs/parity/protocol.md` |
+| L8 | low | User guide chưa nói về proxy | Sửa: thêm một dòng ở `docs/user-guide.md` |
+| S3 | low | Tên user proxy hiện trong `scheme X isn't supported` (lời của Python, mật khẩu không lọt vào) | Ticket |
+| L4 | low | `FakeProxySettings` chưa dùng (đây là surface plan đã nêu) | Ticket |
+| L6 | low | Các khe nhỏ của parser: IDNA, IPvFuture trong websockets, `;params` | Ticket |
+| L7 | low (test gap) | Chưa test wss qua tunnel (cần server TLS giả) | Ticket |
+
+**Vòng 2 (vòng kiểm cuối).**
+- Security: PASS (`security-r2.md`).
+- Code: PASS (`code-r2.md`). Mọi sửa của vòng 1 đúng. Ba mục mới:
+  - **N1 (medium):** dòng trong user guide nói sai về Anthropic. Đã sửa: Anthropic dùng cùng proxy, nhưng không theo danh sách bỏ qua của Windows, chỉ theo `NO_PROXY`.
+  - **N2 (low):** dòng Q4 trong "Lệch đã duyệt" chưa liệt kê ba lời đã rút gọn. Đã thêm.
+  - **N3 (low):** `http_client_address` coi các port như `" 80"`, `"+80"`, `"8_0"` hay lớn hơn 65535 là offline. Python xử lý khác, nhưng lời gọi đều hỏng và không bao giờ đi thẳng. Chấp nhận, ghi là khe đã biết.
+
+  Sửa kèm: bỏ chỗ nhắc mã quyết định trong comment của `proxy_golden.py`.

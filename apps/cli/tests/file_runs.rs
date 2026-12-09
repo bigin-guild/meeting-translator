@@ -277,6 +277,18 @@ fn mt_cli(exe: &Path, args: &[String], env: &[(&str, String)]) -> (Output, Durat
     for k in CLEARED_ENV {
         cmd.env_remove(k);
     }
+    // The fake servers are on 127.0.0.1: no proxy of the machine running the tests (NO_PROXY also hides the registry).
+    for k in [
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "WS_PROXY",
+        "WSS_PROXY",
+        "ALL_PROXY",
+        "SOCKS_PROXY",
+    ] {
+        cmd.env_remove(k);
+    }
+    cmd.env("NO_PROXY", "*");
     for (k, v) in env {
         cmd.env(k, v);
     }

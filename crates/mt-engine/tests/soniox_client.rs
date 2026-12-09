@@ -239,6 +239,7 @@ async fn session(case: &Value) -> Vec<Value> {
         url,
         model: case["model"].as_str().unwrap().to_string(),
         endpoint_delay_ms: case["endpoint_delay_ms"].as_i64().unwrap(),
+        ..Server::default()
     };
     let mut meter = Recorder::default();
     let mut outputs = Vec::new();

@@ -200,6 +200,7 @@ async fn session(case: &Value) -> Vec<Value> {
     let server = Server {
         url,
         transcribe_model: case["transcribe_model"].as_str().unwrap().to_string(),
+        ..Server::default()
     };
     let mut outputs = Vec::new();
     let result = translate(

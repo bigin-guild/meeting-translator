@@ -112,3 +112,23 @@ The seventh is the HTTPS side of the AI helpers: `mt.llm.chat` (OpenAI, Gemini, 
 A step that never runs, or a request with no step, is refused: the harness counts the requests each call makes (a fast 400 asked again once; the SDK's retries). A redirect the Python client follows (urllib: 301, 302, 303; the SDK: 301, 302, 303, 307, 308) is tagged `departure`: the golden records that Python resends the key to the new address, and `redirects_are_not_followed` proves the port refuses it instead. The summary's prompt and its result are C32's: here only its request, its stream and its usage line are compared.
 
 `python tests/golden_test.py --write llm <baseline>` regenerates the golden; under the recorded label it may only add cases.
+
+## Proxy
+
+The eighth is which proxy each client takes on Windows: urllib's `getproxies()`, `proxy_bypass()` and `ProxyHandler` (environment variables first, else `HKCU\…\Internet Settings`), `websockets` 17's `get_proxy` and `parse_proxy`, and the `anthropic` SDK's `get_environment_proxies` with httpx2's mount choice. The rules are tier 1 (`tests/golden/proxy_cases.json`, `proxy_golden.py`, `proxy.json` against `crates/mt-core/tests/golden_proxy.rs`); the clients are tested against fake proxies on 127.0.0.1 (`crates/mt-engine/tests/llm_proxy.rs`, `ws_proxy.rs`), and the registry reader against `reg.exe query` (`crates/mt-platform/tests/proxy_settings_windows.rs`).
+
+## Lệch đã duyệt
+
+Điểm bản Rust cố ý khác bản Python, mỗi dòng có change, người duyệt và ngày.
+
+| Điểm lệch | Change | Người duyệt | Ngày |
+|---|---|---|---|
+| Không theo chuyển hướng (3xx là lỗi, không gửi gì tới địa chỉ mới) | C31 | Danh | 2026-12-06 |
+| Lời lỗi giấu URL ghi đè (base URL override) thay vì trích nguyên văn | C31 R2-1 (E2) | Danh | 2026-12-09 |
+| Lời lỗi trích URL proxy bỏ URL, giữ phần chữ của Python (`proxy URL with no authority`, `isn't a valid proxy: …`, `Unknown scheme for proxy URL`, `Invalid network`; port và host bị trích cũng bỏ: `Port could not be cast to integer value`, `Invalid port`, `does not appear to be an IPv4 or IPv6 address`) | U0 | Danh | 2026-12-09 |
+| Proxy `https://` (TLS tới chính proxy) cho WebSocket báo lỗi `connecting through an https:// proxy is not supported`, không đi thẳng, không thêm dependency (Python chạy được) | U0 | Danh | 2026-12-09 |
+
+U0, agent chốt theo hướng an toàn 2026-12-09, chờ Danh xác nhận (giữ hành vi hiện tại):
+
+- `CONNECT` tới proxy cho WebSocket không gửi `User-Agent` (Python gửi `User-Agent` của `websockets`), như bắt tay WebSocket của bản Rust vốn không gửi.
+- urllib, đích `http://` qua proxy có scheme khác `http` (Python mở lại theo scheme của proxy): bản Rust báo lỗi offline, không đi thẳng.

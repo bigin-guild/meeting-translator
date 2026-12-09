@@ -13,8 +13,10 @@ use std::time::Duration;
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, Stream, StreamExt};
 use mt_core::events::py_float_repr;
+use mt_core::proxy::{ProxyError, WsProxy, basic_auth, ws_build_host};
 use mt_core::text::strip;
 use serde_json::{Map, Value, json};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::error::ProtocolError;
@@ -23,9 +25,12 @@ use tokio_tungstenite::tungstenite::http::header::AUTHORIZATION;
 use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 use tokio_tungstenite::tungstenite::protocol::{CloseFrame, WebSocketConfig};
 use tokio_tungstenite::tungstenite::{Error as WsError, Message};
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async_with_config};
+use tokio_tungstenite::{
+    MaybeTlsStream, WebSocketStream, client_async_tls_with_config, connect_async_with_config,
+};
 
 use super::{Output, Repair, SttError, Transcriber, language_hints, truthy};
+use crate::proxy::Proxies;
 
 pub const STT_URL: &str = "wss://stt-rt.soniox.com/transcribe-websocket";
 pub const STT_MODEL: &str = "stt-rt-v6";
@@ -49,12 +54,13 @@ pub(crate) type Sink = SplitSink<Ws, Message>;
 pub(crate) type Source = SplitStream<Ws>;
 type Shared<'a> = Mutex<&'a mut (dyn Meter + Send + 'a)>;
 
-/// Where Soniox STT is and how it is asked to endpoint.
+/// Where Soniox STT is, how it is asked to endpoint, and where the proxy settings are read.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Server {
     pub url: String,
     pub model: String,
     pub endpoint_delay_ms: i64,
+    pub proxies: Proxies,
 }
 
 impl Default for Server {
@@ -63,12 +69,14 @@ impl Default for Server {
             url: STT_URL.into(),
             model: STT_MODEL.into(),
             endpoint_delay_ms: ENDPOINT_DELAY_MS,
+            proxies: Proxies::default(),
         }
     }
 }
 
 impl Server {
-    /// The defaults, overridden by `SONIOX_STT_URL`, `SONIOX_STT_MODEL` and `SONIOX_ENDPOINT_DELAY_MS`.
+    /// The defaults, overridden by `SONIOX_STT_URL`, `SONIOX_STT_MODEL` and `SONIOX_ENDPOINT_DELAY_MS`; the machine's
+    /// proxy.
     pub fn from_env() -> Result<Server, ClientError> {
         Self::from_lookup(|name| std::env::var_os(name).map(|v| v.to_string_lossy().into_owned()))
     }
@@ -84,6 +92,7 @@ impl Server {
             url: var(URL_VAR).unwrap_or_else(|| STT_URL.into()),
             model: var(MODEL_VAR).unwrap_or_else(|| STT_MODEL.into()),
             endpoint_delay_ms,
+            proxies: Proxies::system(),
         })
     }
 }
@@ -300,7 +309,7 @@ async fn session<S>(
 where
     S: Stream<Item = Result<Chunk, AudioError>> + Send,
 {
-    let ws = open(&server.url, api_key)
+    let ws = open(&server.url, api_key, &server.proxies)
         .await
         .map_err(|e| ClientError::Connect(e.to_string()))?;
     let (mut sink, mut source) = ws.split();
@@ -565,6 +574,8 @@ pub(crate) enum Opening {
     TimedOut,
     BadKey,
     Failed(WsError),
+    /// The proxy cannot be used or refused the tunnel, in Python's words.
+    Proxy(ProxyError),
 }
 
 impl fmt::Display for Opening {
@@ -573,13 +584,15 @@ impl fmt::Display for Opening {
             Opening::TimedOut => f.write_str("timed out during opening handshake"),
             Opening::BadKey => f.write_str("the API key cannot be sent in a header"),
             Opening::Failed(e) => write!(f, "{e}"),
+            Opening::Proxy(e) => write!(f, "{e}"),
         }
     }
 }
 
 /// Opens a WebSocket as Python's `websockets.connect` does: the key in a sensitive `Authorization` header, no message
-/// size limit, no Nagle delay (asyncio sets `TCP_NODELAY`), given up after 10 s.
-pub(crate) async fn open(url: &str, api_key: &str) -> Result<Ws, Opening> {
+/// size limit, no Nagle delay (asyncio sets `TCP_NODELAY`), through the proxy `websockets` would pick, given up
+/// after 10 s.
+pub(crate) async fn open(url: &str, api_key: &str, proxies: &Proxies) -> Result<Ws, Opening> {
     let mut request = url.into_client_request().map_err(Opening::Failed)?;
     let mut auth =
         HeaderValue::from_str(&format!("Bearer {api_key}")).map_err(|_| Opening::BadKey)?;
@@ -588,12 +601,124 @@ pub(crate) async fn open(url: &str, api_key: &str) -> Result<Ws, Opening> {
     let limits = WebSocketConfig::default()
         .max_message_size(None)
         .max_frame_size(None);
-    let opening = connect_async_with_config(request, Some(limits), true);
-    let (ws, _) = tokio::time::timeout(OPEN_TIMEOUT, opening)
+    let uri = request.uri().clone();
+    let secure = uri.scheme_str() == Some("wss");
+    let host = uri
+        .host()
+        .unwrap_or("")
+        .trim_matches(['[', ']'])
+        .to_lowercase();
+    let port = uri
+        .port_u16()
+        .filter(|p| *p != 0)
+        .unwrap_or(if secure { 443 } else { 80 });
+    let proxy = proxies
+        .websocket(&host, port, secure)
+        .map_err(Opening::Proxy)?;
+    let opening = async {
+        let (ws, _) = match proxy {
+            None => connect_async_with_config(request, Some(limits), true).await,
+            Some(proxy) => {
+                let tcp = tunnel(&proxy, &host, port, secure).await?;
+                client_async_tls_with_config(request, tcp, Some(limits), None).await
+            }
+        }
+        .map_err(Opening::Failed)?;
+        Ok(ws)
+    };
+    tokio::time::timeout(OPEN_TIMEOUT, opening)
         .await
         .map_err(|_| Opening::TimedOut)?
-        .map_err(Opening::Failed)?;
-    Ok(ws)
+}
+
+/// `websockets`' `connect_http_proxy`: a `CONNECT host:port` with `Host` (and `Proxy-Authorization` when the proxy URL
+/// has credentials), then a 2xx answer, or the proxy's refusal in Python's words. No `User-Agent`: the port sends
+/// no header describing the Python client.
+async fn tunnel(
+    proxy: &WsProxy,
+    host: &str,
+    port: u16,
+    secure: bool,
+) -> Result<TcpStream, Opening> {
+    let io = |e| Opening::Failed(WsError::Io(e));
+    let mut tcp = TcpStream::connect((proxy.host.as_str(), proxy.port))
+        .await
+        .map_err(io)?;
+    tcp.set_nodelay(true).map_err(io)?;
+    let mut head = format!(
+        "CONNECT {} HTTP/1.1\r\nHost: {}\r\n",
+        ws_build_host(host, port, secure, true),
+        ws_build_host(host, port, secure, false)
+    );
+    if let (Some(user), Some(password)) = (&proxy.username, &proxy.password) {
+        head += &format!(
+            "Proxy-Authorization: {}\r\n",
+            basic_auth(format!("{user}:{password}").as_bytes())
+        );
+    }
+    head += "\r\n";
+    tcp.write_all(head.as_bytes()).await.map_err(io)?;
+    match connect_answer(&mut tcp).await {
+        Some(code) if (200..300).contains(&code) => Ok(tcp),
+        Some(code) => Err(Opening::Proxy(ProxyError {
+            kind: "InvalidProxyStatus",
+            message: format!("proxy rejected connection: HTTP {code}"),
+        })),
+        None => Err(Opening::Proxy(ProxyError {
+            kind: "InvalidProxyMessage",
+            message: "did not receive a valid HTTP response from proxy".into(),
+        })),
+    }
+}
+
+/// The status code of the proxy's answer to `CONNECT`, read as `websockets`' `Response.parse(proxy=True)` reads it:
+/// `None` for anything it would refuse, a connection that ends or fails mid-answer included.
+async fn connect_answer(tcp: &mut TcpStream) -> Option<u16> {
+    const MAX_LINE: usize = 8192;
+    const MAX_HEADERS: usize = 128;
+    // Byte by byte, so nothing past the proxy's answer is taken from the stream the handshake reads next.
+    async fn line(tcp: &mut TcpStream) -> Option<Vec<u8>> {
+        let mut line = Vec::new();
+        let mut byte = [0u8; 1];
+        while line.last() != Some(&b'\n') {
+            if line.len() > MAX_LINE || tcp.read(&mut byte).await.ok()? == 0 {
+                return None;
+            }
+            line.push(byte[0]);
+        }
+        line.strip_suffix(b"\r\n").map(<[u8]>::to_vec)
+    }
+    let value = |v: &[u8]| {
+        v.iter()
+            .all(|&b| b == b'\t' || (0x20..0x7f).contains(&b) || b >= 0x80)
+    };
+    let status = line(tcp).await?;
+    let mut parts = status.splitn(3, |&b| b == b' ');
+    let (protocol, code, reason) = (parts.next()?, parts.next()?, parts.next()?);
+    if !matches!(protocol, b"HTTP/1.1" | b"HTTP/1.0")
+        || code.is_empty()
+        || code.len() > 18
+        || !code.iter().all(u8::is_ascii_digit)
+        || !value(reason)
+    {
+        return None;
+    }
+    let code: u64 = std::str::from_utf8(code).ok()?.parse().ok()?;
+    let code = u16::try_from(code)
+        .ok()
+        .filter(|c| (100..600).contains(c))?;
+    for _ in 0..=MAX_HEADERS {
+        let header = line(tcp).await?;
+        if header.is_empty() {
+            return Some(code);
+        }
+        let (name, rest) = header.split_at(header.iter().position(|&b| b == b':')?);
+        let token = |b: &u8| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(b);
+        if name.is_empty() || !name.iter().all(token) || !value(&rest[1..]) {
+            return None;
+        }
+    }
+    None
 }
 
 /// Runs `f` on the machine on tokio's blocking pool: a misheard sentence's repair may block up to its timeout.
