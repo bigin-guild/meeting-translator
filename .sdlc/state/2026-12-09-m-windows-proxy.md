@@ -51,12 +51,10 @@ inline, one part, after the product lead approves the plan
 
 ## Gate log
 - 2026-12-09 Define: websockets 17.4 dung proxy (tu 15.0) -> port phia WebSocket, khong co ticket Q8 giu bo qua; Anthropic SDK co luat proxy rieng; dung o duyet plan (high-risk M)
+- 2026-12-09 2026-12-09 coordinator (Danh dan: cho khong critical chon huong an toan nhat): Q2 luat SDK; Q3 https proxy cho WebSocket bao loi, khong them dependency, lech + ticket; Q4 bo URL trong loi, ghi Lech da duyet (agent chot, cho Danh xac nhan). Q1 duyet plan CHUA: do o go-ahead
 
 ## Deviations
 -
 
 ## Open questions
 - Q1 duyet plan (risk high: Proxy-Authorization va duong di cua request mang key)
-- Q2 Anthropic: theo luat SDK (ProxyOverride khong ap dung, NO_PROXY theo URLPattern) hay dung luat urllib
-- Q3 proxy https:// (TLS toi proxy) cho WebSocket: bao loi + ticket, hay them native-tls/tokio-native-tls (ngoai Q5)
-- Q4 loi trich URL proxy bo URL (cung lop R2-1/E2): duyet nhu lech
