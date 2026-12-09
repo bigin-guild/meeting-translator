@@ -1,30 +1,35 @@
-// The engine as a data source for the screens: Tauri events in, the engine's commands out.
+// The engine as a data source for the main window: Tauri events in, the session's commands out.
 
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { decodeEnvelope } from './events.ts'
-import { engineNote, initialSession, mainView, reduce, replayEnded, type MainView, type SessionState } from './session.ts'
-
-export interface EngineStatus {
-  mode: 'real' | 'replay'
-  replaying: boolean
-  speed: number
-}
+import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
+import { initialSession, mainView, reduce, type MainControls, type MainView, type SessionState } from './session.ts'
 
 /** True inside the desktop app's window (not the design routes in a browser). */
 export const inTauri = () => '__TAURI_INTERNALS__' in window
 
-export function useEngineMain(): {
+export interface EngineMain {
   view: MainView
-  status: EngineStatus | null
+  controls: MainControls | null
   start: () => void
   stop: () => void
-} {
+  pause: () => void
+  dismiss: () => void
+  change: (dir: DirName, key: string, value: string | boolean) => void
+}
+
+export function useEngineMain(): EngineMain {
   const [session, setSession] = useState<SessionState>(initialSession)
-  const [status, setStatus] = useState<EngineStatus | null>(null)
+  const [status, setStatus] = useState<{ at: number; s: LiveStatus } | null>(null)
+  const [config, setConfig] = useState<MainConfig | null>(null)
+  const [devices, setDevices] = useState<DeviceList | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
+
+  const took = (s: LiveStatus) => setStatus((prev) => (newer(prev?.s ?? null, s) ? { at: Date.now(), s } : prev))
+  const failed = (e: unknown) => setError(String(e))
 
   useEffect(() => {
     const offs = [
@@ -36,12 +41,11 @@ export function useEngineMain(): {
           console.error(err)
         }
       }),
-      listen<EngineStatus>('mt-engine', (e) => {
-        setStatus(e.payload)
-        if (!e.payload.replaying) setSession(replayEnded)
-      }),
+      listen<LiveStatus>('mt-live', (e) => took(e.payload)),
     ]
-    invoke<EngineStatus>('engine_status').then(setStatus, (e) => setError(`Không đọc được trạng thái engine: ${String(e)}`))
+    invoke<LiveStatus>('session_status').then(took, (e) => setError(`Không đọc được trạng thái phiên: ${String(e)}`))
+    invoke<MainConfig>('session_config').then(setConfig, failed)
+    invoke<DeviceList>('session_devices').then(setDevices, failed)
     const tick = window.setInterval(() => setNow(Date.now()), 1000)
     return () => {
       window.clearInterval(tick)
@@ -49,19 +53,30 @@ export function useEngineMain(): {
     }
   }, [])
 
-  const command = (name: 'replay_start' | 'replay_stop') => {
-    // cleared before the call: the replay's first events can arrive before its answer
-    if (name === 'replay_start') setSession(initialSession)
+  const command = (name: string) => {
+    // cleared before the call: the run's first events can arrive before its answer
+    if (name === 'session_start') setSession(initialSession)
     setError(null)
-    invoke<EngineStatus>(name).then((s) => {
-      setStatus(s)
-      if (!s.replaying) setSession(replayEnded)
-    }, (e) => setError(String(e)))
+    invoke<LiveStatus>(name).then(took, failed)
   }
+  const change = (dir: DirName, key: string, value: string | boolean) => {
+    setError(null)
+    invoke<MainConfig>('session_set', { change: changeOf(dir, key, value) }).then((c) => {
+      setConfig(c)
+      // the lists depend on the choices (the cable Speak plays into is not a Listen source)
+      invoke<DeviceList>('session_devices').then(setDevices, failed)
+    }, failed)
+  }
+
+  const fromEvents = mainView(session, now)
+  const live = status ? liveView(status.s, now - status.at) : null
   return {
-    view: { ...mainView(session, now), note: engineNote(status?.mode ?? null, error) },
-    status,
-    start: () => command('replay_start'),
-    stop: () => command('replay_stop'),
+    view: { ...fromEvents, ...(live ?? {}), lastLine: fromEvents.lastLine, note: error },
+    controls: config ? liveControls(config, devices, status?.s ?? null) : null,
+    start: () => command('session_start'),
+    stop: () => command('session_stop'),
+    pause: () => command('session_pause'),
+    dismiss: () => command('session_dismiss'),
+    change,
   }
 }

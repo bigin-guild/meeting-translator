@@ -7,7 +7,7 @@ const params = new URLSearchParams(window.location.search)
 
 /** The desktop app's main window, fed by the engine; the theme follows Windows. */
 function EngineApp() {
-  const { view, status, start, stop } = useEngineMain()
+  const e = useEngineMain()
   useLayoutEffect(() => {
     const scheme = window.matchMedia('(prefers-color-scheme: dark)')
     const apply = () => document.documentElement.classList.toggle('dark', scheme.matches)
@@ -15,7 +15,18 @@ function EngineApp() {
     scheme.addEventListener('change', apply)
     return () => scheme.removeEventListener('change', apply)
   }, [])
-  return <MainWindow view={view} canStart={status?.mode === 'replay'} onStart={start} onStop={stop} />
+  // the window's choices arrive with the first command's answer
+  if (!e.controls) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background p-6 text-body text-muted-foreground">
+        {e.view.note ?? 'Đang mở…'}
+      </div>
+    )
+  }
+  return (
+    <MainWindow view={e.view} controls={e.controls} onStart={e.start} onStop={e.stop} onPause={e.pause}
+      onDismiss={e.dismiss} onChange={e.change} />
+  )
 }
 
 export default function App() {

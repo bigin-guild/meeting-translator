@@ -1,13 +1,18 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window: engine events in, the engine status and replay commands out.",
+  "description": "The main window: engine events in, the session commands out.",
   "windows": ["main"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
-    "allow-engine-status",
-    "allow-replay-start",
-    "allow-replay-stop"
+    "allow-session-status",
+    "allow-session-config",
+    "allow-session-devices",
+    "allow-session-start",
+    "allow-session-stop",
+    "allow-session-pause",
+    "allow-session-dismiss",
+    "allow-session-set"
   ]
 }
