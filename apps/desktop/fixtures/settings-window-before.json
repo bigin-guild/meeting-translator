@@ -1,0 +1,61 @@
+{
+  "listen": {
+    "enabled": true,
+    "src": "auto",
+    "dst": "vi",
+    "source": "system",
+    "input_volume": 1.0,
+    "glow": "kept by the app that wrote it"
+  },
+  "speak": {
+    "enabled": false,
+    "src": "vi",
+    "dst": "en",
+    "voice_out": "CABLE Input",
+    "quick_langs": ["en", "", ""],
+    "legacy_x": [1, 2, 3]
+  },
+  "listen_overlay": {
+    "preset": "bottom",
+    "x": -1,
+    "y": -1,
+    "w": 900,
+    "h": 190,
+    "font_size": 22,
+    "opacity": 0.82,
+    "history": 2,
+    "show_source": true,
+    "source_scale": 0.6,
+    "show_speaker": true,
+    "visible": true,
+    "typewriter": true,
+    "layout": "lines",
+    "rows": 4,
+    "glow": "kept by the app that wrote it"
+  },
+  "tts_speed": 1.1,
+  "voice_name": "Adrian",
+  "run_hotkey": "Ctrl+Alt+S",
+  "terms": "",
+  "profiles": {
+    "Họp nội bộ": {
+      "listen": {
+        "enabled": true,
+        "src": "en",
+        "dst": "vi",
+        "source": "system"
+      },
+      "listen_overlay": {
+        "layout": "paragraph",
+        "font_size": 20
+      },
+      "tts_speed": 1.0,
+      "extra": "a key of a newer version"
+    }
+  },
+  "current_profile": "",
+  "future_flag": {
+    "a": 1,
+    "b": [true, null, 2.5]
+  }
+}

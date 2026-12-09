@@ -1,0 +1,301 @@
+{
+ "about": "What the webview receives on `mt-event` for each line of contract.jsonl (direction listen), then the tts events the test adds (direction speak); `audio` never arrives.",
+ "envelopes": [
+  {
+   "dir": "listen",
+   "kind": "config",
+   "track": 0,
+   "text": {
+    "src": "en",
+    "dst": "vi",
+    "translate": true,
+    "capture": "app",
+    "device": "demo-meeting.exe",
+    "finalize_pause": 0.3,
+    "ptt": false,
+    "terms": [
+     "Orbit Lab"
+    ],
+    "translation_terms": [
+     {
+      "source": "cap rate",
+      "target": "tỷ suất vốn hoá"
+     }
+    ]
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "started",
+   "track": 0,
+   "text": "en→vi"
+  },
+  {
+   "dir": "listen",
+   "kind": "level",
+   "track": 0,
+   "text": 0.42
+  },
+  {
+   "dir": "listen",
+   "kind": "connect",
+   "track": 0,
+   "text": ""
+  },
+  {
+   "dir": "listen",
+   "kind": "speaker",
+   "track": 0,
+   "text": "2"
+  },
+  {
+   "dir": "listen",
+   "kind": "language",
+   "track": 0,
+   "text": "en"
+  },
+  {
+   "dir": "listen",
+   "kind": "src_partial",
+   "track": 0,
+   "text": "Hi every"
+  },
+  {
+   "dir": "listen",
+   "kind": "dst_partial",
+   "track": 0,
+   "text": "Chào mọi"
+  },
+  {
+   "dir": "listen",
+   "kind": "src",
+   "track": 0,
+   "text": "Hi everyone, today we lock the plan."
+  },
+  {
+   "dir": "listen",
+   "kind": "dst_speaker",
+   "track": 0,
+   "text": "2"
+  },
+  {
+   "dir": "listen",
+   "kind": "dst",
+   "track": 0,
+   "text": "Chào mọi người, hôm nay mình chốt kế hoạch."
+  },
+  {
+   "dir": "listen",
+   "kind": "pause",
+   "track": 0,
+   "text": 1240
+  },
+  {
+   "dir": "listen",
+   "kind": "pause",
+   "track": 0,
+   "text": 812.5
+  },
+  {
+   "dir": "listen",
+   "kind": "endpoint",
+   "track": 0,
+   "text": ""
+  },
+  {
+   "dir": "listen",
+   "kind": "fin",
+   "track": 0,
+   "text": ""
+  },
+  {
+   "dir": "listen",
+   "kind": "same_partial",
+   "track": 0,
+   "text": "Mình đồng"
+  },
+  {
+   "dir": "listen",
+   "kind": "same",
+   "track": 0,
+   "text": "Mình đồng ý."
+  },
+  {
+   "dir": "listen",
+   "kind": "same_echo",
+   "track": 0,
+   "text": "Chào mọi người"
+  },
+  {
+   "dir": "listen",
+   "kind": "finalize",
+   "track": 0,
+   "text": ""
+  },
+  {
+   "dir": "listen",
+   "kind": "mishear",
+   "track": 0,
+   "text": {
+    "before": "",
+    "head": "Xin chào",
+    "rest": " mọi người",
+    "langs": [
+     "vi",
+     "en"
+    ],
+    "translation": "Hello everyone",
+    "soniox": "Sin chow",
+    "error": null,
+    "speaker": "3",
+    "start_ms": 2100,
+    "end_ms": 2550.5,
+    "ms": 640,
+    "audio": "mishear-0001.wav"
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "echo",
+   "track": 0,
+   "text": "Two small bugs remain."
+  },
+  {
+   "dir": "listen",
+   "kind": "pitch",
+   "track": 0,
+   "text": {
+    "speaker": "3",
+    "hz": 212,
+    "frames": 48,
+    "gender": "f",
+    "voice": "Maya"
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "voice_pick",
+   "track": 0,
+   "text": {
+    "speaker": "3",
+    "gender": "f",
+    "voice": "Maya",
+    "hz": null,
+    "frames": 12,
+    "from": "gender",
+    "by": "pitch",
+    "text": "Two small bugs remain."
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "target",
+   "track": 0,
+   "text": [
+    "vi",
+    "ja"
+   ]
+  },
+  {
+   "dir": "listen",
+   "kind": "replayed",
+   "track": 0,
+   "text": {
+    "token": [
+     1,
+     7,
+     "en"
+    ],
+    "text": "Hi everyone, today we lock the plan.",
+    "lang": "en"
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "replayed",
+   "track": 0,
+   "text": {
+    "token": [
+     2,
+     8,
+     "ja"
+    ],
+    "error": "Chiều Nói không chạy."
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "speaking",
+   "track": 0,
+   "text": "Chào mọi người, hôm nay mình chốt kế hoạch."
+  },
+  {
+   "dir": "listen",
+   "kind": "played",
+   "track": 0,
+   "text": {
+    "track": 1,
+    "tempo": 1.15,
+    "text": "Chào mọi người.",
+    "delay": 2.375
+   }
+  },
+  {
+   "dir": "listen",
+   "kind": "span",
+   "track": 0,
+   "text": [
+    12.5,
+    14.25
+   ]
+  },
+  {
+   "dir": "listen",
+   "kind": "audio_start",
+   "track": 0,
+   "text": ""
+  },
+  {
+   "dir": "listen",
+   "kind": "warning",
+   "track": 0,
+   "text": "Thiết bị phát mặc định vừa đổi."
+  },
+  {
+   "dir": "listen",
+   "kind": "error",
+   "track": 0,
+   "text": "Mất kết nối tới Soniox."
+  },
+  {
+   "dir": "listen",
+   "kind": "stopped",
+   "track": 0,
+   "text": ""
+  },
+  {
+   "dir": "speak",
+   "kind": "tts_start",
+   "track": 2,
+   "text": "Hello again."
+  },
+  {
+   "dir": "speak",
+   "kind": "tts_end",
+   "track": 2,
+   "text": ""
+  },
+  {
+   "dir": "speak",
+   "kind": "tts_start",
+   "track": 0,
+   "text": "Xin chào."
+  },
+  {
+   "dir": "speak",
+   "kind": "tts_end",
+   "track": 0,
+   "text": ""
+  }
+ ]
+}

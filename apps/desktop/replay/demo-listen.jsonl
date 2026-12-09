@@ -1,0 +1,244 @@
+{"t": 0.0, "kind": "config", "text": {"src": "auto", "dst": "vi", "translate": true, "capture": "app", "device": "demo-meeting.exe", "finalize_pause": 0.0, "ptt": false, "terms": null, "translation_terms": null}}
+{"t": 0.012, "kind": "started", "text": "auto→vi"}
+{"t": 0.5, "kind": "level", "text": 0.05}
+{"t": 1.0, "kind": "level", "text": 0.05}
+{"t": 1.5, "kind": "level", "text": 0.05}
+{"t": 2.0, "kind": "level", "text": 0.05}
+{"t": 2.5, "kind": "level", "text": 0.05}
+{"t": 3.0, "kind": "level", "text": 0.05}
+{"t": 3.5, "kind": "level", "text": 0.05}
+{"t": 4.0, "kind": "level", "text": 0.05}
+{"t": 4.5, "kind": "level", "text": 0.05}
+{"t": 5.0, "kind": "level", "text": 0.05}
+{"t": 5.5, "kind": "level", "text": 0.05}
+{"t": 6.0, "kind": "level", "text": 0.05}
+{"t": 6.5, "kind": "level", "text": 0.05}
+{"t": 7.0, "kind": "level", "text": 0.05}
+{"t": 7.5, "kind": "level", "text": 0.05}
+{"t": 8.0, "kind": "level", "text": 0.05}
+{"t": 8.5, "kind": "level", "text": 0.05}
+{"t": 9.0, "kind": "level", "text": 0.05}
+{"t": 9.5, "kind": "level", "text": 0.05}
+{"t": 10.0, "kind": "level", "text": 0.05}
+{"t": 10.5, "kind": "level", "text": 0.05}
+{"t": 11.0, "kind": "level", "text": 0.05}
+{"t": 11.5, "kind": "level", "text": 0.05}
+{"t": 12.0, "kind": "level", "text": 0.05}
+{"t": 12.5, "kind": "level", "text": 0.05}
+{"t": 13.0, "kind": "level", "text": 0.35}
+{"t": 13.2, "kind": "speaker", "text": "2"}
+{"t": 13.3, "kind": "language", "text": "en"}
+{"t": 13.5, "kind": "level", "text": 0.6}
+{"t": 13.6, "kind": "src_partial", "text": "Hi everyone, today"}
+{"t": 14.0, "kind": "level", "text": 0.85}
+{"t": 14.1, "kind": "dst_partial", "text": "Chào mọi người,"}
+{"t": 14.5, "kind": "level", "text": 0.5}
+{"t": 15.0, "kind": "level", "text": 0.95}
+{"t": 15.5, "kind": "level", "text": 0.7}
+{"t": 15.6, "kind": "src", "text": "Hi everyone, today let's lock the release plan for version 2.4."}
+{"t": 15.61, "kind": "src_partial", "text": ""}
+{"t": 16.0, "kind": "level", "text": 0.4}
+{"t": 16.2, "kind": "dst_speaker", "text": "2"}
+{"t": 16.3, "kind": "dst", "text": "Chào mọi người, hôm nay mình chốt kế hoạch phát hành bản 2.4."}
+{"t": 16.31, "kind": "dst_partial", "text": ""}
+{"t": 16.4, "kind": "endpoint", "text": ""}
+{"t": 16.5, "kind": "level", "text": 0.8}
+{"t": 17.0, "kind": "level", "text": 0.35}
+{"t": 17.5, "kind": "level", "text": 0.6}
+{"t": 18.0, "kind": "level", "text": 0.85}
+{"t": 18.5, "kind": "level", "text": 0.5}
+{"t": 19.0, "kind": "level", "text": 0.95}
+{"t": 19.5, "kind": "level", "text": 0.7}
+{"t": 19.9, "kind": "pause", "text": 1840}
+{"t": 20.0, "kind": "level", "text": 0.4}
+{"t": 20.2, "kind": "speaker", "text": "3"}
+{"t": 20.5, "kind": "level", "text": 0.8}
+{"t": 20.6, "kind": "src_partial", "text": "The beta build"}
+{"t": 21.0, "kind": "level", "text": 0.35}
+{"t": 21.1, "kind": "dst_partial", "text": "Bản dựng thử"}
+{"t": 21.5, "kind": "level", "text": 0.6}
+{"t": 22.0, "kind": "level", "text": 0.85}
+{"t": 22.5, "kind": "level", "text": 0.5}
+{"t": 22.6, "kind": "src", "text": "The beta build passed regression testing last night."}
+{"t": 22.61, "kind": "src_partial", "text": ""}
+{"t": 23.0, "kind": "level", "text": 0.95}
+{"t": 23.2, "kind": "dst_speaker", "text": "3"}
+{"t": 23.3, "kind": "dst", "text": "Bản dựng thử đã qua kiểm thử hồi quy tối qua."}
+{"t": 23.31, "kind": "dst_partial", "text": ""}
+{"t": 23.4, "kind": "endpoint", "text": ""}
+{"t": 23.5, "kind": "level", "text": 0.7}
+{"t": 24.0, "kind": "level", "text": 0.4}
+{"t": 24.5, "kind": "level", "text": 0.8}
+{"t": 25.0, "kind": "level", "text": 0.35}
+{"t": 25.5, "kind": "level", "text": 0.6}
+{"t": 26.0, "kind": "level", "text": 0.85}
+{"t": 26.5, "kind": "level", "text": 0.5}
+{"t": 27.0, "kind": "level", "text": 0.95}
+{"t": 27.2, "kind": "speaker", "text": "2"}
+{"t": 27.5, "kind": "level", "text": 0.7}
+{"t": 27.6, "kind": "src_partial", "text": "Two small bugs"}
+{"t": 28.0, "kind": "level", "text": 0.4}
+{"t": 28.1, "kind": "dst_partial", "text": "Còn hai lỗi"}
+{"t": 28.5, "kind": "level", "text": 0.8}
+{"t": 29.0, "kind": "level", "text": 0.35}
+{"t": 29.5, "kind": "level", "text": 0.6}
+{"t": 29.6, "kind": "src", "text": "Two small bugs remain on the settings screen; the UI team will fix them this week."}
+{"t": 29.61, "kind": "src_partial", "text": ""}
+{"t": 30.0, "kind": "level", "text": 0.85}
+{"t": 30.2, "kind": "dst_speaker", "text": "2"}
+{"t": 30.3, "kind": "dst", "text": "Còn hai lỗi nhỏ ở màn hình cài đặt, nhóm giao diện sẽ sửa trong tuần."}
+{"t": 30.31, "kind": "dst_partial", "text": ""}
+{"t": 30.4, "kind": "endpoint", "text": ""}
+{"t": 30.5, "kind": "level", "text": 0.5}
+{"t": 30.5, "kind": "speaking", "text": "Còn hai lỗi nhỏ ở màn hình cài đặt, nhóm giao diện sẽ sửa trong tuần."}
+{"t": 31.0, "kind": "level", "text": 0.95}
+{"t": 31.5, "kind": "level", "text": 0.7}
+{"t": 32.0, "kind": "level", "text": 0.4}
+{"t": 32.5, "kind": "level", "text": 0.8}
+{"t": 33.0, "kind": "level", "text": 0.35}
+{"t": 33.3, "kind": "played", "text": {"track": 0, "tempo": 1.1, "text": "Còn hai lỗi nhỏ ở màn hình cài đặt, nhóm giao diện sẽ sửa trong tuần.", "delay": 3.425}}
+{"t": 33.5, "kind": "level", "text": 0.6}
+{"t": 33.9, "kind": "pause", "text": 1840}
+{"t": 34.0, "kind": "level", "text": 0.85}
+{"t": 34.2, "kind": "speaker", "text": "3"}
+{"t": 34.5, "kind": "level", "text": 0.5}
+{"t": 34.6, "kind": "src_partial", "text": "I suggest we"}
+{"t": 35.0, "kind": "level", "text": 0.95}
+{"t": 35.1, "kind": "dst_partial", "text": "Mình đề xuất"}
+{"t": 35.5, "kind": "level", "text": 0.7}
+{"t": 36.0, "kind": "level", "text": 0.4}
+{"t": 36.5, "kind": "level", "text": 0.8}
+{"t": 36.6, "kind": "src", "text": "I suggest we release on Friday, after the final check."}
+{"t": 36.61, "kind": "src_partial", "text": ""}
+{"t": 37.0, "kind": "level", "text": 0.35}
+{"t": 37.2, "kind": "dst_speaker", "text": "3"}
+{"t": 37.3, "kind": "dst", "text": "Mình đề xuất phát hành vào thứ Sáu, sau buổi kiểm tra cuối."}
+{"t": 37.31, "kind": "dst_partial", "text": ""}
+{"t": 37.4, "kind": "endpoint", "text": ""}
+{"t": 37.5, "kind": "level", "text": 0.6}
+{"t": 38.0, "kind": "level", "text": 0.85}
+{"t": 38.5, "kind": "level", "text": 0.5}
+{"t": 39.0, "kind": "level", "text": 0.95}
+{"t": 39.5, "kind": "level", "text": 0.7}
+{"t": 40.0, "kind": "level", "text": 0.4}
+{"t": 40.5, "kind": "level", "text": 0.8}
+{"t": 41.0, "kind": "level", "text": 0.35}
+{"t": 41.2, "kind": "speaker", "text": "2"}
+{"t": 41.5, "kind": "level", "text": 0.6}
+{"t": 41.6, "kind": "src_partial", "text": "Agreed. The caption"}
+{"t": 42.0, "kind": "level", "text": 0.85}
+{"t": 42.1, "kind": "dst_partial", "text": "Đồng ý. Phần"}
+{"t": 42.5, "kind": "level", "text": 0.5}
+{"t": 43.0, "kind": "level", "text": 0.95}
+{"t": 43.5, "kind": "level", "text": 0.7}
+{"t": 43.6, "kind": "src", "text": "Agreed. The caption translation needs one more test round with the support team."}
+{"t": 43.61, "kind": "src_partial", "text": ""}
+{"t": 44.0, "kind": "level", "text": 0.4}
+{"t": 44.2, "kind": "dst_speaker", "text": "2"}
+{"t": 44.3, "kind": "dst", "text": "Đồng ý. Phần dịch phụ đề cần thêm một vòng kiểm thử với nhóm hỗ trợ."}
+{"t": 44.31, "kind": "dst_partial", "text": ""}
+{"t": 44.4, "kind": "endpoint", "text": ""}
+{"t": 44.5, "kind": "level", "text": 0.8}
+{"t": 45.0, "kind": "level", "text": 0.35}
+{"t": 45.5, "kind": "level", "text": 0.6}
+{"t": 46.0, "kind": "level", "text": 0.85}
+{"t": 46.5, "kind": "level", "text": 0.5}
+{"t": 47.0, "kind": "level", "text": 0.95}
+{"t": 47.5, "kind": "level", "text": 0.7}
+{"t": 48.0, "kind": "level", "text": 0.4}
+{"t": 48.2, "kind": "speaker", "text": "4"}
+{"t": 48.5, "kind": "level", "text": 0.8}
+{"t": 48.5, "kind": "same_partial", "text": "Mình đồng ý"}
+{"t": 49.0, "kind": "level", "text": 0.35}
+{"t": 49.5, "kind": "level", "text": 0.6}
+{"t": 49.8, "kind": "same", "text": "Mình đồng ý với lịch đó."}
+{"t": 49.81, "kind": "same_partial", "text": ""}
+{"t": 49.9, "kind": "same_echo", "text": "Mình đồng ý"}
+{"t": 50.0, "kind": "level", "text": 0.85}
+{"t": 50.0, "kind": "fin", "text": ""}
+{"t": 50.5, "kind": "level", "text": 0.5}
+{"t": 50.7, "kind": "mishear", "text": {"before": "", "head": "Lịch thử", "rest": " gửi sau.", "langs": ["vi", "en"], "translation": null, "soniox": "Lit thu", "error": null, "speaker": "4", "start_ms": 52100, "end_ms": 53300, "ms": 820}}
+{"t": 51.0, "kind": "level", "text": 0.95}
+{"t": 51.5, "kind": "level", "text": 0.7}
+{"t": 52.0, "kind": "level", "text": 0.4}
+{"t": 52.2, "kind": "replayed", "text": {"token": [1, 3, "en"], "text": "Two small bugs remain on the settings screen; the UI team will fix them this week.", "lang": "en"}}
+{"t": 52.5, "kind": "level", "text": 0.8}
+{"t": 53.0, "kind": "level", "text": 0.35}
+{"t": 53.2, "kind": "replayed", "text": {"token": [2, 4, "ja"], "error": "Chiều Nói không chạy."}}
+{"t": 53.5, "kind": "level", "text": 0.6}
+{"t": 54.0, "kind": "level", "text": 0.85}
+{"t": 54.2, "kind": "warning", "text": "Thiết bị phát mặc định vừa đổi; giọng dịch đi theo thiết bị mới."}
+{"t": 54.5, "kind": "level", "text": 0.5}
+{"t": 55.0, "kind": "level", "text": 0.95}
+{"t": 55.2, "kind": "speaker", "text": "3"}
+{"t": 55.5, "kind": "level", "text": 0.7}
+{"t": 55.6, "kind": "src_partial", "text": "I'll send the test schedule"}
+{"t": 56.0, "kind": "level", "text": 0.4}
+{"t": 56.1, "kind": "dst_partial", "text": "Mình sẽ gửi lịch kiểm thử"}
+{"t": 56.5, "kind": "level", "text": 0.8}
+{"t": 57.0, "kind": "level", "text": 0.35}
+{"t": 57.5, "kind": "level", "text": 0.6}
+{"t": 58.0, "kind": "level", "text": 0.85}
+{"t": 58.5, "kind": "level", "text": 0.5}
+{"t": 59.0, "kind": "level", "text": 0.95}
+{"t": 59.5, "kind": "level", "text": 0.7}
+{"t": 60.0, "kind": "level", "text": 0.4}
+{"t": 60.5, "kind": "level", "text": 0.8}
+{"t": 61.0, "kind": "level", "text": 0.35}
+{"t": 61.5, "kind": "level", "text": 0.6}
+{"t": 62.0, "kind": "level", "text": 0.85}
+{"t": 62.5, "kind": "level", "text": 0.5}
+{"t": 63.0, "kind": "level", "text": 0.95}
+{"t": 63.5, "kind": "level", "text": 0.7}
+{"t": 64.0, "kind": "level", "text": 0.4}
+{"t": 64.5, "kind": "level", "text": 0.8}
+{"t": 65.0, "kind": "level", "text": 0.35}
+{"t": 65.5, "kind": "level", "text": 0.6}
+{"t": 66.0, "kind": "level", "text": 0.85}
+{"t": 66.5, "kind": "level", "text": 0.5}
+{"t": 67.0, "kind": "level", "text": 0.95}
+{"t": 67.5, "kind": "level", "text": 0.7}
+{"t": 68.0, "kind": "level", "text": 0.4}
+{"t": 68.5, "kind": "level", "text": 0.8}
+{"t": 69.0, "kind": "level", "text": 0.35}
+{"t": 69.5, "kind": "level", "text": 0.6}
+{"t": 70.0, "kind": "level", "text": 0.85}
+{"t": 70.5, "kind": "level", "text": 0.5}
+{"t": 71.0, "kind": "level", "text": 0.95}
+{"t": 71.5, "kind": "level", "text": 0.7}
+{"t": 72.0, "kind": "level", "text": 0.4}
+{"t": 72.5, "kind": "level", "text": 0.8}
+{"t": 73.0, "kind": "level", "text": 0.35}
+{"t": 73.5, "kind": "level", "text": 0.6}
+{"t": 74.0, "kind": "level", "text": 0.85}
+{"t": 74.5, "kind": "level", "text": 0.5}
+{"t": 75.0, "kind": "level", "text": 0.95}
+{"t": 75.5, "kind": "level", "text": 0.7}
+{"t": 76.0, "kind": "level", "text": 0.4}
+{"t": 76.5, "kind": "level", "text": 0.8}
+{"t": 77.0, "kind": "level", "text": 0.35}
+{"t": 77.5, "kind": "level", "text": 0.6}
+{"t": 78.0, "kind": "level", "text": 0.85}
+{"t": 78.5, "kind": "level", "text": 0.5}
+{"t": 79.0, "kind": "level", "text": 0.95}
+{"t": 79.5, "kind": "level", "text": 0.7}
+{"t": 80.0, "kind": "level", "text": 0.4}
+{"t": 80.5, "kind": "level", "text": 0.8}
+{"t": 81.0, "kind": "level", "text": 0.35}
+{"t": 81.5, "kind": "level", "text": 0.6}
+{"t": 82.0, "kind": "level", "text": 0.85}
+{"t": 82.5, "kind": "level", "text": 0.5}
+{"t": 83.0, "kind": "level", "text": 0.95}
+{"t": 83.5, "kind": "level", "text": 0.7}
+{"t": 84.0, "kind": "level", "text": 0.4}
+{"t": 84.5, "kind": "level", "text": 0.8}
+{"t": 85.0, "kind": "level", "text": 0.35}
+{"t": 85.5, "kind": "level", "text": 0.6}
+{"t": 86.0, "kind": "level", "text": 0.85}
+{"t": 86.5, "kind": "level", "text": 0.5}
+{"t": 87.0, "kind": "level", "text": 0.95}
+{"t": 87.5, "kind": "level", "text": 0.7}
+{"t": 88.0, "kind": "level", "text": 0.4}
+{"t": 88.5, "kind": "level", "text": 0.8}
+{"t": 89.5, "kind": "error", "text": "Soniox từ chối API key (401). Key có thể đã hết hạn hoặc bị thu hồi."}
+{"t": 90.0, "kind": "stopped", "text": ""}

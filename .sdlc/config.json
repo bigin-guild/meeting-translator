@@ -6,10 +6,10 @@
   },
   "docs_dir": "docs/sdlc",
   "commands": {
-    "install": "python -m pip install -r requirements.txt -r requirements-dev.txt",
-    "test": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && cargo test --workspace",
+    "install": "python -m pip install -r requirements.txt -r requirements-dev.txt && npm --prefix ui ci",
+    "test": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && node --test \"ui/tests/*.test.mjs\" && npm --prefix ui run build && cargo test --workspace",
     "lint": "python -m pyflakes app.py main.py mt tests tools && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
-    "typecheck": null,
+    "typecheck": "npm --prefix ui run typecheck",
     "build": "./build.bat"
   },
   "areas": {
@@ -20,7 +20,9 @@
       "mt/toast.py",
       "mt/tray.py",
       "mt/captions.py",
-      "assets/**"
+      "assets/**",
+      "ui/**",
+      "apps/desktop/**"
     ],
     "sensitive": [
       "mt/keystore.py",

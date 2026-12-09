@@ -1,0 +1,88 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Meeting Translator",
+  "version": "0.0.0",
+  "identifier": "com.meeting-translator.desktop",
+  "build": {
+    "frontendDist": "../../../ui/dist",
+    "devUrl": "http://localhost:5173"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Meeting Translator",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 600
+      },
+      {
+        "label": "overlay-listen",
+        "title": "Phụ đề Nghe",
+        "create": false,
+        "url": "index.html?window=overlay&dir=listen",
+        "width": 948,
+        "height": 238,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "shadow": false,
+        "resizable": true
+      },
+      {
+        "label": "overlay-speak",
+        "title": "Phụ đề Nói",
+        "create": false,
+        "url": "index.html?window=overlay&dir=speak",
+        "width": 948,
+        "height": 238,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "shadow": false,
+        "resizable": true
+      },
+      {
+        "label": "compact",
+        "title": "Thanh thu gọn",
+        "create": false,
+        "url": "index.html?window=compact",
+        "width": 708,
+        "height": 96,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false,
+        "resizable": false
+      },
+      {
+        "label": "settings",
+        "title": "Cài đặt",
+        "create": false,
+        "url": "index.html?window=settings",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["../../../assets/app.ico"]
+  }
+}

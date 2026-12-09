@@ -1,0 +1,33 @@
+{"t": 0.0, "kind": "config", "text": {"src": "en", "dst": "vi", "translate": true, "capture": "app", "device": "demo-meeting.exe", "finalize_pause": 0.3, "ptt": false, "terms": ["Orbit Lab"], "translation_terms": [{"source": "cap rate", "target": "tỷ suất vốn hoá"}]}}
+{"t": 0.012, "kind": "started", "text": "en→vi"}
+{"t": 0.25, "kind": "level", "text": 0.42}
+{"t": 0.5, "kind": "connect", "text": ""}
+{"t": 0.8, "kind": "speaker", "text": "2"}
+{"t": 0.81, "kind": "language", "text": "en"}
+{"t": 0.9, "kind": "src_partial", "text": "Hi every"}
+{"t": 1.0, "kind": "dst_partial", "text": "Chào mọi"}
+{"t": 1.4, "kind": "src", "text": "Hi everyone, today we lock the plan."}
+{"t": 1.5, "kind": "dst_speaker", "text": "2"}
+{"t": 1.6, "kind": "dst", "text": "Chào mọi người, hôm nay mình chốt kế hoạch."}
+{"t": 1.7, "kind": "pause", "text": 1240}
+{"t": 1.71, "kind": "pause", "text": 812.5}
+{"t": 1.8, "kind": "endpoint", "text": ""}
+{"t": 2.0, "kind": "fin", "text": ""}
+{"t": 2.1, "kind": "same_partial", "text": "Mình đồng"}
+{"t": 2.3, "kind": "same", "text": "Mình đồng ý."}
+{"t": 2.4, "kind": "same_echo", "text": "Chào mọi người"}
+{"t": 2.5, "kind": "finalize", "text": ""}
+{"t": 2.6, "kind": "mishear", "text": {"before": "", "head": "Xin chào", "rest": " mọi người", "langs": ["vi", "en"], "translation": "Hello everyone", "soniox": "Sin chow", "error": null, "speaker": "3", "start_ms": 2100, "end_ms": 2550.5, "ms": 640, "audio": "mishear-0001.wav"}}
+{"t": 2.7, "kind": "echo", "text": "Two small bugs remain."}
+{"t": 2.8, "kind": "pitch", "text": {"speaker": "3", "hz": 212, "frames": 48, "gender": "f", "voice": "Maya"}}
+{"t": 2.9, "kind": "voice_pick", "text": {"speaker": "3", "gender": "f", "voice": "Maya", "hz": null, "frames": 12, "from": "gender", "by": "pitch", "text": "Two small bugs remain."}}
+{"t": 3.0, "kind": "target", "text": ["vi", "ja"]}
+{"t": 3.1, "kind": "replayed", "text": {"token": [1, 7, "en"], "text": "Hi everyone, today we lock the plan.", "lang": "en"}}
+{"t": 3.2, "kind": "replayed", "text": {"token": [2, 8, "ja"], "error": "Chiều Nói không chạy."}}
+{"t": 3.3, "kind": "speaking", "text": "Chào mọi người, hôm nay mình chốt kế hoạch."}
+{"t": 3.4, "kind": "played", "text": {"track": 1, "tempo": 1.15, "text": "Chào mọi người.", "delay": 2.375}}
+{"t": 3.5, "kind": "span", "text": [12.5, 14.25]}
+{"t": 3.6, "kind": "audio_start", "text": ""}
+{"t": 3.7, "kind": "warning", "text": "Thiết bị phát mặc định vừa đổi."}
+{"t": 3.8, "kind": "error", "text": "Mất kết nối tới Soniox."}
+{"t": 3.9, "kind": "stopped", "text": ""}
