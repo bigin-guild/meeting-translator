@@ -49,6 +49,9 @@ inline: this session builds it, one part
 - `apps/desktop/src-tauri/tests/tray.rs` sha256:b06157181f61cfefe80d2fc95f7b08813411c8a226078c64b2882a3e88629379
 - `ui/tests/compact.test.mjs` sha256:b8c530e62331d69eb6a4b58d90d65088288aaca0fa50b955d1bee535a9cc0f56
 
+## PRs
+- main: https://github.com/bigin-guild/meeting-translator/pull/62
+
 ## Gate log
 - 2026-12-09 Stage 1: pass — plan not stopped for approval: low-risk M
 - 2026-12-09 Stage 2: pass
@@ -57,6 +60,7 @@ inline: this session builds it, one part
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 review: 2 vòng; vòng 2 code PASS, ui PASS; CR2-1, CR2-2 sửa trước Ship; không có high
 - 2026-12-09 Stage 3: pass
+- 2026-12-09 shipped: PR #62 https://github.com/bigin-guild/meeting-translator/pull/62 (commit 9f323f6); not merged
 
 ## Deviations
 - 2026-12-09 test-change apps/desktop/src-tauri/tests/tray.rs What: settings::save gọi sai thứ tự đối số (không biên dịch); AC-001 kỳ vọng Dừng sau lỗi về off. Why: lỗi gõ của test; Python giữ 'error' sau stopped (app.py poll: stopped không xoá error), Live của U2 cũng vậy, nên khay còn đỏ tới khi đóng lỗi hay chạy lại; AC-001 sửa chữ theo đó. Effect: test thêm bước dismiss rồi chạy lại.
