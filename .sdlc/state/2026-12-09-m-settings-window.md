@@ -60,6 +60,7 @@ inline: this session builds it, one part
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 Stage 3: pass
+- 2026-12-09 shipped: PR #61 https://github.com/bigin-guild/meeting-translator/pull/61 (commit d7dea28); not merged
 
 ## Deviations
 - 2026-12-09 test-change apps/desktop/src-tauri/tests/settings.rs What: số dòng phím tắt mong đợi 12 thành 11. Why: bản Python có 8 phím người dùng chọn và 3 dòng phím cố định (Ctrl+Alt+V, Ctrl+Alt+C, Ctrl+Alt+Up / Down) = 11; 12 là đếm nhầm khi viết test.
