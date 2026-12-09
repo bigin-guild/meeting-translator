@@ -7,6 +7,7 @@ import { decodeEnvelope } from './events.ts'
 import type { OverlayView } from './overlay.ts'
 import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
 import { initialSession, mainView, reduce, type MainControls, type MainView, type SessionState } from './session.ts'
+import type { HotkeyAnswer, SettingsView } from './settings.ts'
 
 /** True inside the desktop app's window (not the design routes in a browser). */
 export const inTauri = () => '__TAURI_INTERNALS__' in window
@@ -43,6 +44,11 @@ export function useEngineMain(): EngineMain {
         }
       }),
       listen<LiveStatus>('mt-live', (e) => took(e.payload)),
+      // the settings window changed a choice the cards show
+      listen('mt-settings', () => {
+        invoke<MainConfig>('session_config').then(setConfig, failed)
+        invoke<DeviceList>('session_devices').then(setDevices, failed)
+      }),
     ]
     invoke<LiveStatus>('session_status').then(took, (e) => setError(`Không đọc được trạng thái phiên: ${String(e)}`))
     invoke<MainConfig>('session_config').then(setConfig, failed)
@@ -96,4 +102,87 @@ export function useOverlay(dir: DirName): OverlayView | null {
     }
   }, [dir])
   return view
+}
+
+export interface EngineSettings {
+  view: SettingsView | null
+  devices: DeviceList | null
+  /** Translating now: profiles cannot be changed. */
+  active: boolean
+  note: { text: string; error: boolean } | null
+  /** Resolves once the app answered, the view updated. */
+  set: (key: string, value: unknown) => Promise<void>
+  hotkey: (key: string, mods: number, vk: number) => Promise<HotkeyAnswer>
+  useProfile: (name: string) => void
+  /** The error, or `null` once saved. */
+  saveProfile: (name: string, overwrite: boolean) => Promise<string | null>
+  deleteProfile: (name: string) => void
+  refreshDevices: () => void
+  showError: (text: string) => void
+  editCaptions: () => void
+}
+
+/** The settings window: the `settings_*` and `profile_*` commands; re-read when another window changed a setting. */
+export function useEngineSettings(): EngineSettings {
+  const [view, setView] = useState<SettingsView | null>(null)
+  const [devices, setDevices] = useState<DeviceList | null>(null)
+  const [active, setActive] = useState(false)
+  const [note, setNote] = useState<{ text: string; error: boolean } | null>(null)
+
+  const failed = (e: unknown) => {
+    setNote({ text: String(e), error: true })
+    return String(e)
+  }
+  const readDevices = () => invoke<DeviceList>('session_devices').then(setDevices, failed)
+
+  useEffect(() => {
+    const offs = [
+      listen('mt-settings', () => {
+        invoke<SettingsView>('settings_view').then(setView, console.error)
+      }),
+      listen<LiveStatus>('mt-live', (e) => setActive(e.payload.active)),
+    ]
+    invoke<SettingsView>('settings_view').then(setView, (e) => setNote({ text: `Không đọc được cài đặt: ${String(e)}`, error: true }))
+    invoke<LiveStatus>('session_status').then((s) => setActive(s.active), console.error)
+    readDevices()
+    return () => {
+      for (const off of offs) off.then((f) => f(), console.error)
+    }
+  }, [])
+
+  // the error, or null
+  const run = (name: string, args: Record<string, unknown>, done?: string) =>
+    invoke<SettingsView>(name, args).then((v) => {
+      setView(v)
+      setNote(done ? { text: done, error: false } : null)
+      return null
+    }, failed)
+
+  return {
+    view,
+    devices,
+    active,
+    note,
+    set: (key, value) =>
+      run('settings_set', { key, value }).then((error) => {
+        // the lists depend on the choices (the cable Speak plays into is not a Listen source)
+        if (!error && /^(listen|speak)\./.test(key)) readDevices()
+      }),
+    hotkey: (key, mods, vk) =>
+      invoke<HotkeyAnswer>('settings_hotkey', { key, mods, vk }).then((a) => {
+        setView(a.view)
+        return a
+      }),
+    useProfile: (name) => void run('profile_use', { name }, name ? `Đang dùng hồ sơ “${name}”.` : 'Đã thôi dùng hồ sơ.'),
+    saveProfile: (name, overwrite) =>
+      invoke<SettingsView>('profile_save', { name, overwrite }).then((v) => {
+        setView(v)
+        setNote({ text: `Đã lưu hồ sơ “${name.trim()}”.`, error: false })
+        return null
+      }, (e) => String(e)),
+    deleteProfile: (name) => void run('profile_delete', { name }, `Đã xoá hồ sơ “${name}”.`),
+    refreshDevices: () => void readDevices(),
+    showError: (text) => setNote({ text, error: true }),
+    editCaptions: () => void invoke('overlay_edit', { on: true }).catch(failed),
+  }
 }

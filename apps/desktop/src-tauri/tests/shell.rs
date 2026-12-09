@@ -67,8 +67,8 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     files.sort_unstable();
     assert_eq!(
         files,
-        ["default.json", "overlay.json"],
-        "the main window's and the overlays'"
+        ["default.json", "overlay.json", "settings.json"],
+        "the main window's, the overlays' and the settings window's"
     );
     let cap = json("capabilities/default.json");
     assert_eq!(cap["windows"], serde_json::json!(["main"]));
@@ -90,6 +90,7 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
             "allow-session-start",
             "allow-session-status",
             "allow-session-stop",
+            "allow-settings-open",
             "core:event:allow-listen",
             "core:event:allow-unlisten",
         ]
@@ -151,5 +152,55 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
         ] {
             assert_eq!(w[key], Value::Bool(want), "{label} {key}");
         }
+    }
+
+    // the settings window: its own commands, the caption edit mode, the session's status and devices, the events
+    let cap = json("capabilities/settings.json");
+    assert_eq!(cap["windows"], serde_json::json!(["settings"]));
+    let mut perms: Vec<&str> = cap["permissions"]
+        .as_array()
+        .expect("permissions")
+        .iter()
+        .map(|p| p.as_str().expect("a permission name, no scopes"))
+        .collect();
+    perms.sort_unstable();
+    assert_eq!(
+        perms,
+        [
+            "allow-overlay-edit",
+            "allow-profile-delete",
+            "allow-profile-save",
+            "allow-profile-use",
+            "allow-session-devices",
+            "allow-session-status",
+            "allow-settings-hotkey",
+            "allow-settings-set",
+            "allow-settings-view",
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+        ]
+    );
+    let w = windows
+        .iter()
+        .find(|w| w["label"] == "settings")
+        .expect("no window settings");
+    assert_eq!(w["url"], "index.html?window=settings");
+    assert_eq!(w["create"], Value::Bool(false), "made when it is opened");
+
+    // every command is declared, so the capabilities decide who may call it
+    let build = read("build.rs");
+    for cmd in [
+        "settings_open",
+        "settings_view",
+        "settings_set",
+        "settings_hotkey",
+        "profile_use",
+        "profile_save",
+        "profile_delete",
+    ] {
+        assert!(
+            build.contains(&format!("\"{cmd}\"")),
+            "{cmd} not in build.rs"
+        );
     }
 }

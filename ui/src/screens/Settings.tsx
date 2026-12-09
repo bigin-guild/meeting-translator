@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Icon, type IconName } from '@/components/icon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { AI_PROVIDERS, HOTKEYS, LINES, LISTEN_SOURCES, MICS, OUTPUTS, PROFILES, VOICES, speakerName } from '@/mock'
 import { Kbd, LevelMeter, Row, Segmented, speakerText } from './shared'
 
-const SECTIONS: { id: string; label: string; icon: IconName }[] = [
+export const SECTIONS: { id: string; label: string; icon: IconName }[] = [
   { id: 'devices', label: 'Thiết bị', icon: 'headphones' },
   { id: 'voices', label: 'Giọng đọc', icon: 'voice' },
   { id: 'captions', label: 'Phụ đề', icon: 'closed-caption' },
@@ -23,14 +23,27 @@ const SECTIONS: { id: string; label: string; icon: IconName }[] = [
 
 export function SettingsScreen({ state }: { state: string }) {
   const current = SECTIONS.find((s) => s.id === state) ?? SECTIONS[0]
+  return <SettingsShell current={current.id} href={sectionHref}>{PAGES[current.id]}</SettingsShell>
+}
+
+/** The settings layout: the sections on the left, the current one's page on the right. `onPick`: the section changes
+ * in place (the app's window); without, each link loads its page (the design routes). */
+export function SettingsShell({ current, href, onPick, children }: {
+  current: string
+  href: (id: string) => string
+  onPick?: (id: string) => void
+  children: ReactNode
+}) {
+  const section = SECTIONS.find((s) => s.id === current) ?? SECTIONS[0]
   return (
     <div className="flex h-screen bg-background text-foreground">
       <nav aria-label="Mục cài đặt" className="flex w-56 shrink-0 flex-col gap-0.5 p-3">
         <h1 className="px-3 pt-2 pb-3 text-title">Cài đặt</h1>
         {SECTIONS.map((s) => {
-          const active = s.id === current.id
+          const active = s.id === section.id
           return (
-            <a key={s.id} href={sectionHref(s.id)} aria-current={active ? 'page' : undefined}
+            <a key={s.id} href={href(s.id)} aria-current={active ? 'page' : undefined}
+              onClick={onPick && ((e) => { e.preventDefault(); onPick(s.id) })}
               className={cn('flex h-9 items-center gap-3 rounded-item px-3 text-label',
                 active ? 'bg-card text-foreground shadow-e1' : 'text-muted-foreground hover:bg-card/60 hover:text-foreground')}>
               <Icon name={s.icon} active={active} className={cn('size-5', active && 'text-primary')} />
@@ -41,8 +54,8 @@ export function SettingsScreen({ state }: { state: string }) {
       </nav>
       <main className="min-w-0 flex-1 overflow-auto p-6 pl-3">
         <div className="mx-auto grid max-w-3xl gap-4">
-          <h2 className="text-title">{current.label}</h2>
-          {PAGES[current.id]}
+          <h2 className="text-title">{section.label}</h2>
+          {children}
         </div>
       </main>
     </div>
@@ -57,7 +70,7 @@ function sectionHref(id: string) {
   return `?${q}`
 }
 
-function Group({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+export function Group({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <Card>
       <CardHeader>
@@ -69,20 +82,48 @@ function Group({ title, description, children }: { title: string; description?: 
   )
 }
 
-function Pick({ label, value, options, width = 'w-60' }: { label: string; value: string; options: { value: string; label: string }[]; width?: string }) {
+/** With `onChange` the box shows `value` and reports each pick; without, it starts at `value` (design routes). */
+export function Pick({ label, value, options, width = 'w-60', disabled, onChange }: {
+  label: string
+  value: string
+  options: { value: string; label: string }[]
+  width?: string
+  disabled?: boolean
+  onChange?: (value: string) => void
+}) {
+  const bound = onChange ? { value, onValueChange: onChange } : { defaultValue: value }
   return (
-    <Select defaultValue={value}>
+    <Select {...bound} disabled={disabled}>
       <SelectTrigger className={width} aria-label={label}><SelectValue /></SelectTrigger>
       <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
     </Select>
   )
 }
 
-function SliderValue({ value, min, max, step = 1, unit, label }: { value: number; min: number; max: number; step?: number; unit: string; label: string }) {
+/** With `onCommit` the slider follows `value` and reports where it was let go, then shows the value the app kept;
+ * `format` writes the value shown. */
+export function SliderValue({ value, min, max, step = 1, unit = '', label, format, onCommit }: {
+  value: number
+  min: number
+  max: number
+  step?: number
+  unit?: string
+  label: string
+  format?: (value: number) => string
+  onCommit?: (value: number) => Promise<void> | void
+}) {
+  const [shown, setShown] = useState(value)
+  // bumped when a commit was answered: the value kept may be the old one (clamped, refused)
+  const [answered, setAnswered] = useState(0)
+  useEffect(() => setShown(value), [value, answered])
+  const commit = (v: number) => void Promise.resolve(onCommit?.(v)).then(() => setAnswered((n) => n + 1))
+  const bound = onCommit
+    ? { value: [shown], onValueChange: (v: number[]) => setShown(v[0]), onValueCommit: (v: number[]) => commit(v[0]) }
+    : { defaultValue: [value] }
   return (
     <div className="flex w-60 items-center gap-3">
-      <Slider defaultValue={[value]} min={min} max={max} step={step} aria-label={label} className="flex-1" />
-      <span className="w-12 text-right text-label tabular-nums text-muted-foreground">{value}{unit}</span>
+      <Slider {...bound} min={min} max={max} step={step} aria-label={label} className="flex-1" />
+      <span className="w-12 text-right text-label tabular-nums text-muted-foreground">{format ? format(shown) : `${shown}${unit}`}</span>
     </div>
   )
 }

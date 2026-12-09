@@ -6,11 +6,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 use mt_core::events::Direction;
 use mt_engine::session::OnEvent;
 use serde::Serialize;
-use tauri::State;
+use serde_json::Value;
+use tauri::{AppHandle, Manager, Runtime, State};
 
 use crate::live::{Change, DeviceList, Live, LiveStatus, MainConfig};
 use crate::options::{Mode, Options};
 use crate::overlay::{OverlayView, Overlays};
+use crate::prefs::{HotkeyAnswer, Prefs, SettingsView};
 use crate::replay::{self, DEMO_LISTEN, DEMO_SPEAK, Player};
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -147,6 +149,7 @@ pub fn session_dismiss(live: State<'_, Live>) -> LiveStatus {
 pub async fn session_set(
     live: State<'_, Live>,
     overlays: State<'_, Overlays>,
+    prefs: State<'_, Prefs>,
     change: Change,
 ) -> Result<MainConfig, String> {
     let config = live.set(&change)?;
@@ -161,6 +164,8 @@ pub async fn session_set(
             overlays.set_enabled(dir, on);
         }
     }
+    // the change is taken before it is saved: a file that cannot be written only says so
+    prefs.card_changed(&change)?;
     Ok(config)
 }
 
@@ -193,4 +198,98 @@ pub async fn overlay_layout(
     layout: String,
 ) -> Result<(), String> {
     overlays.set_layout(&dir, &layout)
+}
+
+// The settings window's commands.
+
+/// Shows the settings window, made the first time.
+#[tauri::command]
+pub async fn settings_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        return window.set_focus().map_err(|e| e.to_string());
+    }
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "settings")
+        .ok_or("no window settings in tauri.conf.json")?
+        .clone();
+    tauri::WebviewWindowBuilder::from_config(&app, &config)
+        .and_then(|b| b.build())
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn settings_view(prefs: State<'_, Prefs>) -> Result<SettingsView, String> {
+    Ok(prefs.view())
+}
+
+/// `key`: a `settings.json` key, `section.key` for one inside a section.
+#[tauri::command]
+pub async fn settings_set(
+    prefs: State<'_, Prefs>,
+    key: String,
+    value: Value,
+) -> Result<SettingsView, String> {
+    prefs.set(&key, &value)
+}
+
+/// The keys pressed for a hotkey: `mods` as `MOD_*` flags, `vk` a Windows virtual-key code.
+#[tauri::command]
+pub async fn settings_hotkey(
+    prefs: State<'_, Prefs>,
+    key: String,
+    mods: u32,
+    vk: u32,
+) -> Result<HotkeyAnswer, String> {
+    prefs.hotkey(&key, mods, vk)
+}
+
+#[tauri::command]
+pub async fn profile_use(prefs: State<'_, Prefs>, name: String) -> Result<SettingsView, String> {
+    prefs.use_profile(&name)
+}
+
+#[tauri::command]
+pub async fn profile_save(
+    prefs: State<'_, Prefs>,
+    name: String,
+    overwrite: bool,
+) -> Result<SettingsView, String> {
+    prefs.save_profile(&name, overwrite)
+}
+
+#[tauri::command]
+pub async fn profile_delete(prefs: State<'_, Prefs>, name: String) -> Result<SettingsView, String> {
+    prefs.delete_profile(&name)
+}
+
+/// Every command of the app's windows; the capabilities decide which window may call which.
+pub fn handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    tauri::generate_handler![
+        session_status,
+        session_config,
+        session_devices,
+        session_start,
+        session_stop,
+        session_pause,
+        session_dismiss,
+        session_set,
+        overlay_view,
+        overlay_edit,
+        overlay_cancel,
+        overlay_layout,
+        settings_open,
+        settings_view,
+        settings_set,
+        settings_hotkey,
+        profile_use,
+        profile_save,
+        profile_delete
+    ]
 }

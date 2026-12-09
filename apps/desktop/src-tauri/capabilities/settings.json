@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "The settings window: reads and changes the settings, the session's status and devices, the caption edit mode.",
+  "windows": ["settings"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-session-status",
+    "allow-session-devices",
+    "allow-overlay-edit",
+    "allow-settings-view",
+    "allow-settings-set",
+    "allow-settings-hotkey",
+    "allow-profile-use",
+    "allow-profile-save",
+    "allow-profile-delete"
+  ]
+}

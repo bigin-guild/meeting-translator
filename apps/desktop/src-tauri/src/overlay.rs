@@ -569,6 +569,8 @@ struct Shared {
     apply: Mutex<()>,
     state: Mutex<State>,
     ticking: AtomicBool,
+    /// Told after the settings changed.
+    on_saved: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
 }
 
 /// Both caption overlays; every call may come from any thread, none from the window's own event loop.
@@ -653,6 +655,7 @@ impl Overlays {
                 hide_after: cfg.hide_after_s,
             }),
             ticking: AtomicBool::new(false),
+            on_saved: Mutex::default(),
         }))
     }
 
@@ -876,10 +879,113 @@ impl Overlays {
         written
     }
 
+    /// The overlay's settings now, its place included.
+    pub fn config(&self, dir: Direction) -> Overlay {
+        self.state().caps[index(dir)].cfg.clone()
+    }
+
+    /// A setting of the overlay changed in the settings window (`app.py` `set_overlay`): drawn and placed again,
+    /// its height fitted, and its section saved.
+    pub fn configure(&self, dir: Direction, change: impl Fn(&mut Overlay)) -> Result<(), String> {
+        let _order = lock(&self.0.apply);
+        // asked of the window before the lock, as in `save`
+        let now = self.0.surfaces[index(dir)].geometry();
+        let (op, write) = {
+            let mut st = self.state();
+            let editing = st.editing;
+            let cap = &mut st.caps[index(dir)];
+            let before = cap.cfg.clone();
+            change(&mut cap.cfg);
+            fit(&mut cap.cfg, cap.scale);
+            cap.dirty = true;
+            let mut geo = cap.geo();
+            match now.filter(|g| editing && Some(*g) != cap.start) {
+                // a drag not saved yet stays where it was dragged, its rows counted before the change (as in
+                // `set_layout`), unless a preset was picked; Enter still to come
+                Some(dragged) if cap.cfg.preset == before.preset => {
+                    let mut o = before;
+                    dragged_to(&mut o, dragged, cap.scale);
+                    change(&mut o);
+                    fit(&mut o, cap.scale);
+                    geo = place(&o.preset, cap.screen.0, cap.screen.1, &o);
+                }
+                // the box this makes is not a drag
+                _ if editing => cap.start = Some(geo),
+                _ => {}
+            }
+            (
+                Op::Place(index(dir), geo),
+                (section(dir), fields(&cap.cfg, Overlay::FIELDS)),
+            )
+        };
+        self.run(vec![op]);
+        let written = self.write(vec![write]);
+        drop(_order);
+        self.tick();
+        written
+    }
+
+    /// Seconds of silence before a box hides; 0 keeps it shown.
+    pub fn set_hide_after(&self, seconds: f64) {
+        self.state().hide_after = seconds;
+    }
+
+    /// A profile's overlays and caption switches in place of these (`_load_cfg`); nothing is saved here.
+    pub fn load(&self, cfg: &Settings) {
+        let _order = lock(&self.0.apply);
+        let ops = {
+            let mut st = self.state();
+            st.hide_after = cfg.hide_after_s;
+            let editing = st.editing;
+            let mut ops = Vec::new();
+            for (i, cap) in st.caps.iter_mut().enumerate() {
+                let (o, d) = match cap.dir {
+                    Direction::Listen => (&cfg.listen_overlay, &cfg.listen),
+                    Direction::Speak => (&cfg.speak_overlay, &cfg.speak),
+                };
+                cap.cfg = o.clone();
+                fit(&mut cap.cfg, cap.scale);
+                cap.enabled = d.captions;
+                cap.dirty = true;
+                let geo = cap.geo();
+                // the profile's places, not a drag, when Enter comes
+                if editing {
+                    cap.start = Some(geo);
+                }
+                ops.push(Op::Place(i, geo));
+            }
+            ops
+        };
+        self.run(ops);
+        drop(_order);
+        self.tick();
+    }
+
+    /// `f` is called each time an overlay's settings changed (the settings window reads them again).
+    pub fn on_saved(&self, f: Arc<dyn Fn() + Send + Sync>) {
+        *lock(&self.0.on_saved) = Some(f);
+    }
+
     fn write(&self, writes: Vec<(&'static str, Vec<(String, Json)>)>) -> Result<(), String> {
+        if writes.is_empty() {
+            return Ok(());
+        }
+        let written = self.save_sections(writes);
+        let told = lock(&self.0.on_saved).clone();
+        if let Some(tell) = told {
+            tell();
+        }
+        written
+    }
+
+    fn save_sections(
+        &self,
+        writes: Vec<(&'static str, Vec<(String, Json)>)>,
+    ) -> Result<(), String> {
         let Some(path) = &self.0.path else {
             return Ok(());
         };
+        let _file = crate::prefs::file_lock();
         for (section, fields) in writes {
             settings::save_section(path, section, &fields).map_err(|e| {
                 eprintln!("[overlay] {section} not saved: {e}");

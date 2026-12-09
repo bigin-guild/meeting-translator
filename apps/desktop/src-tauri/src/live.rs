@@ -83,6 +83,8 @@ pub struct DeviceList {
     pub sources: Vec<Choice>,
     /// Your mic for Speak; `""` is Windows' default.
     pub mics: Vec<Choice>,
+    /// The outputs a translated voice can play into.
+    pub outs: Vec<Choice>,
     /// Speak's translated voice goes there and it is plugged in.
     pub voice_out_found: bool,
 }
@@ -413,6 +415,72 @@ impl Live {
         }
     }
 
+    /// The settings as the session holds them now.
+    pub fn settings(&self) -> Settings {
+        lock(&self.0.inner).cfg.clone()
+    }
+
+    /// Settings changed in the settings window: kept for the next start, the voices' and your own voice's taken at
+    /// once (`app.py` `set_speed`, `set_voice_per_speaker`, `set_own_voice`…). `restart`: the directions running
+    /// start again with them (`restart_later`); `system`: the apps' devices follow at once (`set_cable_auto`).
+    pub fn update(&self, change: impl FnOnce(&mut Settings), restart: bool, system: bool) {
+        {
+            let mut runner = lock(&self.0.runner);
+            let mut ops = lock(&self.0.ops);
+            let mut inner = lock(&self.0.inner);
+            change(&mut inner.cfg);
+            Self::retune(&inner);
+            if restart && inner.active {
+                for dir in DIRS {
+                    if dir_cfg(&inner.cfg, dir).enabled && runner.running(dir) {
+                        self.start_dir(&mut runner, &mut ops, &mut inner, dir);
+                    }
+                }
+            }
+        }
+        self.retune_own();
+        if system {
+            self.update_system(true);
+        }
+        self.publish();
+    }
+
+    /// A profile's settings in place of these (`app.py` `_load_cfg`); refused while translating.
+    pub fn load(&self, new: Settings) -> Result<(), String> {
+        {
+            let mut inner = lock(&self.0.inner);
+            if inner.active {
+                return Err("Dừng dịch trước khi đổi hồ sơ.".into());
+            }
+            inner.cfg = new;
+            Self::retune(&inner);
+        }
+        self.retune_own();
+        self.publish();
+        Ok(())
+    }
+
+    // The running voices take the settings now; their languages stay as the run set them.
+    fn retune(inner: &Inner) {
+        for dir in DIRS {
+            let want = voice_of(&inner.cfg, dir);
+            let mut v = lock(&inner.voices[slot(dir)]);
+            v.voice = want.voice;
+            v.tts_speed = want.tts_speed;
+            v.voice_per_speaker = want.voice_per_speaker;
+            v.voice_by_gender = want.voice_by_gender;
+            v.overlap = want.overlap;
+        }
+    }
+
+    fn retune_own(&self) {
+        let cfg = self.settings();
+        let mut own = lock(&self.0.own);
+        own.volume = cfg.own_volume;
+        own.auto_level = cfg.own_auto_level;
+        own.reduce_room = cfg.own_reduce_room;
+    }
+
     /// The Listen sources and the mics (`app.py` `refresh_sources`, `_cables`, the device boxes).
     pub fn devices(&self) -> Result<DeviceList, String> {
         let audio = &self.0.audio;
@@ -485,9 +553,18 @@ impl Live {
             value: m.clone(),
             label: m.clone(),
         }));
+        let outs = devices
+            .out
+            .iter()
+            .map(|o| Choice {
+                value: o.clone(),
+                label: o.clone(),
+            })
+            .collect();
         Ok(DeviceList {
             sources,
             mics,
+            outs,
             voice_out_found: voice_out_name.is_some(),
         })
     }
@@ -759,6 +836,12 @@ impl Live {
                     inner.cfg.speak.device = text()?;
                     restart = true;
                     force = true;
+                }
+                "voice_out" => {
+                    dir_cfg_mut(&mut inner.cfg, dir).voice_out = text()?;
+                    restart = true;
+                    // Speak's cable takes the apps' mic with it (`set_device`)
+                    force = dir == Direction::Speak;
                 }
                 "mode" if dir == Direction::Speak => {
                     let mode = text()?;
