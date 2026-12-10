@@ -25,6 +25,7 @@ fn engine_mode_speed_and_files_from_flags_or_env() {
             listen: None,
             speak: None,
             log_dir: None,
+            first_run: false,
         }
     );
     assert_eq!(
@@ -110,4 +111,37 @@ fn bad_values_name_the_flag() {
         let err = run(&args, &env).expect_err(names);
         assert!(err.contains(names), "{args:?} {env:?}: {err}");
     }
+}
+
+#[test]
+fn first_run_only_for_the_replay() {
+    assert!(!run(&["--engine", "replay"], &[]).unwrap().first_run);
+    assert!(
+        run(&["--engine", "replay", "--first-run"], &[])
+            .unwrap()
+            .first_run
+    );
+    assert!(
+        run(&["--first-run", "--engine=replay"], &[])
+            .unwrap()
+            .first_run
+    );
+    assert!(
+        run(&["--engine", "replay"], &[("MT_FIRST_RUN", "1")])
+            .unwrap()
+            .first_run
+    );
+    assert!(
+        !run(&["--engine", "replay"], &[("MT_FIRST_RUN", "0")])
+            .unwrap()
+            .first_run
+    );
+    assert!(
+        !run(&["--engine", "replay"], &[("MT_FIRST_RUN", "")])
+            .unwrap()
+            .first_run
+    );
+    // the real engine opens the first run only when it has no Soniox key
+    assert!(!run(&["--first-run"], &[]).unwrap().first_run);
+    assert!(!run(&[], &[("MT_FIRST_RUN", "1")]).unwrap().first_run);
 }

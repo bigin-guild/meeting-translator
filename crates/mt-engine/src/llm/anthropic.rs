@@ -12,8 +12,8 @@ use serde_json::{Value, json};
 use super::{Ctx, Error, Via, client, py_error, py_str, py_strip, sensitive, unexpected, var};
 use crate::ApiKey;
 
-const DEFAULT_BASE: &str = "https://api.anthropic.com";
-const VERSION: &str = "2026-10-21";
+pub(crate) const DEFAULT_BASE: &str = "https://api.anthropic.com";
+pub(crate) const VERSION: &str = "2026-10-21";
 const FALLBACK_BETA: &str = "server-side-fallback-2026-07-01";
 // The SDK's default limits for the summary: 5 s to connect, 600 s per read.
 const STREAM_CONNECT: Duration = Duration::from_secs(5);
@@ -243,7 +243,7 @@ fn string(v: Option<&Json>) -> Option<String> {
 
 // The proxy the SDK's client sends to: its mounts are built with the client, before the call is metered, so a proxy
 // URL it refuses fails the call whatever the target.
-fn sdk_proxy(ctx: &Ctx<'_>) -> Result<Option<Via>, Error> {
+pub(crate) fn sdk_proxy(ctx: &Ctx<'_>) -> Result<Option<Via>, Error> {
     let mounts = mt_core::proxy::sdk_mounts(&ctx.proxies.getproxies());
     if mounts.is_empty() {
         return Ok(None);

@@ -632,6 +632,7 @@ fn the_replay_runs_through_the_same_window_state() {
         listen: Some(log),
         speak: Some(dir.join("none.jsonl")),
         log_dir: None,
+        first_run: false,
     };
     std::fs::write(dir.join("none.jsonl"), "").unwrap();
     let now = Arc::new(Mutex::new(0.0));
@@ -687,6 +688,7 @@ fn every_status_sent_counts_once() {
                 listen: None,
                 speak: None,
                 log_dir: None,
+                first_run: false,
             })),
             ops: None,
             own: Arc::default(),
@@ -728,6 +730,7 @@ fn replay_live(dir: &std::path::Path, listen: &str, statuses: Arc<Mutex<Vec<Live
                 listen: Some(dir.join("listen.jsonl")),
                 speak: Some(dir.join("speak.jsonl")),
                 log_dir: None,
+                first_run: false,
             })),
             ops: None,
             own: Arc::default(),
@@ -833,6 +836,7 @@ fn a_replay_that_cannot_start_says_why() {
         listen: Some(dir.join("nowhere.jsonl")),
         speak: None,
         log_dir: None,
+        first_run: false,
     };
     let mut both = Settings::default();
     both.speak.enabled = true;
@@ -959,6 +963,7 @@ fn both_silence_hints_show_at_once() {
                 listen: Some(dir.join("listen.jsonl")),
                 speak: Some(dir.join("speak.jsonl")),
                 log_dir: None,
+                first_run: false,
             })),
             ops: None,
             own: Arc::default(),

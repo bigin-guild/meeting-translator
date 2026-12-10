@@ -665,6 +665,7 @@ fn replay_events(speed: f64) -> (ReplayRunner, Heard) {
         listen: None,
         speak: None,
         log_dir: None,
+        first_run: false,
     });
     let seen: Arc<Mutex<Vec<(Direction, Event)>>> = Arc::default();
     let into = seen.clone();

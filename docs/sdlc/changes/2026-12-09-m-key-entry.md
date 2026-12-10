@@ -86,10 +86,10 @@ Plan viết theo đề xuất; duyệt plan là duyệt các đề xuất, trừ
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — `ui/README.md` (cờ `--first-run`, đoạn API key); `docs/user-guide.md` tả app Python đang phát hành, app Rust chưa đóng gói (E4), nên chưa đổi
+- [x] Screenshots of every window a UI change touches — 32 ảnh trong `.sdlc/state/2026-12-09-m-key-entry/ui/` (first run, Settings › AI), xem `## Review`
+- [x] build.bat still builds when dependencies, imports or assets change — không áp dụng: không đổi phụ thuộc, import hay asset của bản Python
+- [x] User guide notes any new meeting data sent to a third party — không áp dụng: lần kiểm key chỉ gửi key tới chính dịch vụ của nó (lời gọi danh sách), không gửi dữ liệu họp
 
 ## Must never break
 
@@ -123,3 +123,26 @@ Plan viết theo đề xuất; duyệt plan là duyệt các đề xuất, trừ
 - Cáp thứ hai cho Nghe "Qua cáp ảo" (installer kiểm, first run chỉ kiểm cáp của chiều Nói như ảnh).
 - Installer, bundle, ký số (E4); macOS.
 - Xoá key khỏi bộ nhớ sau dùng (`zeroize`).
+
+## Review
+
+Hai vòng (tối đa 2), opus: Security + Code + UI. Báo cáo trong `.sdlc/.work/findings/2026-12-09-m-key-entry/`.
+
+- Vòng 1: Security PASS (S-1 cao chưa xác nhận: 2xx coi là hợp lệ; S-2, S-3, S-4 thấp). Code FAIL: CR-1 Gemini 400 bị coi là từ chối dù là lỗi vùng; CR-2 key có ký tự không đi được trong header bị báo "dịch vụ không nhận"; CR-3 bước 1 first run không thấy key lưu ở Settings; CR-4 ô AI không báo đã lưu; CR-5 `start_up` lặp `load_into_env`. UI FAIL: M1 câu trả lời của lần kiểm cũ đè lên chữ mới gõ; M2 focus rơi về body; M3 nhãn "API key" lặp; M4 (= CR-4); M5 `role="alert"` thêm cùng lúc với chữ; M6; L1–L5.
+- Sửa (test trước: `crates/mt-engine/tests/key_check_review.rs`, `apps/desktop/src-tauri/tests/keys_review.rs`, `ui/tests/keys-review.test.mjs`): CR-1 Gemini 400 chỉ là từ chối khi thân lỗi nói `API_KEY_INVALID`; CR-2 `Keys::check` trả `BAD_KEY` cho mọi key không phải ASCII nhìn thấy được, trước khi gọi mạng; CR-3 `stepDone` và first run đọc lại `key_status` khi được focus; CR-4/M4 chữ "Đã kiểm tra và lưu key vào Windows Credential Manager."; M1 ô key không nhận gõ khi đang kiểm; M2 focus sang "Bắt đầu dùng" / về nút "Đổi key"; M3 nhãn "Key mới"; M5 vùng `aria-live` luôn có; L5 "Nhập key" khi chưa có key; CR-5 ghi lý do trong `knowledge/decisions/2026-12-credential-storage.md`; S-4 test redirect sang host khác không nhận request; S-1 đóng theo tài liệu Soniox (`GET /v1/models` bắt buộc Bearer, 401 khi sai), còn AC-012 bằng tay. L4 ghi ở Deviations.
+- Vòng 2: Code + Security PASS, UI PASS; chỉ còn mục thấp.
+- Kiểm phụ thuộc: `npm --prefix ui audit --omit=dev` 0 lỗ hổng; `cargo audit` không cài trên máy, chưa chạy. Không crate hay gói mới.
+
+Ticket (thấp, chưa sửa):
+- S-2 hai `key_check` cùng tên từ hai cửa sổ lưu theo thứ tự trả lời, không theo thứ tự gửi.
+- S-3 desktop nạp mọi biến của hai `.env` (cả biến WebView2 đọc); nên có danh sách cho phép ở `start_up` của desktop.
+- UI M6 `key_status` lỗi IPC thì main bỏ qua first run không báo; L1 kiểm cáp tự động không hiện gì khi đang chạy; L2 lỗi IPC `String(e)` có thể là chữ tiếng Anh; L3 chuỗi class "tắt mà focus được" lặp năm chỗ.
+- R2-1 kiểm cáp tự động theo view key đọc lại, không theo `stepDone`; R2-2 đọc thân 400 của Gemini không giới hạn cỡ hay tổng thời gian; R2-3 / N2 nhóm Soniox kéo focus về "Đổi key" dù người dùng đã đi chỗ khác; R2-4 `check_soniox`/`check_provider` của engine vẫn trả `Rejected` cho key không vào được header (app không còn tới đường này); N1 badge "Hợp lệ" ở Settings không được đọc lên; N3 vùng polite đọc lại chữ trợ giúp mặc định ở phím đầu sau khi bị từ chối.
+
+E9 (AC-011, ảnh trong `.sdlc/state/2026-12-09-m-key-entry/ui/`, replay, 1280 và 960, sáng và tối):
+- First run trống, key sai, sẵn sàng: khớp ảnh đã duyệt (`2026-12-03-l-ui-v2-design`), chỉ khác khử răng cưa chữ trong thẻ; ô key sai có vòng focus.
+- Settings › AI: khớp ảnh U5 hiện hành cộng nhóm Soniox và ô API key đúng chỗ ảnh gốc đặt.
+- Ảnh chờ duyệt (trạng thái mới, dựng từ component và token có sẵn): `settings-ai-saved-*` (badge "Đã lưu"), `settings-ai-change-key-*` ("Đổi key" mở, nhãn "Key mới"), `settings-ai-key-invalid-*`, `settings-ai-ai-saved-*` (ô AI đã lưu, chữ che và chữ đã lưu).
+- Chưa chụp được ở replay: cáp "Chưa có" và lỗi đọc thiết bị, chữ "không kiểm được" (lỗi mạng), trạng thái "Đang kiểm tra…".
+
+Manual chưa làm: AC-012 (Buổi kiểm, Danh: key Soniox thật, Credential Manager thật, bản Python đọc được key).

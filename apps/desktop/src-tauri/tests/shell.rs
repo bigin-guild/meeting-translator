@@ -89,7 +89,10 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     assert_eq!(
         perms,
         [
+            "allow-cable-status",
             "allow-compact-enter",
+            "allow-key-check",
+            "allow-key-status",
             "allow-notes-open",
             "allow-session-config",
             "allow-session-devices",
@@ -177,6 +180,8 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
     assert_eq!(
         perms,
         [
+            "allow-key-check",
+            "allow-key-status",
             "allow-overlay-edit",
             "allow-profile-delete",
             "allow-profile-save",

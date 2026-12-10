@@ -38,6 +38,9 @@ fn main() {
         "notes_prefetch",
         "notes_summarize",
         "notes_pin",
+        "key_status",
+        "key_check",
+        "cable_status",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("tauri-build");

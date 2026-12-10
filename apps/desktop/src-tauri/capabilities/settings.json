@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "settings",
-  "description": "The settings window: reads and changes the settings, the session's status and devices, the caption edit mode.",
+  "description": "The settings window: reads and changes the settings, the session's status and devices, the caption edit mode, the API keys (checked and saved, never read back).",
   "windows": ["settings"],
   "permissions": [
     "core:event:allow-listen",
@@ -14,6 +14,8 @@
     "allow-settings-hotkey",
     "allow-profile-use",
     "allow-profile-save",
-    "allow-profile-delete"
+    "allow-profile-delete",
+    "allow-key-status",
+    "allow-key-check"
   ]
 }

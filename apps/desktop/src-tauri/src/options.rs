@@ -27,6 +27,8 @@ pub struct Options {
     /// The speak direction's log; `None`: the demo log.
     pub speak: Option<PathBuf>,
     pub log_dir: Option<PathBuf>,
+    /// The replay opens the first run with no saved key (`--first-run`, `MT_FIRST_RUN`); the real engine ignores it.
+    pub first_run: bool,
 }
 
 /// The options from the arguments (without the program name) and `env`; the error is the message to print.
@@ -38,8 +40,13 @@ pub fn parse(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<Op
         ("--replay-speak", "MT_REPLAY_SPEAK", None),
         ("--log-dir", "MT_LOG_DIR", None),
     ];
+    let mut first_run = false;
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
+        if arg == "--first-run" {
+            first_run = true;
+            continue;
+        }
         let (name, inline) = match arg.split_once('=') {
             Some((name, value)) => (name, Some(value.to_string())),
             None => (arg.as_str(), None),
@@ -82,11 +89,14 @@ pub fn parse(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<Op
         },
     };
     let path = |i: usize| value(i).map(|(v, _)| PathBuf::from(v));
+    let first_run = mode == Mode::Replay
+        && (first_run || env("MT_FIRST_RUN").is_some_and(|v| !v.is_empty() && v != "0"));
     Ok(Options {
         mode,
         speed,
         listen: path(2),
         speak: path(3),
         log_dir: path(4),
+        first_run,
     })
 }

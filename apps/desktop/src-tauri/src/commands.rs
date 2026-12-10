@@ -9,6 +9,8 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Runtime, State};
 
+use crate::cable::{Cable, CableStatus};
+use crate::keys::{KeyStatus, Keys, KeysView};
 use crate::lines::{Lines, LinesView, Sent};
 use crate::live::{Change, DeviceList, Live, LiveStatus, MainConfig};
 use crate::notes::{Notes, NotesView, Summary};
@@ -430,6 +432,33 @@ pub async fn profile_delete(prefs: State<'_, Prefs>, name: String) -> Result<Set
     prefs.delete_profile(&name)
 }
 
+/// Which keys are there and which this run checked; never a key.
+#[tauri::command]
+pub async fn key_status(keys: State<'_, Keys>) -> Result<KeysView, String> {
+    Ok(keys.view())
+}
+
+/// The key checked with its service, then saved when accepted (`Keys::check`).
+#[tauri::command]
+pub async fn key_check(
+    keys: State<'_, Keys>,
+    name: String,
+    key: String,
+) -> Result<KeyStatus, String> {
+    let keys = keys.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || keys.check(&name, &key))
+        .await
+        .map_err(|_| "Không kiểm tra được key.".to_string())?
+}
+
+#[tauri::command]
+pub async fn cable_status(cable: State<'_, Cable>) -> Result<CableStatus, String> {
+    let audio = cable.inner().0.clone();
+    tauri::async_runtime::spawn_blocking(move || crate::cable::status(&*audio))
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Every command of the app's windows; the capabilities decide which window may call which.
 pub fn handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
@@ -469,6 +498,9 @@ pub fn handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + 
         notes_replay,
         notes_prefetch,
         notes_summarize,
-        notes_pin
+        notes_pin,
+        key_status,
+        key_check,
+        cable_status
     ]
 }

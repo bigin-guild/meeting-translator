@@ -59,13 +59,6 @@ const REAL_VOICE: &str = "Đang dùng giọng thật: Ctrl+Alt+V để bật gi�
 const NO_VOICE_OUT: &str =
     "Chưa chọn nơi phát giọng dịch (tab Thiết bị), nên chưa phát được vào cuộc họp";
 
-/// The one place the app reads the Soniox key: the process environment, as mt-cli does.
-pub fn key_from_env() -> Option<String> {
-    std::env::var("SONIOX_API_KEY")
-        .ok()
-        .filter(|k| !k.is_empty())
-}
-
 fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
