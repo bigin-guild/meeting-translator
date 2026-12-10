@@ -3,8 +3,11 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::Duration;
 
-use mt_core::events::Direction;
+use mt_core::echoguard::EchoGuard;
+use mt_core::events::{Direction, Event, ReplayToken, Replayed};
 use mt_engine::session::{Clock, OnEvent, Plan, Platform, Session};
 use mt_engine::soniox::client::Server;
 use mt_engine::soniox::tts::TtsServer;
@@ -30,7 +33,27 @@ pub trait Runner: Send {
     fn speaking(&self, dir: Direction) -> bool;
     /// Everything stopped and closed; waits for it.
     fn close(&mut self);
+    /// Reads `text` into the meeting through `dir`; every request is answered by a `replayed` event, even once the
+    /// run stopped. `Err`: nothing was asked, so nothing will answer.
+    fn replay(
+        &mut self,
+        _dir: Direction,
+        _text: &str,
+        _lang: &str,
+        _token: ReplayToken,
+    ) -> Result<(), String> {
+        Err(NO_REPLAY.into())
+    }
+    /// The run's echo guard: what the meeting said, to tell your own sentences from its echo.
+    fn echo_guard(&self) -> Option<Arc<EchoGuard>> {
+        None
+    }
 }
+
+const NO_REPLAY: &str = "Chưa đọc được vào cuộc họp lúc này.";
+/// The replay's Speak direction not running (the session's own words).
+const NOT_RUNNING: &str =
+    "Chiều Nói không chạy, hoặc chưa chọn nơi phát giọng dịch (tab Thiết bị).";
 
 /// The real engine: one `mt_engine` session per run, with the key read at Start.
 pub struct SessionRunner {
@@ -100,6 +123,22 @@ impl Runner for SessionRunner {
             s.shutdown();
         }
     }
+
+    fn replay(
+        &mut self,
+        dir: Direction,
+        text: &str,
+        lang: &str,
+        token: ReplayToken,
+    ) -> Result<(), String> {
+        let s = self.session.as_ref().ok_or(NO_REPLAY)?;
+        s.replay(dir, text, lang, token);
+        Ok(())
+    }
+
+    fn echo_guard(&self) -> Option<Arc<EchoGuard>> {
+        self.session.as_ref().map(Session::echo_guard)
+    }
 }
 
 /// The replay: both logs play once from their start at the first direction started; a direction not started or
@@ -108,6 +147,8 @@ pub struct ReplayRunner {
     opts: Options,
     engine: Option<Engine>,
     shown: Arc<[AtomicBool; 2]>,
+    /// The run's events unfiltered: a line read again is answered even after its direction stopped.
+    answer: Option<OnEvent>,
     /// The logs were started in this run, so nothing starts (and no player is stopped) under the window's lock.
     begun: bool,
 }
@@ -118,6 +159,7 @@ impl ReplayRunner {
             opts,
             engine: None,
             shown: Arc::default(),
+            answer: None,
             begun: false,
         }
     }
@@ -133,6 +175,7 @@ impl Runner for ReplayRunner {
             return Err("Chế độ real chỉ chạy được trên Windows.".into());
         }
         self.close();
+        self.answer = Some(on_event.clone());
         let shown = self.shown.clone();
         let sink: OnEvent = Arc::new(move |dir, event| {
             if shown[slot(dir)].load(Ordering::SeqCst) {
@@ -178,5 +221,33 @@ impl Runner for ReplayRunner {
         if let Some(e) = self.engine.take() {
             let _ = e.stop_replay();
         }
+    }
+
+    /// No voice: the line is "read" for as long as a voice would take (60 ms a character, 1 to 6 s, at the replay's
+    /// speed), then answered on a thread of its own, whatever happened to the run meanwhile.
+    fn replay(
+        &mut self,
+        dir: Direction,
+        text: &str,
+        lang: &str,
+        token: ReplayToken,
+    ) -> Result<(), String> {
+        let answer = self.answer.clone().ok_or(NO_REPLAY)?;
+        let running = self.running(dir);
+        let (text, lang) = (text.to_string(), lang.to_string());
+        let secs = (text.chars().count() as f64 * 0.06).clamp(1.0, 6.0) / self.opts.speed.max(0.01);
+        thread::spawn(move || {
+            let replayed = if running {
+                thread::sleep(Duration::from_secs_f64(secs));
+                Replayed::Read { token, text, lang }
+            } else {
+                Replayed::Failed {
+                    token,
+                    error: NOT_RUNNING.into(),
+                }
+            };
+            answer(dir, Event::Replayed(replayed));
+        });
+        Ok(())
     }
 }

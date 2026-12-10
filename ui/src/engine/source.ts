@@ -1,9 +1,12 @@
 // The engine as a data source for the main window: Tauri events in, the session's commands out.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { emitTo, listen } from '@tauri-apps/api/event'
-import { decodeEnvelope } from './events.ts'
+import { decodeEnvelope, type ReplayToken } from './events.ts'
+import {
+  again as againOf, apply, asked, empty, readAsked, merge, onEvent, refused, sent, type Again, type LinesView, type Statuses, type Update,
+} from './lines.ts'
 import type { OverlayView } from './overlay.ts'
 import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
 import { initialSession, mainView, reduce, type MainControls, type MainView, type SessionState } from './session.ts'
@@ -202,5 +205,134 @@ export function useEngineSettings(): EngineSettings {
     refreshDevices: () => void readDevices(),
     showError: (text) => setNote({ text, error: true }),
     editCaptions: () => void invoke('overlay_edit', { on: true }).catch(failed),
+  }
+}
+
+export interface EngineLines {
+  view: LinesView
+  statuses: Statuses
+  agains: Record<number, Again>
+  status: LiveStatus | null
+  /** The Start hotkey as saved. */
+  runHotkey: string
+  /** Why Start was refused, or what could not be read. */
+  note: string | null
+  /** `session_status` failed: no status until the session changes. */
+  statusFailed: boolean
+  replay: (id: number) => void
+  prefetch: (id: number) => void
+  again: (id: number) => void
+  start: () => void
+  pin: (on: boolean) => void
+}
+
+/** The live transcript window: the app's rows, and each row read into the meeting or translated again. */
+export function useEngineLines(): EngineLines {
+  const [view, setView] = useState<LinesView>(empty)
+  const [status, setStatus] = useState<LiveStatus | null>(null)
+  const [runHotkey, setRunHotkey] = useState('')
+  const [note, setNote] = useState<string | null>(null)
+  const [statusFailed, setStatusFailed] = useState(false)
+  // read and changed outside React's batching: a click must see the row's state at once
+  const statuses = useRef<Statuses>({})
+  const agains = useRef<Record<number, Again>>({})
+  const lang = useRef('')
+  lang.current = status?.replay_lang ?? ''
+  const [, render] = useReducer((n: number) => n + 1, 0)
+  // the rows' callbacks stay the same function, so a new line redraws only that line
+  const actions = useMemo(() => {
+    const setStatuses = (f: (s: Statuses) => Statuses) => {
+      statuses.current = f(statuses.current)
+      render()
+    }
+    const setAgain = (id: number, a: Again) => {
+      agains.current = { ...agains.current, [id]: a }
+      render()
+    }
+    return {
+      setStatuses,
+      replay: (id: number) => {
+        const next = asked(statuses.current, id, lang.current)
+        if (!next) return
+        agains.current = readAsked(agains.current, id)
+        setStatuses(() => next)
+        invoke<{ token: ReplayToken; text: string }>('transcript_replay', { id }).then(
+          (a) => setStatuses((s) => sent(s, a.token, a.text)),
+          (e) => setStatuses((s) => refused(s, id, String(e))),
+        )
+      },
+      prefetch: (id: number) => void invoke('transcript_prefetch', { id }).catch(console.error),
+      again: (id: number) => {
+        if (agains.current[id]?.state === 'busy') return
+        setAgain(id, againOf.busy())
+        invoke<string>('transcript_again', { id }).then(
+          (text) => setAgain(id, againOf.done(text)),
+          (e) => setAgain(id, againOf.error(String(e))),
+        )
+      },
+      start: () => {
+        setNote(null)
+        invoke('session_start').catch((e) => setNote(String(e)))
+      },
+      pin: (on: boolean) => void invoke('transcript_pin', { on }).catch(console.error),
+    }
+  }, [])
+
+  useEffect(() => {
+    // updates that come while the whole list is read are applied on top of it
+    let pending: Update[] | null = []
+    const readConfig = () => invoke<MainConfig>('session_config').then((c) => setRunHotkey(c.run_hotkey ?? ''), console.error)
+    const offs = [
+      listen<Update>('mt-lines', (e) => {
+        if (pending) pending.push(e.payload)
+        else setView((v) => apply(v, e.payload))
+      }),
+      listen<unknown>('mt-event', (e) => {
+        try {
+          const ev = decodeEnvelope(e.payload)
+          if (ev.kind === 'replayed') actions.setStatuses((s) => onEvent(s, ev))
+        } catch (err) {
+          console.error(err)
+        }
+      }),
+      listen<LiveStatus>('mt-live', (e) => setStatus((prev) => (newer(prev, e.payload) ? e.payload : prev))),
+      listen('mt-settings', () => void readConfig()),
+    ]
+    void Promise.all(offs).then(() => {
+      const settle = (v: LinesView) => {
+        const earlier = pending ?? []
+        pending = null
+        setView(merge(v, earlier))
+      }
+      invoke<LinesView>('transcript_view').then(settle, (e) => {
+        // the lines that come from now on still show
+        setNote(`Không đọc được bản ghi: ${String(e)}`)
+        settle(empty)
+      })
+      invoke<LiveStatus>('session_status').then((s) => setStatus((prev) => (newer(prev, s) ? s : prev)), (e) => {
+        // `mt-live` comes only on a change: without this the window would wait for good
+        setStatusFailed(true)
+        setNote(`Không đọc được trạng thái phiên: ${String(e)}`)
+      })
+      void readConfig()
+    })
+    return () => {
+      for (const off of offs) off.then((f) => f(), console.error)
+    }
+  }, [actions])
+
+  return {
+    view,
+    statuses: statuses.current,
+    agains: agains.current,
+    status,
+    runHotkey,
+    note,
+    statusFailed,
+    replay: actions.replay,
+    prefetch: actions.prefetch,
+    again: actions.again,
+    start: actions.start,
+    pin: actions.pin,
   }
 }

@@ -122,3 +122,33 @@ pub async fn translate_line(
     }
     Ok(out)
 }
+
+/// [`translate_line`] waited for on this thread (`app._line_translation`'s worker): the error as the user reads it.
+pub fn translate_now(
+    env: mishear::SharedEnv,
+    clock: std::sync::Arc<dyn mt_core::usage::Clock + Send + Sync>,
+    proxies: &crate::proxy::Proxies,
+    text: &str,
+    dst: &str,
+    terms: Option<&[Term]>,
+    reference: Option<(&str, &str)>,
+) -> Result<String, String> {
+    let env = |name: &str| env(name);
+    let ctx = Ctx {
+        env: &env,
+        clock: &*clock,
+        proxies,
+    };
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| e.to_string())?;
+    runtime
+        .block_on(translate_line(
+            &ctx, text, dst, terms, None, TIMEOUT, reference,
+        ))
+        .map_err(|e| match e.message() {
+            m if m.is_empty() => e.kind().to_string(),
+            m => m,
+        })
+}

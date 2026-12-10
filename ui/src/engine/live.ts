@@ -24,6 +24,10 @@ export interface LiveStatus {
   no_audio: Problem | null
   no_signal: Problem | null
   note: { text: string; error: boolean } | null
+  /** Why a transcript line cannot be read into the meeting now; `null`: it can. */
+  replay_off?: string | null
+  /** The language a line is read in (the Speak direction's). */
+  replay_lang?: string
   /** Grows with each status the app sends. */
   seq: number
 }
@@ -51,6 +55,8 @@ export interface MainConfig {
   speak: DirConfig
   ptt_label: string
   profile: string
+  /** The Start hotkey as saved (`Ctrl+Alt+S`). */
+  run_hotkey?: string
 }
 
 export interface DeviceList {

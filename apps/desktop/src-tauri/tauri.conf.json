@@ -75,6 +75,17 @@
         "height": 800,
         "minWidth": 960,
         "minHeight": 600
+      },
+      {
+        "label": "transcript",
+        "title": "Bản ghi trực tiếp",
+        "create": false,
+        "url": "index.html?window=transcript",
+        "width": 960,
+        "height": 640,
+        "minWidth": 560,
+        "minHeight": 400,
+        "alwaysOnTop": true
       }
     ],
     "security": {

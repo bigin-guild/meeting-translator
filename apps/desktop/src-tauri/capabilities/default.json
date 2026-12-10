@@ -15,6 +15,7 @@
     "allow-session-dismiss",
     "allow-session-set",
     "allow-settings-open",
+    "allow-transcript-open",
     "allow-compact-enter"
   ]
 }

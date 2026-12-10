@@ -3,18 +3,21 @@
 //! the meeting app's volume and the apps' devices put back whenever translating stops or the app quits.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 use std::thread;
 use std::time::Duration;
 
-use mt_core::events::{Direction, Event};
+use mt_core::echoguard::EchoGuard;
+use mt_core::events::{Direction, Event, ReplayToken};
 use mt_core::settings::{Direction as DirCfg, Settings};
 use mt_core::voices::{check_voice, voice_list};
 use mt_dsp::OwnVoice;
+use mt_engine::mishear;
 use mt_engine::session::{
     Clock, IdleVoice, Listening, MicRouting, OnEvent, Original, Plan, Platform, Routing, Speaking,
     listen_gain, parse_translation_terms,
 };
+use mt_engine::soniox::Repair;
 use mt_engine::soniox::speak::Live as LiveVoice;
 use mt_platform::device::{cable_key, is_virtual_mic};
 use mt_platform::process::MEETING_APPS;
@@ -24,6 +27,7 @@ use mt_platform::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::lines::Ai;
 use crate::runner::Runner;
 use crate::watch::{Note, Problem, Watch, dir_name, slot};
 
@@ -38,6 +42,22 @@ const DIRS: [Direction; 2] = [Direction::Listen, Direction::Speak];
 pub type KeySource = Arc<dyn Fn() -> Option<String> + Send + Sync>;
 pub type KeyDown = Arc<dyn Fn(&str) -> bool + Send + Sync>;
 pub type OnLive = Arc<dyn Fn(LiveStatus) + Send + Sync>;
+/// Told when a run begins (with its echo guard), pauses and ends: the live transcript follows the runs.
+pub type OnRun = Arc<dyn Fn(Run) + Send + Sync>;
+
+/// A moment of the runs [`OnRun`] is told of.
+pub enum Run {
+    Open(Option<Arc<EchoGuard>>),
+    /// A direction starts with these languages: its source, its translation's (`orig`: not translated).
+    Langs(Direction, String, String),
+    Pause,
+    Close,
+}
+
+const NOT_SPEAKING: &str = "Bật đường Nói để phát vào cuộc họp";
+const REAL_VOICE: &str = "Đang dùng giọng thật: Ctrl+Alt+V để bật giọng dịch rồi phát vào cuộc họp";
+const NO_VOICE_OUT: &str =
+    "Chưa chọn nơi phát giọng dịch (tab Thiết bị), nên chưa phát được vào cuộc họp";
 
 /// The one place the app reads the Soniox key: the process environment, as mt-cli does.
 pub fn key_from_env() -> Option<String> {
@@ -66,6 +86,10 @@ pub struct LiveStatus {
     /// Speak's: the mic has no signal.
     pub no_signal: Option<Problem>,
     pub note: Option<Note>,
+    /// Why a transcript line cannot be read into the meeting now (`app.py` `replay_ready`); `None`: it can.
+    pub replay_off: Option<String>,
+    /// The language a line is read in: the Speak direction's.
+    pub replay_lang: String,
     /// Grows with each status sent: an older one (a command's answer overtaken by an event) is not shown.
     pub seq: u64,
 }
@@ -111,6 +135,8 @@ pub struct MainConfig {
     /// The push-to-talk key as the user reads it.
     pub ptt_label: String,
     pub profile: String,
+    /// The Start hotkey as saved (`Ctrl+Alt+S`).
+    pub run_hotkey: String,
 }
 
 /// One choice changed on a card.
@@ -190,6 +216,8 @@ struct Shared {
     inner: Mutex<Inner>,
     polling: AtomicBool,
     poll: Mutex<Option<thread::JoinHandle<()>>>,
+    ai: OnceLock<Ai>,
+    on_run: OnceLock<OnRun>,
 }
 
 /// The main window's controller; every call may come from any thread.
@@ -293,7 +321,52 @@ impl Live {
             }),
             polling: AtomicBool::new(false),
             poll: Mutex::default(),
+            ai: OnceLock::new(),
+            on_run: OnceLock::new(),
         }))
+    }
+
+    /// The AI the mishear repair calls (`mishear_ai`); set once, before the first Start.
+    pub fn set_ai(&self, ai: Ai) {
+        let _ = self.0.ai.set(ai);
+    }
+
+    /// Set once: told while the runner is held, so it must not call back into this controller.
+    pub fn on_run(&self, f: OnRun) {
+        let _ = self.0.on_run.set(f);
+    }
+
+    fn told(&self, run: Run) {
+        if let Some(f) = self.0.on_run.get() {
+            f(run);
+        }
+    }
+
+    /// Why a line cannot be read into the meeting now (`app.py` `replay_ready`), from the window's state alone.
+    fn replay_off(inner: &Inner) -> Option<&'static str> {
+        let d = &inner.cfg.speak;
+        if !(inner.active && d.enabled && inner.watch.state[1] == crate::watch::ON) {
+            Some(NOT_SPEAKING)
+        } else if d.mode == "real" {
+            Some(REAL_VOICE)
+        } else if d.voice_out == "none" {
+            Some(NO_VOICE_OUT)
+        } else {
+            None
+        }
+    }
+
+    /// Reads a transcript line into the meeting with the Speak voice, if it can be now (`_replay_send`); answered by
+    /// a `replayed` event.
+    pub fn replay(&self, text: &str, lang: &str, token: ReplayToken) -> Result<(), String> {
+        let mut runner = lock(&self.0.runner);
+        if let Some(why) = Self::replay_off(&lock(&self.0.inner)) {
+            return Err(why.into());
+        }
+        if !runner.running(Direction::Speak) {
+            return Err(NOT_SPEAKING.into());
+        }
+        runner.replay(Direction::Speak, text, lang, token)
     }
 
     fn now(&self) -> f64 {
@@ -353,6 +426,8 @@ impl Live {
             no_audio: quiet(Direction::Listen),
             no_signal: quiet(Direction::Speak),
             note: w.note.clone(),
+            replay_off: Self::replay_off(inner).map(str::to_string),
+            replay_lang: inner.cfg.speak.dst.clone(),
             seq: inner.seq,
         }
     }
@@ -412,6 +487,7 @@ impl Live {
             speak: card(&c.speak),
             ptt_label: ptt,
             profile: c.current_profile.clone(),
+            run_hotkey: c.run_hotkey.clone(),
         }
     }
 
@@ -623,6 +699,13 @@ impl Live {
         };
         p.translate = d.translate || !listen;
         p.diarize = listen;
+        if cfg.mishear_ai
+            && let Some(ai) = self.0.ai.get()
+        {
+            let fix = mishear::repair(ai.env.clone(), ai.clock.clone(), ai.proxies.clone());
+            let clock = self.0.clock.clone();
+            p.repair = Some(Repair::new(fix, &d.dst, Box::new(move || clock())));
+        }
         p
     }
 
@@ -639,6 +722,12 @@ impl Live {
             ops.idle.close(); // the Speak direction takes the cable over
         }
         let plan = self.plan(inner, ops.as_ref(), dir);
+        let dst = if plan.translate {
+            plan.dst.clone()
+        } else {
+            "orig".into()
+        };
+        self.told(Run::Langs(dir, plan.src.clone(), dst));
         let started = runner.start(dir, plan);
         let now = self.now();
         inner.watch.starting(dir, now);
@@ -669,6 +758,7 @@ impl Live {
             // a previous run's last events may still arrive while it closes: nothing else is locked
             runner.close();
             runner.open((self.0.key)(), self.on_event())?;
+            self.told(Run::Open(runner.echo_guard()));
             let mut ops = lock(&self.0.ops);
             let mut inner = lock(&self.0.inner);
             inner.active = true;
@@ -709,6 +799,7 @@ impl Live {
             }
             // the runs end (and their last events arrive) without the window's state locked
             runner.close();
+            self.told(Run::Close);
         }
         self.update_system(true);
         self.publish();
@@ -727,6 +818,8 @@ impl Live {
                 for dir in DIRS {
                     Self::stop_dir(&mut runner, &mut inner, dir);
                 }
+                drop(inner);
+                self.told(Run::Pause);
             } else if inner.paused {
                 if !(inner.cfg.listen.enabled || inner.cfg.speak.enabled) {
                     return Err("Hãy bật ít nhất một chiều (Nghe hoặc Nói) rồi tiếp tục.".into());
@@ -1048,6 +1141,7 @@ impl Live {
             }
         }
         runner.close();
+        self.told(Run::Close);
     }
 }
 

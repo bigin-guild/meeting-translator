@@ -3,6 +3,7 @@
 
 pub mod bridge;
 pub mod commands;
+pub mod lines;
 pub mod live;
 pub mod log;
 pub mod options;
@@ -25,6 +26,7 @@ use mt_platform::Devices;
 use mt_platform::fake::FakeAudio;
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
+use crate::lines::{LINES_EVENT, Lines, ai_for};
 use crate::live::{Deps, LIVE_EVENT, Live, OnLive};
 use crate::log::AppLog;
 use crate::options::{Mode, Options};
@@ -207,16 +209,36 @@ pub fn run(opts: Options) -> ExitCode {
             };
             // the main window's state first: its first commands come as soon as it loads
             let overlays: Arc<OnceLock<Overlays>> = Arc::default();
+            let lines: Arc<OnceLock<Lines>> = Arc::default();
             let forward = bridge::sink(app.handle().clone(), log);
-            let fed = overlays.clone();
+            let (fed, written) = (overlays.clone(), lines.clone());
             let sink: OnEvent = Arc::new(move |dir, event| {
                 if let Some(o) = fed.get() {
                     o.feed(dir, &event);
+                }
+                if let Some(l) = written.get() {
+                    l.feed(dir, &event);
                 }
                 forward(dir, event);
             });
             let (settings, clock) = (deps.settings.clone(), deps.clock.clone());
             let live = Live::new(deps, sink, on_status);
+            let ai = ai_for(opts.mode);
+            live.set_ai(ai.clone());
+            let handle = app.handle().clone();
+            let made = Lines::new(
+                live.clone(),
+                clock.clone(),
+                ai,
+                Arc::new(move |update| {
+                    if let Err(e) = handle.emit(LINES_EVENT, update) {
+                        eprintln!("[lines] update not sent: {e}");
+                    }
+                }),
+            );
+            made.spawn_tick();
+            lines.get_or_init(|| made.clone());
+            app.manage(made);
             live.spawn_poll();
             app.manage(live);
             let mut surfaces: Vec<Arc<dyn Surface>> = Vec::new();
@@ -314,6 +336,15 @@ pub fn run(opts: Options) -> ExitCode {
                     std::thread::spawn(move || t.leave_compact());
                 }
             }
+            // closed, the transcript window is only hidden: its lines and what is being read stay
+            if window.label() == "transcript"
+                && let WindowEvent::CloseRequested { api, .. } = event
+            {
+                api.prevent_close();
+                if let Err(e) = window.hide() {
+                    eprintln!("[lines] window not hidden: {e}");
+                }
+            }
             // Alt+F4 on a focused overlay in edit mode must not take its captions away for the session
             if let WindowEvent::CloseRequested { api, .. } = event
                 && LABELS.contains(&window.label())
@@ -334,6 +365,9 @@ pub fn run(opts: Options) -> ExitCode {
         if let RunEvent::Exit = event {
             if let Some(overlays) = handle.try_state::<Overlays>() {
                 overlays.close();
+            }
+            if let Some(lines) = handle.try_state::<Lines>() {
+                lines.close();
             }
             if let Some(live) = handle.try_state::<Live>() {
                 live.shutdown();

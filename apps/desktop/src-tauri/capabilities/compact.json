@@ -15,6 +15,7 @@
     "allow-compact-leave",
     "allow-compact-fit",
     "allow-compact-run",
-    "allow-captions-toggle"
+    "allow-captions-toggle",
+    "allow-transcript-open"
   ]
 }

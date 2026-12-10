@@ -14,6 +14,7 @@ mod proxy;
 mod relay;
 mod route;
 pub mod router;
+mod time;
 mod unsupported;
 mod virtual_mic;
 mod volume;
@@ -32,6 +33,7 @@ pub use passthrough::{Closed, Passthrough, PassthroughCore};
 pub use proxy::ProxySettings;
 pub use relay::{Followed, Level, RaiseOwn, Relay, RelayCore};
 pub use route::AppRouter;
+pub use time::{local_time, now_epoch};
 pub use unsupported::NotSupported;
 pub use virtual_mic::VirtualMic;
 pub use volume::{
