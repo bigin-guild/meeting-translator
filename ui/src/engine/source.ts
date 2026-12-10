@@ -7,6 +7,9 @@ import { decodeEnvelope, type ReplayToken } from './events.ts'
 import {
   again as againOf, apply, asked, empty, readAsked, merge, onEvent, refused, sent, type Again, type LinesView, type Statuses, type Update,
 } from './lines.ts'
+import {
+  SAVE_MS as NOTES_SAVE_MS, noReads, readAsked as noteAsked, readEvent, readRefused, readSent, type Reads, type SaveState,
+} from './notes.ts'
 import type { OverlayView } from './overlay.ts'
 import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
 import { initialSession, mainView, reduce, type MainControls, type MainView, type SessionState } from './session.ts'
@@ -334,5 +337,125 @@ export function useEngineLines(): EngineLines {
     again: actions.again,
     start: actions.start,
     pin: actions.pin,
+  }
+}
+
+/** The minutes the AI wrote and the lines they cover (`notes::Summary`). */
+export interface NotesSummary {
+  text: string
+  from: number
+  to: number
+  speakers: number
+}
+
+export interface EngineNotes {
+  /** `notes_view` answered: the text box shows the saved notes. */
+  loaded: boolean
+  text: string
+  save: SaveState
+  reads: Reads
+  status: LiveStatus | null
+  statusFailed: boolean
+  summary: NotesSummary | null
+  summarizing: boolean
+  summaryError: string | null
+  edit: (text: string) => void
+  replay: (line: string) => void
+  prefetch: (line: string) => void
+  summarize: () => void
+  pin: (on: boolean) => void
+}
+
+/** The notes window: the text saved by the app at each key, a line read into the meeting, the session summarized. */
+export function useEngineNotes(): EngineNotes {
+  const [loaded, setLoaded] = useState(false)
+  const [text, setText] = useState('')
+  const [save, setSave] = useState<SaveState>({ pending: false, saved: true, error: null })
+  const [status, setStatus] = useState<LiveStatus | null>(null)
+  const [statusFailed, setStatusFailed] = useState(false)
+  const [summary, setSummary] = useState<NotesSummary | null>(null)
+  const [summarizing, setSummarizing] = useState(false)
+  const [summaryError, setSummaryError] = useState<string | null>(null)
+  // read and changed outside React's batching: a click must see the reading's state at once
+  const reads = useRef<Reads>(noReads)
+  const lastEdit = useRef(0)
+  const keys = useRef(0)
+  const lang = useRef('')
+  lang.current = status?.replay_lang ?? ''
+  const [, render] = useReducer((n: number) => n + 1, 0)
+  const actions = useMemo(() => {
+    const setReads = (f: (r: Reads) => Reads) => {
+      reads.current = f(reads.current)
+      render()
+    }
+    return {
+      setReads,
+      edit: (t: string) => {
+        setText(t)
+        lastEdit.current = Date.now()
+        setSave((s) => ({ ...s, pending: true }))
+        invoke('notes_edit', { key: ++keys.current, text: t }).catch((e) => setSave({ pending: false, saved: false, error: String(e) }))
+      },
+      replay: (line: string) => {
+        const next = noteAsked(reads.current, line, lang.current)
+        if (!next) return
+        const ask = next.cur!.ask
+        setReads(() => next)
+        invoke<{ token: ReplayToken; text: string }>('notes_replay', { line }).then(
+          (a) => setReads((r) => readSent(r, ask, a.token, a.text)),
+          (e) => setReads((r) => readRefused(r, ask, String(e))),
+        )
+      },
+      prefetch: (line: string) => void invoke('notes_prefetch', { line }).catch(console.error),
+      summarize: () => {
+        setSummarizing(true)
+        setSummaryError(null)
+        invoke<NotesSummary>('notes_summarize').then(
+          (s) => setSummary(s),
+          (e) => setSummaryError(String(e)),
+        ).finally(() => setSummarizing(false))
+      },
+      pin: (on: boolean) => void invoke('notes_pin', { on }).catch(console.error),
+    }
+  }, [])
+
+  useEffect(() => {
+    const offs = [
+      listen<{ saved: boolean; error: string | null }>('mt-notes', (e) => {
+        // a key typed while it was written: that text is still to be written
+        const typing = Date.now() - lastEdit.current < NOTES_SAVE_MS
+        setSave({ pending: typing, saved: e.payload.saved, error: e.payload.error })
+      }),
+      listen<unknown>('mt-event', (e) => {
+        try {
+          const ev = decodeEnvelope(e.payload)
+          if (ev.kind === 'replayed') actions.setReads((r) => readEvent(r, ev))
+        } catch (err) {
+          console.error(err)
+        }
+      }),
+      listen<LiveStatus>('mt-live', (e) => setStatus((prev) => (newer(prev, e.payload) ? e.payload : prev))),
+    ]
+    void Promise.all(offs).then(() => {
+      invoke<{ text: string; saved: boolean; error: string | null; key: number }>('notes_view').then((v) => {
+        // a window loaded again in the same run counts its keys on from the last one the app applied
+        keys.current = Math.max(keys.current, v.key)
+        setText(v.text)
+        setSave({ pending: false, saved: v.saved, error: v.error })
+        setLoaded(true)
+      }, (e) => {
+        setSave({ pending: false, saved: false, error: `Không đọc được ghi chú: ${String(e)}` })
+        setLoaded(true)
+      })
+      invoke<LiveStatus>('session_status').then((s) => setStatus((prev) => (newer(prev, s) ? s : prev)), () => setStatusFailed(true))
+    })
+    return () => {
+      for (const off of offs) off.then((f) => f(), console.error)
+    }
+  }, [actions])
+
+  return {
+    loaded, text, save, reads: reads.current, status, statusFailed, summary, summarizing, summaryError,
+    edit: actions.edit, replay: actions.replay, prefetch: actions.prefetch, summarize: actions.summarize, pin: actions.pin,
   }
 }

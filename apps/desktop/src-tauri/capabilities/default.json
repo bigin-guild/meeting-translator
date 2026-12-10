@@ -16,6 +16,7 @@
     "allow-session-set",
     "allow-settings-open",
     "allow-transcript-open",
+    "allow-notes-open",
     "allow-compact-enter"
   ]
 }

@@ -82,6 +82,39 @@ pub async fn summarize(
     Ok(text)
 }
 
+/// [`summarize`] from a thread that is not in an async runtime, counted as `summary` in the usage log; the error as
+/// the user reads it.
+pub fn summarize_now(
+    env: crate::mishear::SharedEnv,
+    clock: std::sync::Arc<dyn mt_core::usage::Clock + Send + Sync>,
+    proxies: &crate::proxy::Proxies,
+    transcript: &str,
+    provider: &str,
+    model: &str,
+) -> Result<String, String> {
+    let env = |name: &str| env(name);
+    let ctx = Ctx {
+        env: &env,
+        clock: &*clock,
+        proxies,
+    };
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut call = std::pin::pin!(summarize(&ctx, transcript, None, provider, model));
+    // Python's feature is a ContextVar: set only while this call is polled, never held across an await
+    runtime
+        .block_on(std::future::poll_fn(|cx| {
+            let _feature = mt_core::usage::feature("summary");
+            call.as_mut().poll(cx)
+        }))
+        .map_err(|e| match e.message() {
+            m if m.is_empty() => e.kind().to_string(),
+            m => m,
+        })
+}
+
 // `summary._anthropic`'s words: a timeout is a connection error to it, unlike `llm.anthropic_error`.
 fn worded(e: &ApiError) -> String {
     match e {

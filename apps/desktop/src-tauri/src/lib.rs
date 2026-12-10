@@ -6,6 +6,7 @@ pub mod commands;
 pub mod lines;
 pub mod live;
 pub mod log;
+pub mod notes;
 pub mod options;
 pub mod overlay;
 pub mod prefs;
@@ -29,6 +30,7 @@ use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 use crate::lines::{LINES_EVENT, Lines, ai_for};
 use crate::live::{Deps, LIVE_EVENT, Live, OnLive};
 use crate::log::AppLog;
+use crate::notes::{NOTES_EVENT, Notes, notes_file};
 use crate::options::{Mode, Options};
 use crate::overlay::{LABELS, Overlays, Surface, WindowSurface};
 use crate::prefs::{Prefs, SETTINGS_EVENT};
@@ -226,6 +228,16 @@ pub fn run(opts: Options) -> ExitCode {
             let ai = ai_for(opts.mode);
             live.set_ai(ai.clone());
             let handle = app.handle().clone();
+            app.manage(Notes::open(
+                notes_file(opts.mode),
+                ai.clone(),
+                Arc::new(move |saved| {
+                    if let Err(e) = handle.emit(NOTES_EVENT, saved) {
+                        eprintln!("[notes] save state not sent: {e}");
+                    }
+                }),
+            ));
+            let handle = app.handle().clone();
             let made = Lines::new(
                 live.clone(),
                 clock.clone(),
@@ -345,6 +357,18 @@ pub fn run(opts: Options) -> ExitCode {
                     eprintln!("[lines] window not hidden: {e}");
                 }
             }
+            // closed, the notes window is only hidden, what was typed written first (`NotesWindow.hide`)
+            if window.label() == "notes"
+                && let WindowEvent::CloseRequested { api, .. } = event
+            {
+                api.prevent_close();
+                if let Some(notes) = window.app_handle().try_state::<Notes>() {
+                    notes.flush();
+                }
+                if let Err(e) = window.hide() {
+                    eprintln!("[notes] window not hidden: {e}");
+                }
+            }
             // Alt+F4 on a focused overlay in edit mode must not take its captions away for the session
             if let WindowEvent::CloseRequested { api, .. } = event
                 && LABELS.contains(&window.label())
@@ -368,6 +392,9 @@ pub fn run(opts: Options) -> ExitCode {
             }
             if let Some(lines) = handle.try_state::<Lines>() {
                 lines.close();
+            }
+            if let Some(notes) = handle.try_state::<Notes>() {
+                notes.flush();
             }
             if let Some(live) = handle.try_state::<Live>() {
                 live.shutdown();

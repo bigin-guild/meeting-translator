@@ -70,11 +70,12 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
         [
             "compact.json",
             "default.json",
+            "notes.json",
             "overlay.json",
             "settings.json",
             "transcript.json"
         ],
-        "the main window's, the compact bar's, the overlays', the settings window's and the transcript's"
+        "the main window's, the compact bar's, the overlays', the settings window's, the transcript's and the notes'"
     );
     let cap = json("capabilities/default.json");
     assert_eq!(cap["windows"], serde_json::json!(["main"]));
@@ -89,6 +90,7 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
         perms,
         [
             "allow-compact-enter",
+            "allow-notes-open",
             "allow-session-config",
             "allow-session-devices",
             "allow-session-dismiss",

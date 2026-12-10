@@ -71,7 +71,7 @@ Profiles are saved, used (not while translating) and deleted as in the Python ap
 
 The tray icon and the compact bar (`src-tauri/src/tray.rs`, `src/screens/CompactBar.tsx`): the icon's colour follows
 the session as the Python app's does (grey off, yellow connecting, green translating, red error, blue paused), and its
-menu is `mt/tray.py`'s (the notes item stays greyed out until its window exists). Closing the
+menu is `mt/tray.py`'s. Closing the
 main window hides it in the tray while translating goes on (`close_to_tray`, on by default; with no tray icon the app
 quits); **Thoát** in the tray menu stops translating and puts the system back before the app ends. The compact bar
 (`compact`, a frameless always-on-top window, always dark) replaces the main window from its **Thu gọn thành thanh
@@ -90,11 +90,24 @@ and **Dịch lại bằng AI** (`transcript_again`) translates the original agai
 Python app's reason, while Nói is off, uses the real voice or has nowhere to play. Each request is answered by one
 `replayed` event, even after `stopped`. The replay engine never calls an AI. Nothing of this window is written to disk.
 
+The notes window (`notes`, `src-tauri/src/notes.rs`, `src/screens/Notes.tsx`; opened from the main window's **Ghi chú**
+button or the tray; closing it only hides it) keeps the user's notes in the Python app's `notes.txt` beside
+`settings.json` (UTF-8, Windows line ends): each key sends the text (`notes_edit`), the app writes it 800 ms after the
+last one, when the window closes and when the app ends, whole through `notes.tmp`, and says how on `mt-notes` ("Đã
+lưu"). A file it cannot read is kept as `notes.unreadable-<time>.txt`, never written over. The replay keeps its notes in
+`%TEMP%\MeetingTranslator-replay\notes.txt`. The mouse over a line (what is between two Enters) shows a read button
+at the end of its row: the line, without its list marker, is translated by the AI and read with the Speak voice as a
+transcript row is (`notes_replay`, `notes_prefetch` after 150 ms; ids from 2^52, so each window knows its own
+`replayed`). **Tóm tắt bằng AI** (`notes_summarize`) sends the lines the live transcript holds, written as the Python
+minutes file, to the summary provider and model of Settings (`summary::summarize`, C32: Claude with its server-side
+fallback model); the card shows its summary, decisions, open questions and to-dos. The summary is not written to disk.
+
 
 ## Tests
 
 - `node --test "ui/tests/*.test.mjs"` (from the repo root): the tokens, contrast pairs and screenshot set
   (`design.test.mjs`), the bridge contract and the engine's main view (`engine.test.mjs`), and the session's
   status and choices as the main window shows them (`live.test.mjs`), the caption overlay's lines (`overlay.test.mjs`), and the settings window's hotkey keys, profile line and outputs
-  (`settings.test.mjs`), the compact bar's language pairs and buttons (`compact.test.mjs`).
+  (`settings.test.mjs`), the compact bar's language pairs and buttons (`compact.test.mjs`), the
+  notes window's summary sections, line reading and save label (`notes.test.mjs`).
 - `npm --prefix ui run typecheck`: TypeScript.

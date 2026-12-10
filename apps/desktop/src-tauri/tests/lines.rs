@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use mt_core::echoguard::{EchoGuard, Params};
 use mt_core::events::{Config, Direction, Event, Pitch, ReplayToken, Replayed};
 use mt_core::settings::Settings;
-use mt_desktop::lines::{Ai, Lines, MAX_ENTRIES, Update, ai_for};
+use mt_desktop::lines::{Ai, Lines, MAX_ENTRIES, NOTE_BASE, Update, ai_for};
 use mt_desktop::live::{Deps, Live};
 use mt_desktop::options::{Mode, Options};
 use mt_desktop::runner::{ReplayRunner, Runner};
@@ -856,4 +856,99 @@ fn the_window_its_capability_and_commands() {
             "{cmd} not declared in build.rs"
         );
     }
+}
+
+// ---- U7 AC-005: a line of the notes read into the meeting
+
+fn speak_running(r: &Rig) {
+    r.live.start().unwrap();
+    r.started(LISTEN);
+    r.started(SPEAK);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_note_line_is_translated_then_read() {
+    let fake = Fake::start(vec![
+        openai("Ask Morgan about the sprint."),
+        openai("Set the release date."),
+    ])
+    .await;
+    let usage = UsageFile::new();
+    let r = rig_with(settings(), fake_ai(&fake, &usage));
+    speak_running(&r);
+    let lines = r.lines.clone();
+    let sent = blocking(move || lines.replay_note("  - Hỏi Morgan về sprint  "))
+        .await
+        .unwrap();
+    assert_eq!(sent.text, "Ask Morgan about the sprint.");
+    let ReplayToken(n, id, lang) = sent.token.clone();
+    assert_eq!((n, lang.as_str()), (1, "en"));
+    assert!(id >= NOTE_BASE, "a note's id: {id}");
+    let requests = fake.requests();
+    assert_eq!(requests.len(), 1);
+    assert_eq!(
+        user_text(&requests[0]),
+        "ORIGINAL: Hỏi Morgan về sprint",
+        "no list marker, no reference"
+    );
+    assert_eq!(
+        r.runs.replays(),
+        [(
+            SPEAK,
+            "Ask Morgan about the sprint.".into(),
+            "en".into(),
+            sent.token
+        )]
+    );
+    // the same line again: the same id, its translation kept
+    let lines = r.lines.clone();
+    let again = blocking(move || lines.replay_note("- Hỏi Morgan về sprint"))
+        .await
+        .unwrap();
+    assert_eq!(again.token, ReplayToken(2, id, "en".into()));
+    assert_eq!(fake.requests().len(), 1);
+    // another line, another id; a number list marker goes too
+    let lines = r.lines.clone();
+    let other = blocking(move || lines.replay_note("2) Chốt ngày phát hành"))
+        .await
+        .unwrap();
+    assert_eq!(other.token.0, 3);
+    assert!(other.token.1 >= NOTE_BASE && other.token.1 != id);
+    assert_eq!(
+        user_text(&fake.requests()[1]),
+        "ORIGINAL: Chốt ngày phát hành"
+    );
+    r.live.shutdown();
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn hovering_a_note_line_first_translates_once() {
+    let fake = Fake::start(vec![openai("Ask Morgan."), openai("twice")]).await;
+    let usage = UsageFile::new();
+    let r = rig_with(settings(), fake_ai(&fake, &usage));
+    speak_running(&r);
+    r.lines.prefetch_note("- Hỏi Morgan");
+    let lines = r.lines.clone();
+    let sent = blocking(move || lines.replay_note("- Hỏi Morgan"))
+        .await
+        .unwrap();
+    assert_eq!(sent.text, "Ask Morgan.");
+    assert_eq!(fake.requests().len(), 1);
+    r.live.shutdown();
+}
+
+#[test]
+fn a_note_line_is_refused_with_pythons_reasons() {
+    let r = rig();
+    r.live.start().unwrap();
+    r.started(LISTEN);
+    assert_eq!(r.lines.replay_note("- Hỏi Morgan").unwrap_err(), NOT_ON);
+    r.lines.prefetch_note("- Hỏi Morgan");
+    r.started(SPEAK);
+    // the AI fails (no key): nothing read
+    let err = r.lines.replay_note("- Hỏi Morgan").unwrap_err();
+    assert!(err.starts_with("Chưa có khoá AI nào"), "{err}");
+    assert!(r.lines.replay_note("   ").is_err(), "an empty line");
+    assert!(r.runs.replays().is_empty());
+    r.live.shutdown();
 }
