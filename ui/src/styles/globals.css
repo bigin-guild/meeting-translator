@@ -242,6 +242,8 @@
 }
 
 .dark {
+    /* native parts (the scrollbar) follow the theme */
+    color-scheme: dark;
     --background: oklch(0.13 0.01 286);
     --foreground: oklch(0.985 0.003 286);
     --card: oklch(0.21 0.013 286);

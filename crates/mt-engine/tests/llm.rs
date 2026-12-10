@@ -9,6 +9,7 @@ use std::time::Duration;
 use llm_fake::{Fake, FixedClock, UsageFile, env, golden};
 use mt_engine::ApiKey;
 use mt_engine::llm::{self, ApiError, Ctx, Error};
+use mt_engine::proxy::Proxies;
 use serde_json::{Value, json};
 
 struct Outcome {
@@ -68,6 +69,7 @@ async fn run(case: &Value) -> Outcome {
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     let key = ApiKey::from(case["key"].as_str().unwrap());
     let opt_key = (!key.expose().is_empty()).then_some(&key);
@@ -210,6 +212,7 @@ async fn anthropic_without_a_key_writes_its_usage_line() {
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     let err = llm::anthropic_chat(&ctx, "s", "u", None, "m", Duration::from_secs(1))
         .await
@@ -239,6 +242,7 @@ async fn anthropic_chat_retries_a_stalled_body_as_a_timeout() {
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     let key = ApiKey::from("sk-stall");
     let err = llm::anthropic_chat(&ctx, "s", "u", Some(&key), "m", Duration::from_millis(300))
@@ -305,6 +309,7 @@ async fn redirects_are_not_followed() {
             let ctx = Ctx {
                 env: &*env,
                 clock: &FixedClock,
+                proxies: &Proxies::default(),
             };
             let key = ApiKey::from("sk-redirect-canary");
             let got = match provider {

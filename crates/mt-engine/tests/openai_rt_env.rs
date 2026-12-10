@@ -2,6 +2,7 @@
 //! binary, so no other thread reads the environment while it is changed.
 
 use mt_engine::openai_rt::{IN_RATE, OUT_RATE, Server};
+use mt_engine::proxy::Proxies;
 
 const VARS: [&str; 2] = ["OPENAI_RT_URL", "OPENAI_RT_TRANSCRIBE_MODEL"];
 
@@ -29,7 +30,13 @@ fn server_settings_follow_python() {
         )
     );
     assert_eq!((IN_RATE, OUT_RATE), (24000, 24000));
-    assert_eq!(with_env(&[]), d);
+    assert_eq!(
+        with_env(&[]),
+        Server {
+            proxies: Proxies::system(),
+            ..d.clone()
+        }
+    );
     let s = with_env(&[
         ("OPENAI_RT_URL", "ws://127.0.0.1:9/v1/realtime/translations"),
         ("OPENAI_RT_TRANSCRIBE_MODEL", "whisper-fictional"),

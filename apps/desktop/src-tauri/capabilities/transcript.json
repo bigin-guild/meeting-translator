@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "transcript",
+  "description": "The live transcript window: its lines in, a line read into the meeting or translated again, Start from its empty state, keeping it on top.",
+  "windows": ["transcript"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-session-status",
+    "allow-session-config",
+    "allow-session-start",
+    "allow-transcript-view",
+    "allow-transcript-replay",
+    "allow-transcript-prefetch",
+    "allow-transcript-again",
+    "allow-transcript-pin"
+  ]
+}

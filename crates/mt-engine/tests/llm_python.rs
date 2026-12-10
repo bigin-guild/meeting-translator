@@ -6,6 +6,7 @@ mod llm_fake;
 use llm_fake::{Fake, FixedClock, UsageFile, env};
 use mt_engine::ApiKey;
 use mt_engine::llm::{self, Ctx};
+use mt_engine::proxy::Proxies;
 use serde_json::{Value, json};
 
 fn answer(code: u16, body: Value) -> Value {
@@ -34,6 +35,7 @@ async fn chat(
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     llm::chat(
         &ctx,
@@ -180,6 +182,7 @@ async fn test_summary_request() {
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     let transcript = "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n";
     let user = format!("<transcript>\n{transcript}\n</transcript>");

@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { Icon } from '@/components/icon'
 import { cn } from '@/lib/utils'
 import { LINES, speakerName } from '@/mock'
@@ -73,15 +74,25 @@ function Sentence() {
   )
 }
 
-function EditChrome() {
+type Corner = 'SouthWest' | 'SouthEast'
+
+/** Edit mode's handles and hints; `onResize`: the bottom corners resize the box when dragged. */
+export function EditChrome({ onResize }: { onResize?: (corner: Corner) => void }) {
+  const grip = (corner: Corner) =>
+    onResize && ((e: MouseEvent) => {
+      e.stopPropagation()
+      onResize(corner)
+    })
   return (
     <>
       <span className="absolute -top-4 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-caption-edge px-3 text-label text-primary-foreground shadow-e2">
         <Icon name="drag-drop" className="size-4" />Kéo để di chuyển
       </span>
-      <span aria-hidden className="absolute -right-1.5 -bottom-1.5 size-3 rounded-sm bg-caption-edge" />
-      <span aria-hidden className="absolute -bottom-1.5 -left-1.5 size-3 rounded-sm bg-caption-edge" />
-      <p className="mt-3 flex items-center gap-3 text-meta text-caption-source">
+      <span aria-hidden onMouseDown={grip('SouthEast')}
+        className={cn('absolute -right-1.5 -bottom-1.5 size-3 rounded-sm bg-caption-edge', onResize && 'cursor-nwse-resize')} />
+      <span aria-hidden onMouseDown={grip('SouthWest')}
+        className={cn('absolute -bottom-1.5 -left-1.5 size-3 rounded-sm bg-caption-edge', onResize && 'cursor-nesw-resize')} />
+      <p className="mt-3 flex items-center gap-3 overflow-hidden text-meta whitespace-nowrap text-caption-source">
         <span><Kbd keys={['Enter']} /> lưu vị trí</span>
         <span><Kbd keys={['Esc']} /> huỷ</span>
         <span>Kéo góc để đổi độ rộng</span>

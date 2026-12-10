@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "notes",
+  "description": "The notes window: its text saved at each key, a line read into the meeting, the session's lines summarized, keeping it on top.",
+  "windows": ["notes"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-session-status",
+    "allow-notes-view",
+    "allow-notes-edit",
+    "allow-notes-replay",
+    "allow-notes-prefetch",
+    "allow-notes-summarize",
+    "allow-notes-pin"
+  ]
+}

@@ -73,17 +73,20 @@ export function MeetingFrame({ children }: { children: ReactNode }) {
   )
 }
 
-export function SelectField({ id, label, value, options, className }: {
+/** With `onChange` the field shows `value` and reports each pick; without, it starts at `value` (design routes). */
+export function SelectField({ id, label, value, options, className, onChange }: {
   id: string
   label: string
   value: string
   options: { value: string; label: string }[]
   className?: string
+  onChange?: (value: string) => void
 }) {
+  const bound = onChange ? { value, onValueChange: onChange } : { defaultValue: value }
   return (
     <div className={cn('grid min-w-0 gap-1.5', className)}>
       <Label htmlFor={id}>{label}</Label>
-      <Select defaultValue={value}>
+      <Select {...bound}>
         <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
@@ -109,14 +112,17 @@ export function Row({ title, description, children }: { title: string; descripti
 }
 
 /** Segmented choice (one of a few): the tabs look, on a muted track. */
-export function Segmented({ value, options, label, className }: {
+export function Segmented({ value, options, label, className, onChange }: {
   value: string
   options: { value: string; label: string }[]
   label: string
   className?: string
+  onChange?: (value: string) => void
 }) {
+  // a click on the chosen item would clear the choice: only a new value is reported
+  const bound = onChange ? { value, onValueChange: (v: string) => { if (v) onChange(v) } } : { defaultValue: value }
   return (
-    <ToggleGroup type="single" defaultValue={value} spacing={0} aria-label={label}
+    <ToggleGroup type="single" {...bound} spacing={0} aria-label={label}
       className={cn('w-full rounded-tile bg-muted p-0.5', className)}>
       {options.map((o) => (
         <ToggleGroupItem key={o.value} value={o.value}

@@ -10,6 +10,17 @@ use mt_dsp::{ResampleError, Resampler};
 use super::{Audio, Clock};
 use crate::soniox::client::{Chunk, IN_RATE};
 
+// `pcm` (16 kHz mono 16-bit) to a new WAV file at `path`, as Python's `wave` module writes it.
+pub(crate) fn write_wav(path: &Path, pcm: &[u8]) -> io::Result<()> {
+    let mut wav = Wav {
+        out: Box::new(File::create(path)?),
+        header: None,
+        written: 0,
+    };
+    wav.write(pcm)?;
+    wav.close()
+}
+
 /// Told why a recording or a log stopped; the run goes on.
 pub type OnError = Box<dyn FnMut(String) + Send>;
 

@@ -1,6 +1,7 @@
 //! `TtsServer::from_env` against the URL and model `mt/soniox.py` reads at import. One test in its own binary, so no
 //! other thread reads the environment while it is changed.
 
+use mt_engine::proxy::Proxies;
 use mt_engine::soniox::tts::TtsServer;
 
 const VARS: [&str; 2] = ["SONIOX_TTS_URL", "SONIOX_TTS_MODEL"];
@@ -25,7 +26,13 @@ fn tts_server_settings_follow_python() {
         (d.url.as_str(), d.model.as_str()),
         ("wss://tts-rt.soniox.com/tts-websocket", "tts-rt-v2")
     );
-    assert_eq!(with_env(&[]), d);
+    assert_eq!(
+        with_env(&[]),
+        TtsServer {
+            proxies: Proxies::system(),
+            ..d.clone()
+        }
+    );
     let s = with_env(&[
         ("SONIOX_TTS_URL", "ws://127.0.0.1:9"),
         ("SONIOX_TTS_MODEL", "tts-rt-v3"),

@@ -1,0 +1,4674 @@
+{
+ "source": "urllib.request (Python 3.12), websockets 17.4, anthropic 2.15 / httpx2 2.17",
+ "baseline": "python-baseline-2026-12-03",
+ "cases": [
+  {
+   "id": "nothing",
+   "env": [],
+   "reg": null,
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [
+     [
+      "api.openai.com",
+      false
+     ],
+     [
+      "localhost",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "key-missing-values",
+   "env": [],
+   "reg": {},
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [
+     [
+      "api.openai.com",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "one-proxy-for-all",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.corp.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "*.corp.example;<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.corp.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.corp.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.corp.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.corp.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.corp.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.corp.example:8080"
+     ]
+    ],
+    "bypass": [
+     [
+      "api.openai.com",
+      false
+     ],
+     [
+      "intranet",
+      true
+     ],
+     [
+      "wiki.corp.example",
+      true
+     ],
+     [
+      "corp.example",
+      false
+     ],
+     [
+      "WIKI.CORP.EXAMPLE:443",
+      true
+     ],
+     [
+      "10.0.0.5",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.corp.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.corp.example",
+        8080
+       ]
+      }
+     ],
+     [
+      "http://127.0.0.1:8000/v1/chat/completions",
+      {
+       "host": "proxy.corp.example:8080",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.corp.example",
+        8080
+       ]
+      }
+     ],
+     [
+      "https://wiki.corp.example/x",
+      null
+     ],
+     [
+      "https://intranet:8443/x",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "http://proxy.corp.example:8080",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.corp.example",
+        "port": 8080,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://intranet:9000/x",
+      {
+       "proxy": null
+      }
+     ],
+     [
+      "wss://tts.corp.example/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.corp.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.corp.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.corp.example",
+       "port": 8080,
+       "auth": null
+      }
+     ],
+     [
+      "https://wiki.corp.example/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.corp.example",
+       "port": 8080,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proxy-disabled",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     0
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.corp.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [
+     [
+      "api.openai.com",
+      false
+     ],
+     [
+      "intranet",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "enable-missing",
+   "env": [],
+   "reg": {
+    "ProxyServer": [
+     "sz",
+     "proxy.corp.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [
+     [
+      "intranet",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [],
+    "sdk": []
+   }
+  },
+  {
+   "id": "server-missing",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [
+     [
+      "intranet",
+      true
+     ],
+     [
+      "api.openai.com",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [],
+    "sdk": []
+   }
+  },
+  {
+   "id": "per-protocol",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "http=web.example:3128;https=secure.example:3129;ftp=ftp.example:21"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://web.example:3128"
+     ],
+     [
+      "https",
+      "http://secure.example:3129"
+     ],
+     [
+      "ftp",
+      "http://ftp.example:21"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://web.example:3128"
+     ],
+     [
+      "https",
+      "http://secure.example:3129"
+     ],
+     [
+      "ftp",
+      "http://ftp.example:21"
+     ]
+    ],
+    "bypass": [
+     [
+      "api.openai.com",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "secure.example:3129",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "secure.example",
+        3129
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "web.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "web.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "http://secure.example:3129",
+       "parsed": {
+        "scheme": "http",
+        "host": "secure.example",
+        "port": 3129,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://echo.example/x",
+      {
+       "proxy": "http://secure.example:3129",
+       "parsed": {
+        "scheme": "http",
+        "host": "secure.example",
+        "port": 3129,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://web.example:3128"
+     ],
+     [
+      "https://",
+      "http://secure.example:3129"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "secure.example",
+       "port": 3129,
+       "auth": null
+      }
+     ],
+     [
+      "http://127.0.0.1:8000/v1/messages",
+      {
+       "scheme": "http",
+       "host": "web.example",
+       "port": 3128,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "per-protocol-https-only",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "https=secure.example:3129"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "https",
+      "http://secure.example:3129"
+     ]
+    ],
+    "getproxies": [
+     [
+      "https",
+      "http://secure.example:3129"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "secure.example:3129",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "secure.example",
+        3129
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "http://secure.example:3129",
+       "parsed": {
+        "scheme": "http",
+        "host": "secure.example",
+        "port": 3129,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://echo.example/x",
+      {
+       "proxy": "http://secure.example:3129",
+       "parsed": {
+        "scheme": "http",
+        "host": "secure.example",
+        "port": 3129,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "https://",
+      "http://secure.example:3129"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "secure.example",
+       "port": 3129,
+       "auth": null
+      }
+     ],
+     [
+      "http://api.example/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "with-schemes",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "http=http://web.example:3128;https=https://secure.example:443"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://web.example:3128"
+     ],
+     [
+      "https",
+      "https://secure.example:443"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://web.example:3128"
+     ],
+     [
+      "https",
+      "https://secure.example:443"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "secure.example:443",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "secure.example",
+        443
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "web.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "web.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "https://secure.example:443",
+       "parsed": {
+        "scheme": "https",
+        "host": "secure.example",
+        "port": 443,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://echo.example/x",
+      {
+       "proxy": "https://secure.example:443",
+       "parsed": {
+        "scheme": "https",
+        "host": "secure.example",
+        "port": 443,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://web.example:3128"
+     ],
+     [
+      "https://",
+      "https://secure.example:443"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "https",
+       "host": "secure.example",
+       "port": null,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "one-proxy-with-scheme",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "http://proxy.example:8080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "http://proxy.example:8080",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 8080,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 8080,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "socks-only",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "socks=socks.example:1080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "socks",
+      "socks://socks.example:1080"
+     ],
+     [
+      "http",
+      "socks4://socks.example:1080"
+     ],
+     [
+      "https",
+      "socks4://socks.example:1080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "socks",
+      "socks://socks.example:1080"
+     ],
+     [
+      "http",
+      "socks4://socks.example:1080"
+     ],
+     [
+      "https",
+      "socks4://socks.example:1080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "socks.example:1080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "socks.example",
+        1080
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "socks://socks.example:1080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: scheme socks isn't supported"
+       }
+      }
+     ],
+     [
+      "ws://echo.example/x",
+      {
+       "proxy": "socks://socks.example:1080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: scheme socks isn't supported"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "socks4://socks.example:1080"
+     ],
+     [
+      "https://",
+      "socks4://socks.example:1080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "ValueError",
+       "reason": "Unknown scheme for proxy URL"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "socks-and-http",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "http=web.example:3128;socks=socks.example:1080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://web.example:3128"
+     ],
+     [
+      "socks",
+      "socks://socks.example:1080"
+     ],
+     [
+      "https",
+      "socks4://socks.example:1080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://web.example:3128"
+     ],
+     [
+      "socks",
+      "socks://socks.example:1080"
+     ],
+     [
+      "https",
+      "socks4://socks.example:1080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "socks.example:1080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "socks.example",
+        1080
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "web.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "web.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "socks://socks.example:1080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: scheme socks isn't supported"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://web.example:3128"
+     ],
+     [
+      "https://",
+      "socks4://socks.example:1080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "ValueError",
+       "reason": "Unknown scheme for proxy URL"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "broken-part",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "http=web.example:3128;garbage;https=secure.example:3129;socks=s.example:1080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://web.example:3128"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://web.example:3128"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "web.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "web.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://web.example:3128"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "semicolon-no-equals",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "a.example:1;b.example:2"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [],
+    "sdk": []
+   }
+  },
+  {
+   "id": "server-empty",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     ""
+    ],
+    "ProxyOverride": [
+     "sz",
+     ""
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://"
+     ],
+     [
+      "https",
+      "http://"
+     ],
+     [
+      "ftp",
+      "http://"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://"
+     ],
+     [
+      "https",
+      "http://"
+     ],
+     [
+      "ftp",
+      "http://"
+     ]
+    ],
+    "bypass": [
+     [
+      "intranet",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "",
+        443
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "http://",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: hostname isn't provided"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://"
+     ],
+     [
+      "https://",
+      "http://"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "",
+       "port": null,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "enable-string-zero",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "sz",
+     "0"
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [
+     [
+      "intranet",
+      true
+     ],
+     [
+      "api.openai.com",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": []
+   }
+  },
+  {
+   "id": "enable-empty-string",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "sz",
+     ""
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [
+     [
+      "intranet",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [],
+    "sdk": []
+   }
+  },
+  {
+   "id": "enable-qword",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "qword",
+     4294967296
+    ],
+    "ProxyServer": [
+     "expand_sz",
+     "proxy.example:8080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": []
+   }
+  },
+  {
+   "id": "server-dword",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "dword",
+     8080
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://8080"
+     ],
+     [
+      "https",
+      "http://8080"
+     ],
+     [
+      "ftp",
+      "http://8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://8080"
+     ],
+     [
+      "https",
+      "http://8080"
+     ],
+     [
+      "ftp",
+      "http://8080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "8080",
+        443
+       ]
+      }
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://8080"
+     ],
+     [
+      "https://",
+      "http://8080"
+     ]
+    ],
+    "sdk": []
+   }
+  },
+  {
+   "id": "server-multi-sz",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "multi_sz",
+     [
+      "a.example:1",
+      "b's"
+     ]
+    ],
+    "ProxyOverride": [
+     "multi_sz",
+     [
+      "intranet",
+      "x"
+     ]
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://['a.example:1', \"b's\"]"
+     ],
+     [
+      "https",
+      "http://['a.example:1', \"b's\"]"
+     ],
+     [
+      "ftp",
+      "http://['a.example:1', \"b's\"]"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://['a.example:1', \"b's\"]"
+     ],
+     [
+      "https",
+      "http://['a.example:1', \"b's\"]"
+     ],
+     [
+      "ftp",
+      "http://['a.example:1', \"b's\"]"
+     ]
+    ],
+    "bypass": [
+     [
+      "intranet",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "['a.example:1', \"b's\"]",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "'a.example:1', \"b's\"",
+        443
+       ]
+      }
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://['a.example:1', \"b's\"]"
+     ],
+     [
+      "https://",
+      "http://['a.example:1', \"b's\"]"
+     ]
+    ],
+    "sdk": []
+   }
+  },
+  {
+   "id": "server-binary",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "binary",
+     "01"
+    ],
+    "ProxyServer": [
+     "binary",
+     "61003a5c27"
+    ],
+    "ProxyOverride": [
+     "binary",
+     ""
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://b\"a\\x00:\\\\'\""
+     ],
+     [
+      "https",
+      "http://b\"a\\x00:\\\\'\""
+     ],
+     [
+      "ftp",
+      "http://b\"a\\x00:\\\\'\""
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://b\"a\\x00:\\\\'\""
+     ],
+     [
+      "https",
+      "http://b\"a\\x00:\\\\'\""
+     ],
+     [
+      "ftp",
+      "http://b\"a\\x00:\\\\'\""
+     ]
+    ],
+    "bypass": [
+     [
+      "intranet",
+      false
+     ]
+    ],
+    "urllib": [],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://b\"a\\x00:\\\\'\""
+     ],
+     [
+      "https://",
+      "http://b\"a\\x00:\\\\'\""
+     ]
+    ],
+    "sdk": []
+   }
+  },
+  {
+   "id": "enable-binary-empty",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "binary",
+     ""
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [],
+    "getproxies": [],
+    "bypass": [],
+    "urllib": [],
+    "ws": [],
+    "sdk_mounts": [],
+    "sdk": []
+   }
+  },
+  {
+   "id": "override-wildcards",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     " 192.168.* ; host?.lan;[a-c]ix.example;[!x]y.example; *.Mixed.CASE ;10.0.0.[1-3]"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [
+     [
+      "192.168.1.20",
+      true
+     ],
+     [
+      "192.168.1.20:8443",
+      true
+     ],
+     [
+      "host1.lan",
+      true
+     ],
+     [
+      "host12.lan",
+      false
+     ],
+     [
+      "bix.example",
+      true
+     ],
+     [
+      "dix.example",
+      false
+     ],
+     [
+      "zy.example",
+      true
+     ],
+     [
+      "xy.example",
+      false
+     ],
+     [
+      "a.mixed.case",
+      true
+     ],
+     [
+      "MIXED.case",
+      false
+     ],
+     [
+      "10.0.0.2",
+      true
+     ],
+     [
+      "10.0.0.4",
+      false
+     ],
+     [
+      "127.0.0.1",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://192.168.1.20/x",
+      null
+     ],
+     [
+      "https://bix.example/x",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://192.168.1.20:8443/x",
+      {
+       "proxy": null
+      }
+     ],
+     [
+      "ws://host1.lan/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://bix.example/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 8080,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "override-local-only",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [
+     [
+      "localhost",
+      true
+     ],
+     [
+      "localhost:8080",
+      true
+     ],
+     [
+      "127.0.0.1",
+      false
+     ],
+     [
+      "intranet:443",
+      true
+     ],
+     [
+      "api.openai.com",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "http://localhost:8000/v1",
+      null
+     ],
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "ws://localhost:9000/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "http://localhost:8000/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 8080,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "env-wins",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://envproxy.example:3128"
+    ],
+    [
+     "Path",
+     "C:\\Windows"
+    ]
+   ],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://envproxy.example:3128"
+     ]
+    ],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "https",
+      "http://envproxy.example:3128"
+     ]
+    ],
+    "bypass": [
+     [
+      "intranet",
+      false
+     ],
+     [
+      "api.openai.com",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "envproxy.example:3128",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "envproxy.example",
+        3128
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/transcribe-websocket",
+      {
+       "proxy": "http://envproxy.example:3128",
+       "parsed": {
+        "scheme": "http",
+        "host": "envproxy.example",
+        "port": 3128,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://intranet/x",
+      {
+       "proxy": "http://envproxy.example:3128",
+       "parsed": {
+        "scheme": "http",
+        "host": "envproxy.example",
+        "port": 3128,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "https://",
+      "http://envproxy.example:3128"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "envproxy.example",
+       "port": 3128,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "env-lowercase-names",
+   "env": [
+    [
+     "http_proxy",
+     "web.example:3128"
+    ],
+    [
+     "no_proxy",
+     ".corp.example, localhost"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "http",
+      "web.example:3128"
+     ],
+     [
+      "no",
+      ".corp.example, localhost"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "http",
+      "web.example:3128"
+     ],
+     [
+      "no",
+      ".corp.example, localhost"
+     ]
+    ],
+    "bypass": [
+     [
+      "wiki.corp.example",
+      true
+     ],
+     [
+      "corp.example",
+      true
+     ],
+     [
+      "xcorp.example",
+      false
+     ],
+     [
+      "localhost:80",
+      true
+     ],
+     [
+      "LOCALHOST",
+      true
+     ]
+    ],
+    "urllib": [
+     [
+      "http://wiki.corp.example/x",
+      null
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "web.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "web.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "web.example:3128",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: scheme web.example isn't supported"
+       }
+      }
+     ],
+     [
+      "ws://wiki.corp.example/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://web.example:3128"
+     ],
+     [
+      "all://*.corp.example",
+      null
+     ],
+     [
+      "all://localhost",
+      null
+     ]
+    ],
+    "sdk": [
+     [
+      "http://api.example/v1/messages",
+      {
+       "scheme": "http",
+       "host": "web.example",
+       "port": 3128,
+       "auth": null
+      }
+     ],
+     [
+      "http://wiki.corp.example/v1",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "no-proxy-star",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://p.example:1"
+    ],
+    [
+     "NO_PROXY",
+     "*"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://p.example:1"
+     ],
+     [
+      "no",
+      "*"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://p.example:1"
+     ],
+     [
+      "no",
+      "*"
+     ]
+    ],
+    "bypass": [
+     [
+      "api.openai.com",
+      true
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "no-proxy-forms",
+   "env": [
+    [
+     "ALL_PROXY",
+     "p.example:1"
+    ],
+    [
+     "HTTPS_PROXY",
+     "http://h.example:2"
+    ],
+    [
+     "NO_PROXY",
+     "127.0.0.1, ::1, localhost, example.org, http://direct.example:8080, 10.0.0.0/8"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "all",
+      "p.example:1"
+     ],
+     [
+      "https",
+      "http://h.example:2"
+     ],
+     [
+      "no",
+      "127.0.0.1, ::1, localhost, example.org, http://direct.example:8080, 10.0.0.0/8"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "all",
+      "p.example:1"
+     ],
+     [
+      "https",
+      "http://h.example:2"
+     ],
+     [
+      "no",
+      "127.0.0.1, ::1, localhost, example.org, http://direct.example:8080, 10.0.0.0/8"
+     ]
+    ],
+    "bypass": [
+     [
+      "127.0.0.1",
+      true
+     ],
+     [
+      "127.0.0.1:8080",
+      true
+     ],
+     [
+      "api.example.org",
+      true
+     ],
+     [
+      "example.org",
+      true
+     ],
+     [
+      "localhost",
+      true
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.example.org/x",
+      null
+     ],
+     [
+      "https://127.0.0.1:8443/x",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "wss://api.example.org/x",
+      {
+       "proxy": null
+      }
+     ],
+     [
+      "ws://127.0.0.1:9000/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "https://",
+      "http://h.example:2"
+     ],
+     [
+      "all://",
+      "http://p.example:1"
+     ],
+     [
+      "all://127.0.0.1",
+      null
+     ],
+     [
+      "all://[::1]",
+      null
+     ],
+     [
+      "all://localhost",
+      null
+     ],
+     [
+      "all://*example.org",
+      null
+     ],
+     [
+      "http://direct.example:8080",
+      null
+     ],
+     [
+      "all://10.0.0.0/8",
+      null
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "h.example",
+       "port": 2,
+       "auth": null
+      }
+     ],
+     [
+      "http://127.0.0.1:8000/v1/messages",
+      null
+     ],
+     [
+      "https://api.example.org/v1",
+      null
+     ],
+     [
+      "http://direct.example:8080/v1",
+      null
+     ],
+     [
+      "http://direct.example/v1",
+      {
+       "scheme": "http",
+       "host": "p.example",
+       "port": 1,
+       "auth": null
+      }
+     ],
+     [
+      "http://10.1.2.3:8000/v1",
+      null
+     ],
+     [
+      "http://[::1]:8000/v1",
+      null
+     ],
+     [
+      "http://localhost:8000/v1",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "request-method",
+   "env": [
+    [
+     "REQUEST_METHOD",
+     "GET"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://h.example:1"
+    ],
+    [
+     "HTTPS_PROXY",
+     "http://s.example:2"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://s.example:2"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://s.example:2"
+     ]
+    ],
+    "bypass": [
+     [
+      "api.example",
+      false
+     ]
+    ],
+    "urllib": [
+     [
+      "http://api.example/v1",
+      null
+     ],
+     [
+      "https://api.example/v1",
+      {
+       "host": "s.example:2",
+       "type": "https",
+       "tunnel": "api.example",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "s.example",
+        2
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://s.example:2",
+       "parsed": {
+        "scheme": "http",
+        "host": "s.example",
+        "port": 2,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "https://",
+      "http://s.example:2"
+     ]
+    ],
+    "sdk": [
+     [
+      "http://api.example/v1",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "request-method-only-http",
+   "env": [
+    [
+     "REQUEST_METHOD",
+     "GET"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://h.example:1"
+    ]
+   ],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "http://api.example/v1",
+      {
+       "host": "proxy.example:8080",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": []
+   }
+  },
+  {
+   "id": "empty-variable",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     ""
+    ],
+    [
+     "HTTP_PROXY",
+     ""
+    ]
+   ],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example:8080"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "bypass": [
+     [
+      "intranet",
+      true
+     ]
+    ],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://proxy.example:8080",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 8080,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 8080,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "credentials",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://us%40er:p%3Ass@proxy.example:3128"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://onlyuser@proxy.example:3128"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://us%40er:p%3Ass@proxy.example:3128"
+     ],
+     [
+      "http",
+      "http://onlyuser@proxy.example:3128"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://us%40er:p%3Ass@proxy.example:3128"
+     ],
+     [
+      "http",
+      "http://onlyuser@proxy.example:3128"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:3128",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": "Basic dXNAZXI6cDpzcw==",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        3128
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "proxy.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://us%40er:p%3Ass@proxy.example:3128",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 3128,
+        "username": "us@er",
+        "password": "p:ss"
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://us%40er:p%3Ass@proxy.example:3128",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 3128,
+        "username": "us@er",
+        "password": "p:ss"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://onlyuser@proxy.example:3128"
+     ],
+     [
+      "https://",
+      "http://us%40er:p%3Ass@proxy.example:3128"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 3128,
+       "auth": "Basic dXNAZXI6cDpzcw=="
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 3128,
+       "auth": "Basic b25seXVzZXI6"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "credentials-registry",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "user:secret@proxy.example:8080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://user:secret@proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://user:secret@proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://user:secret@proxy.example:8080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://user:secret@proxy.example:8080"
+     ],
+     [
+      "https",
+      "http://user:secret@proxy.example:8080"
+     ],
+     [
+      "ftp",
+      "http://user:secret@proxy.example:8080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": "Basic dXNlcjpzZWNyZXQ=",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://user:secret@proxy.example:8080",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 8080,
+        "username": "user",
+        "password": "secret"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://user:secret@proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://user:secret@proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 8080,
+       "auth": "Basic dXNlcjpzZWNyZXQ="
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "bad-proxy-urls",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http:/no-authority"
+    ],
+    [
+     "WSS_PROXY",
+     "ftp://ws.example:21"
+    ],
+    [
+     "HTTP_PROXY",
+     "socks5://s.example:1080"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http:/no-authority"
+     ],
+     [
+      "wss",
+      "ftp://ws.example:21"
+     ],
+     [
+      "http",
+      "socks5://s.example:1080"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http:/no-authority"
+     ],
+     [
+      "wss",
+      "ftp://ws.example:21"
+     ],
+     [
+      "http",
+      "socks5://s.example:1080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "error": "ValueError",
+       "reason": "proxy URL with no authority"
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "s.example:1080",
+       "type": "socks5",
+       "tunnel": null,
+       "auth": null,
+       "reopen": true,
+       "connect": null
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "ftp://ws.example:21",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: scheme ftp isn't supported"
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http:/no-authority",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: hostname isn't provided"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "socks5://s.example:1080"
+     ],
+     [
+      "https://",
+      "http://http:/no-authority"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "ImportError",
+       "reason": "Using SOCKS proxy, but the 'socksio' package is not installed. Make sure to install httpx using `pip install httpx[socks]`."
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ws-proxy-variable",
+   "env": [
+    [
+     "WSS_PROXY",
+     "http://wss.example:3128/"
+    ],
+    [
+     "WS_PROXY",
+     "https://ws.example"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "wss",
+      "http://wss.example:3128/"
+     ],
+     [
+      "ws",
+      "https://ws.example"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "wss",
+      "http://wss.example:3128/"
+     ],
+     [
+      "ws",
+      "https://ws.example"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://wss.example:3128/",
+       "parsed": {
+        "scheme": "http",
+        "host": "wss.example",
+        "port": 3128,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "https://ws.example",
+       "parsed": {
+        "scheme": "https",
+        "host": "ws.example",
+        "port": 443,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sdk-socks4",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "socks=127.0.0.1:1080"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "socks",
+      "socks://127.0.0.1:1080"
+     ],
+     [
+      "http",
+      "socks4://127.0.0.1:1080"
+     ],
+     [
+      "https",
+      "socks4://127.0.0.1:1080"
+     ]
+    ],
+    "getproxies": [
+     [
+      "socks",
+      "socks://127.0.0.1:1080"
+     ],
+     [
+      "http",
+      "socks4://127.0.0.1:1080"
+     ],
+     [
+      "https",
+      "socks4://127.0.0.1:1080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "http://",
+      "socks4://127.0.0.1:1080"
+     ],
+     [
+      "https://",
+      "socks4://127.0.0.1:1080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "ValueError",
+       "reason": "Unknown scheme for proxy URL"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sdk-unknown-scheme",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "ftp://p.example:21"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "ftp://p.example:21"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "ftp://p.example:21"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "https://",
+      "ftp://p.example:21"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "ValueError",
+       "reason": "Unknown scheme for proxy URL"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sdk-bad-network",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://p.example:1"
+    ],
+    [
+     "NO_PROXY",
+     "10.0.0.1/abc"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://p.example:1"
+     ],
+     [
+      "no",
+      "10.0.0.1/abc"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://p.example:1"
+     ],
+     [
+      "no",
+      "10.0.0.1/abc"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [],
+    "ws": [],
+    "sdk_mounts": [
+     [
+      "https://",
+      "http://p.example:1"
+     ],
+     [
+      "all://10.0.0.1/abc",
+      null
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "InvalidURL",
+       "reason": "Invalid network"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sdk-override-ignored",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "127.0.0.1:3128"
+    ],
+    "ProxyOverride": [
+     "sz",
+     "127.0.0.1;<local>"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://127.0.0.1:3128"
+     ],
+     [
+      "https",
+      "http://127.0.0.1:3128"
+     ],
+     [
+      "ftp",
+      "http://127.0.0.1:3128"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://127.0.0.1:3128"
+     ],
+     [
+      "https",
+      "http://127.0.0.1:3128"
+     ],
+     [
+      "ftp",
+      "http://127.0.0.1:3128"
+     ]
+    ],
+    "bypass": [
+     [
+      "127.0.0.1",
+      true
+     ]
+    ],
+    "urllib": [
+     [
+      "http://127.0.0.1:8000/v1",
+      null
+     ]
+    ],
+    "ws": [
+     [
+      "ws://127.0.0.1:9000/x",
+      {
+       "proxy": null
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://127.0.0.1:3128"
+     ],
+     [
+      "https://",
+      "http://127.0.0.1:3128"
+     ]
+    ],
+    "sdk": [
+     [
+      "http://127.0.0.1:8000/v1/messages",
+      {
+       "scheme": "http",
+       "host": "127.0.0.1",
+       "port": 3128,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "password-specials",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://user:ab/cd@proxy.example:8080"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://user:secret"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://user:ab/cd@proxy.example:8080"
+     ],
+     [
+      "http",
+      "http://user:secret"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://user:ab/cd@proxy.example:8080"
+     ],
+     [
+      "http",
+      "http://user:secret"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": "Basic dXNlcjphYi9jZA==",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "user:secret",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": null
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://user:ab/cd@proxy.example:8080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: path is meaningless"
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://user:ab/cd@proxy.example:8080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: path is meaningless"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://user:secret"
+     ],
+     [
+      "https://",
+      "http://user:ab/cd@proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "InvalidURL",
+       "reason": "Invalid port"
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "error": "InvalidURL",
+       "reason": "Invalid port"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "password-specials-2",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://user:ab#cd@proxy.example:8080"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://user:ab?cd@proxy.example:8080"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://user:ab#cd@proxy.example:8080"
+     ],
+     [
+      "http",
+      "http://user:ab?cd@proxy.example:8080"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://user:ab#cd@proxy.example:8080"
+     ],
+     [
+      "http",
+      "http://user:ab?cd@proxy.example:8080"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": "Basic dXNlcjphYiNjZA==",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "proxy.example:8080",
+       "type": "http",
+       "tunnel": null,
+       "auth": "Basic dXNlcjphYj9jZA==",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://user:ab#cd@proxy.example:8080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: fragment is meaningless"
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://user:ab#cd@proxy.example:8080",
+       "parsed": {
+        "error": "InvalidProxy",
+        "reason": "isn't a valid proxy: fragment is meaningless"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://user:ab?cd@proxy.example:8080"
+     ],
+     [
+      "https://",
+      "http://user:ab#cd@proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "error": "InvalidURL",
+       "reason": "Invalid port"
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "error": "InvalidURL",
+       "reason": "Invalid port"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "password-brackets",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://user:p[x]ss@proxy.example:8080"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://u:p]w[@proxy.example:3128"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://user:p[x]ss@proxy.example:8080"
+     ],
+     [
+      "http",
+      "http://u:p]w[@proxy.example:3128"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://user:p[x]ss@proxy.example:8080"
+     ],
+     [
+      "http",
+      "http://u:p]w[@proxy.example:3128"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example:8080",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": "Basic dXNlcjpwW3hdc3M=",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        8080
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "proxy.example:3128",
+       "type": "http",
+       "tunnel": null,
+       "auth": "Basic dTpwXXdb",
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        3128
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://user:p[x]ss@proxy.example:8080",
+       "parsed": {
+        "error": "ValueError",
+        "reason": "does not appear to be an IPv4 or IPv6 address"
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://user:p[x]ss@proxy.example:8080",
+       "parsed": {
+        "error": "ValueError",
+        "reason": "does not appear to be an IPv4 or IPv6 address"
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://u:p]w[@proxy.example:3128"
+     ],
+     [
+      "https://",
+      "http://user:p[x]ss@proxy.example:8080"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 8080,
+       "auth": "Basic dXNlcjpwW3hdc3M="
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": 3128,
+       "auth": "Basic dTpwXXdb"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proxy-no-port",
+   "env": [
+    [
+     "HTTPS_PROXY",
+     "http://proxy.example"
+    ],
+    [
+     "HTTP_PROXY",
+     "http://[::1]"
+    ]
+   ],
+   "reg": null,
+   "out": {
+    "environment": [
+     [
+      "https",
+      "http://proxy.example"
+     ],
+     [
+      "http",
+      "http://[::1]"
+     ]
+    ],
+    "registry": [],
+    "getproxies": [
+     [
+      "https",
+      "http://proxy.example"
+     ],
+     [
+      "http",
+      "http://[::1]"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        443
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "[::1]",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "::1",
+        80
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://proxy.example",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 80,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://proxy.example",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 80,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://[::1]"
+     ],
+     [
+      "https://",
+      "http://proxy.example"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": null,
+       "auth": null
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "scheme": "http",
+       "host": "::1",
+       "port": null,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proxy-no-port-registry",
+   "env": [],
+   "reg": {
+    "ProxyEnable": [
+     "dword",
+     1
+    ],
+    "ProxyServer": [
+     "sz",
+     "proxy.example"
+    ]
+   },
+   "out": {
+    "environment": [],
+    "registry": [
+     [
+      "http",
+      "http://proxy.example"
+     ],
+     [
+      "https",
+      "http://proxy.example"
+     ],
+     [
+      "ftp",
+      "http://proxy.example"
+     ]
+    ],
+    "getproxies": [
+     [
+      "http",
+      "http://proxy.example"
+     ],
+     [
+      "https",
+      "http://proxy.example"
+     ],
+     [
+      "ftp",
+      "http://proxy.example"
+     ]
+    ],
+    "bypass": [],
+    "urllib": [
+     [
+      "https://api.openai.com/v1/chat/completions",
+      {
+       "host": "proxy.example",
+       "type": "https",
+       "tunnel": "api.openai.com",
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        443
+       ]
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "host": "proxy.example",
+       "type": "http",
+       "tunnel": null,
+       "auth": null,
+       "reopen": false,
+       "connect": [
+        "proxy.example",
+        80
+       ]
+      }
+     ]
+    ],
+    "ws": [
+     [
+      "wss://stt-rt.soniox.com/x",
+      {
+       "proxy": "http://proxy.example",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 80,
+        "username": null,
+        "password": null
+       }
+      }
+     ],
+     [
+      "ws://api.example/x",
+      {
+       "proxy": "http://proxy.example",
+       "parsed": {
+        "scheme": "http",
+        "host": "proxy.example",
+        "port": 80,
+        "username": null,
+        "password": null
+       }
+      }
+     ]
+    ],
+    "sdk_mounts": [
+     [
+      "http://",
+      "http://proxy.example"
+     ],
+     [
+      "https://",
+      "http://proxy.example"
+     ]
+    ],
+    "sdk": [
+     [
+      "https://api.anthropic.com/v1/messages",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": null,
+       "auth": null
+      }
+     ],
+     [
+      "http://api.example/v1",
+      {
+       "scheme": "http",
+       "host": "proxy.example",
+       "port": null,
+       "auth": null
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "parse": [
+  {
+   "id": "authority",
+   "in": "proxy.example:8080",
+   "urllib": {
+    "scheme": null,
+    "user": null,
+    "password": null,
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: scheme proxy.example isn't supported"
+   }
+  },
+  {
+   "id": "url",
+   "in": "http://proxy.example:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "proxy.example",
+    "port": 8080,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "url-path",
+   "in": "http://proxy.example:8080/",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "proxy.example",
+    "port": 8080,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "upper-scheme",
+   "in": "HTTP://Proxy.Example:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "Proxy.Example:8080"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "proxy.example",
+    "port": 8080,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "credentials",
+   "in": "http://user:pa%40ss@proxy.example:3128",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": "pa%40ss",
+    "hostport": "proxy.example:3128"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "proxy.example",
+    "port": 3128,
+    "username": "user",
+    "password": "pa@ss"
+   }
+  },
+  {
+   "id": "at-in-password",
+   "in": "http://user:p@ss@proxy.example:3128/x",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": "p@ss",
+    "hostport": "proxy.example:3128"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: path is meaningless"
+   }
+  },
+  {
+   "id": "user-only",
+   "in": "http://user@proxy.example:3128",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": null,
+    "hostport": "proxy.example:3128"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: username provided without password"
+   }
+  },
+  {
+   "id": "no-authority",
+   "in": "http:/proxy.example",
+   "urllib": {
+    "error": "ValueError",
+    "reason": "proxy URL with no authority"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: hostname isn't provided"
+   }
+  },
+  {
+   "id": "socks4",
+   "in": "socks4://socks.example:1080",
+   "urllib": {
+    "scheme": "socks4",
+    "user": null,
+    "password": null,
+    "hostport": "socks.example:1080"
+   },
+   "ws": {
+    "scheme": "socks4",
+    "host": "socks.example",
+    "port": 1080,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "https-default-port",
+   "in": "https://secure.example",
+   "urllib": {
+    "scheme": "https",
+    "user": null,
+    "password": null,
+    "hostport": "secure.example"
+   },
+   "ws": {
+    "scheme": "https",
+    "host": "secure.example",
+    "port": 443,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "http-default-port",
+   "in": "http://web.example",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "web.example",
+    "port": 80,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "port-zero",
+   "in": "http://web.example:0",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example:0"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "web.example",
+    "port": 80,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "bad-port",
+   "in": "http://web.example:80x",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example:80x"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "Port could not be cast to integer value"
+   }
+  },
+  {
+   "id": "big-port",
+   "in": "http://web.example:70000",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example:70000"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "Port out of range 0-65535"
+   }
+  },
+  {
+   "id": "no-host",
+   "in": "http://:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": ":8080"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: hostname isn't provided"
+   }
+  },
+  {
+   "id": "query",
+   "in": "http://web.example:1?x=1",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example:1?x=1"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: query is meaningless"
+   }
+  },
+  {
+   "id": "fragment",
+   "in": "http://web.example:1#f",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example:1#f"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: fragment is meaningless"
+   }
+  },
+  {
+   "id": "path",
+   "in": "http://web.example:1/path",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "web.example:1"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: path is meaningless"
+   }
+  },
+  {
+   "id": "ipv6",
+   "in": "http://[::1]:3128",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[::1]:3128"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "::1",
+    "port": 3128,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "bad-ipv6",
+   "in": "http://[::1:3128",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[::1:3128"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "Invalid IPv6 URL"
+   }
+  },
+  {
+   "id": "empty",
+   "in": "",
+   "urllib": {
+    "scheme": null,
+    "user": null,
+    "password": null,
+    "hostport": ""
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: scheme  isn't supported"
+   }
+  },
+  {
+   "id": "password-slash",
+   "in": "http://user:ab/cd@proxy.example:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": "ab/cd",
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: path is meaningless"
+   }
+  },
+  {
+   "id": "password-hash",
+   "in": "http://user:ab#cd@proxy.example:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": "ab#cd",
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: fragment is meaningless"
+   }
+  },
+  {
+   "id": "password-query",
+   "in": "http://user:ab?cd@proxy.example:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": "ab?cd",
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "error": "InvalidProxy",
+    "reason": "isn't a valid proxy: query is meaningless"
+   }
+  },
+  {
+   "id": "password-no-host",
+   "in": "http://user:secret",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "user:secret"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "Port could not be cast to integer value"
+   }
+  },
+  {
+   "id": "password-brackets",
+   "in": "http://user:p[x]ss@proxy.example:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": "user",
+    "password": "p[x]ss",
+    "hostport": "proxy.example:8080"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "does not appear to be an IPv4 or IPv6 address"
+   }
+  },
+  {
+   "id": "password-brackets-reversed",
+   "in": "http://u:p]w[@proxy.example:3128",
+   "urllib": {
+    "scheme": "http",
+    "user": "u",
+    "password": "p]w[",
+    "hostport": "proxy.example:3128"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "does not appear to be an IPv4 or IPv6 address"
+   }
+  },
+  {
+   "id": "bracket-ipv4",
+   "in": "http://[127.0.0.1]:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[127.0.0.1]:8080"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "An IPv4 address cannot be in brackets"
+   }
+  },
+  {
+   "id": "bracket-future",
+   "in": "http://[v1.fe]:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[v1.fe]:8080"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "v1.fe",
+    "port": 8080,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "bracket-bad-future",
+   "in": "http://[vz.fe]:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[vz.fe]:8080"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "IPvFuture address is invalid"
+   }
+  },
+  {
+   "id": "bracket-zone",
+   "in": "http://[fe80::1%eth0]:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[fe80::1%eth0]:8080"
+   },
+   "ws": {
+    "scheme": "http",
+    "host": "fe80::1%eth0",
+    "port": 8080,
+    "username": null,
+    "password": null
+   }
+  },
+  {
+   "id": "bracket-trailing",
+   "in": "http://[::1]x:8080",
+   "urllib": {
+    "scheme": "http",
+    "user": null,
+    "password": null,
+    "hostport": "[::1]x:8080"
+   },
+   "ws": {
+    "error": "ValueError",
+    "reason": "Invalid IPv6 URL"
+   }
+  }
+ ],
+ "fnmatch": [
+  {
+   "id": "star",
+   "in": [
+    "a.example",
+    "*.example"
+   ],
+   "out": true
+  },
+  {
+   "id": "star-no-dot",
+   "in": [
+    "example",
+    "*.example"
+   ],
+   "out": false
+  },
+  {
+   "id": "question",
+   "in": [
+    "host1",
+    "host?"
+   ],
+   "out": true
+  },
+  {
+   "id": "question-two",
+   "in": [
+    "host12",
+    "host?"
+   ],
+   "out": false
+  },
+  {
+   "id": "set",
+   "in": [
+    "b",
+    "[abc]"
+   ],
+   "out": true
+  },
+  {
+   "id": "range",
+   "in": [
+    "5",
+    "[0-9]"
+   ],
+   "out": true
+  },
+  {
+   "id": "negated",
+   "in": [
+    "x",
+    "[!x]"
+   ],
+   "out": false
+  },
+  {
+   "id": "negated-other",
+   "in": [
+    "y",
+    "[!x]"
+   ],
+   "out": true
+  },
+  {
+   "id": "reversed-range",
+   "in": [
+    "m",
+    "[z-a]"
+   ],
+   "out": false
+  },
+  {
+   "id": "reversed-range-tail",
+   "in": [
+    "b",
+    "[z-ab]"
+   ],
+   "out": true
+  },
+  {
+   "id": "unclosed",
+   "in": [
+    "[ab",
+    "[ab"
+   ],
+   "out": true
+  },
+  {
+   "id": "bracket-first",
+   "in": [
+    "]",
+    "[]a]"
+   ],
+   "out": true
+  },
+  {
+   "id": "dash-last",
+   "in": [
+    "-",
+    "[a-]"
+   ],
+   "out": true
+  },
+  {
+   "id": "case",
+   "in": [
+    "HOST.Example",
+    "host.EXAMPLE"
+   ],
+   "out": true
+  },
+  {
+   "id": "slash",
+   "in": [
+    "a/b",
+    "a\\b"
+   ],
+   "out": true
+  },
+  {
+   "id": "multi-star",
+   "in": [
+    "abcabc",
+    "a**c*c"
+   ],
+   "out": true
+  },
+  {
+   "id": "empty-pattern",
+   "in": [
+    "",
+    ""
+   ],
+   "out": true
+  },
+  {
+   "id": "regex-chars",
+   "in": [
+    "a+b",
+    "a+b"
+   ],
+   "out": true
+  },
+  {
+   "id": "caret",
+   "in": [
+    "^",
+    "[^]"
+   ],
+   "out": true
+  },
+  {
+   "id": "many-stars",
+   "in": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "*a*a*a*a*a*a*a*a*a*a*a*a*b"
+   ],
+   "out": false
+  },
+  {
+   "id": "many-stars-match",
+   "in": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "*a*a*a*a*a*a*a*a*a*a*a*a*b"
+   ],
+   "out": true
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "listen": {
+    "enabled": true,
+    "src": "auto",
+    "dst": "vi",
+    "source": "app:ms-teams.exe"
+  },
+  "listen_overlay": {
+    "preset": "bottom",
+    "x": -1,
+    "y": -1,
+    "w": 900,
+    "h": 190,
+    "font_size": 22,
+    "opacity": 0.82,
+    "history": 2,
+    "show_source": true,
+    "source_scale": 0.6,
+    "show_speaker": true,
+    "visible": true,
+    "typewriter": true,
+    "layout": "lines",
+    "rows": 4,
+    "glow": "kept by the app that wrote it"
+  },
+  "voice_name": "Adrian",
+  "hide_after_s": 6.0,
+  "future_flag": {
+    "a": 1,
+    "b": [true, null, 2.5]
+  }
+}

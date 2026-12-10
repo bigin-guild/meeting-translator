@@ -14,6 +14,7 @@ use llm_fake::{Fake, FixedClock, UsageFile, env};
 use log::{LevelFilter, Log, Metadata, Record};
 use mt_engine::ApiKey;
 use mt_engine::llm::{self, Ctx, PROVIDERS};
+use mt_engine::proxy::Proxies;
 use serde_json::{Value, json};
 
 const KEY: &str = "mt-fake-key-C31-canary-9d41";
@@ -129,6 +130,7 @@ async fn the_key_and_env_never_show() {
                 let ctx = Ctx {
                     env: &*env,
                     clock: &FixedClock,
+                    proxies: &Proxies::default(),
                 };
                 let key = ApiKey::from(KEY);
                 let timeout = Duration::from_millis(300);
@@ -171,6 +173,7 @@ async fn the_key_and_env_never_show() {
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     let r = llm::chat(
         &ctx,
@@ -192,6 +195,7 @@ async fn the_key_and_env_never_show() {
     let ctx = Ctx {
         env: &*env,
         clock: &FixedClock,
+        proxies: &Proxies::default(),
     };
     let r = llm::chat(
         &ctx,

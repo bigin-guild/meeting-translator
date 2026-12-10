@@ -313,10 +313,15 @@ pub struct UsageFile(pub PathBuf);
 impl UsageFile {
     pub fn new() -> UsageFile {
         static N: AtomicU64 = AtomicU64::new(0);
+        // the clock too: Windows reuses process ids, and a call left running can write after the drop
         let dir = std::env::temp_dir().join(format!(
-            "mt-llm-test-{}-{}",
+            "mt-llm-test-{}-{}-{}",
             std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
+            N.fetch_add(1, Ordering::Relaxed),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
         ));
         UsageFile(dir.join("usage.jsonl"))
     }

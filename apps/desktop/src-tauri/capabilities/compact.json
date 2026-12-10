@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "compact",
+  "description": "The compact bar: the session's status and controls, its own commands, dragging it.",
+  "windows": ["compact"],
+  "permissions": [
+    "core:event:allow-emit-to",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-session-status",
+    "allow-session-config",
+    "allow-session-stop",
+    "allow-session-set",
+    "allow-compact-leave",
+    "allow-compact-fit",
+    "allow-compact-run",
+    "allow-captions-toggle",
+    "allow-transcript-open"
+  ]
+}
