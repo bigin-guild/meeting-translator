@@ -2,7 +2,9 @@
 //! engine or by [`replay`] of a JSONL log, both behind the main window's session ([`live`]).
 
 pub mod bridge;
+pub mod cable;
 pub mod commands;
+pub mod keys;
 pub mod lines;
 pub mod live;
 pub mod log;
@@ -23,10 +25,12 @@ use mt_core::settings::Settings;
 use mt_dsp::OwnVoice;
 use mt_engine::session::Clock;
 use mt_engine::session::OnEvent;
-use mt_platform::Devices;
-use mt_platform::fake::FakeAudio;
+use mt_platform::fake::{FakeAudio, FakeKeyStore};
+use mt_platform::{Devices, KeyStore};
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
 
+use crate::cable::Cable;
+use crate::keys::{KeyRing, Keys, NetChecker, ReplayChecker, Warn};
 use crate::lines::{LINES_EVENT, Lines, ai_for};
 use crate::live::{Deps, LIVE_EVENT, Live, OnLive};
 use crate::log::AppLog;
@@ -77,7 +81,7 @@ fn replay_deps(opts: &Options) -> Deps {
 /// The real engine on Windows: WASAPI, the Volume Mixer and the per-app devices, each with the Python app's restore
 /// file, and the user's settings as saved.
 #[cfg(windows)]
-fn real_deps() -> Deps {
+fn real_deps(ring: &KeyRing) -> Deps {
     use mt_engine::proxy::Proxies;
     use mt_engine::session::Platform;
     use mt_engine::soniox::client::Server;
@@ -141,7 +145,7 @@ fn real_deps() -> Deps {
         )),
         ops: Some(ops),
         own,
-        key: Arc::new(live::key_from_env),
+        key: soniox_key(ring),
         key_down: Arc::new(|name| WinHotkeys.key_down(name).unwrap_or(false)),
         clock,
         settings,
@@ -150,7 +154,7 @@ fn real_deps() -> Deps {
 
 /// Elsewhere the real engine has no platform yet: the window opens and says what fails.
 #[cfg(not(windows))]
-fn real_deps() -> Deps {
+fn real_deps(ring: &KeyRing) -> Deps {
     use mt_platform::NotSupported;
     Deps {
         mode: Mode::Real.name(),
@@ -161,14 +165,72 @@ fn real_deps() -> Deps {
             listen: None,
             speak: None,
             log_dir: None,
+            first_run: false,
         })),
         ops: None,
         own: Arc::default(),
-        key: Arc::new(live::key_from_env),
+        key: soniox_key(ring),
         key_down: Arc::new(|_| false),
         clock: clock(),
         settings: Settings::default(),
     }
+}
+
+/// The Soniox key a run starts with: the ring's at that moment, so a key saved since is the one used.
+fn soniox_key(ring: &KeyRing) -> live::KeySource {
+    let ring = ring.clone();
+    Arc::new(move || {
+        ring.get("SONIOX_API_KEY")
+            .map(|k| k.expose().to_string())
+            .filter(|k| !k.is_empty())
+    })
+}
+
+/// The fictional key the replay has saved unless it plays the first run.
+const REPLAY_SONIOX_KEY: &str = "replay-soniox-key";
+
+/// The key commands' state: the replay's fake store and checker, or the user's store and the services.
+fn keys_for(opts: &Options, ai: &lines::Ai) -> Keys {
+    let warn: Warn = Arc::new(|line: &str| eprintln!("{line}"));
+    match opts.mode {
+        Mode::Replay => {
+            let store = FakeKeyStore::new();
+            if !opts.first_run {
+                let _ = store.put("SONIOX_API_KEY", REPLAY_SONIOX_KEY);
+            }
+            let ring = KeyRing::from_env(|n| store.get(n).ok().flatten());
+            Keys::new(
+                Arc::new(store),
+                Arc::new(ReplayChecker),
+                ring,
+                opts.first_run,
+                warn,
+            )
+        }
+        Mode::Real => {
+            // filled by `start_up` before the app began (main.rs)
+            let ring = KeyRing::from_env(|n| std::env::var(n).ok());
+            let first_run = ring.get("SONIOX_API_KEY").is_none();
+            Keys::new(
+                real_store(),
+                Arc::new(NetChecker(ai.clone())),
+                ring,
+                first_run,
+                warn,
+            )
+        }
+    }
+}
+
+/// The user's secret store: Windows Credential Manager, as the Python app's `keyring`.
+#[cfg(windows)]
+pub fn real_store() -> Arc<dyn KeyStore> {
+    Arc::new(mt_platform::WinKeyStore)
+}
+
+#[cfg(not(windows))]
+pub fn real_store() -> Arc<dyn KeyStore> {
+    Arc::new(mt_platform::NotSupported)
 }
 
 /// Where the settings window tries a new hotkey: Windows' in the real engine, none in the replay.
@@ -205,10 +267,18 @@ pub fn run(opts: Options) -> ExitCode {
                     tray.refresh();
                 }
             });
+            // the keys first: the session and the AI read them from the ring
+            let mut ai = ai_for(opts.mode);
+            let keys = keys_for(&opts, &ai);
+            if opts.mode == Mode::Real {
+                ai.env = keys.ring().env_over(ai.env.clone());
+            }
             let deps = match opts.mode {
                 Mode::Replay => replay_deps(&opts),
-                Mode::Real => real_deps(),
+                Mode::Real => real_deps(&keys.ring()),
             };
+            app.manage(Cable(deps.audio.clone()));
+            app.manage(keys);
             // the main window's state first: its first commands come as soon as it loads
             let overlays: Arc<OnceLock<Overlays>> = Arc::default();
             let lines: Arc<OnceLock<Lines>> = Arc::default();
@@ -225,7 +295,6 @@ pub fn run(opts: Options) -> ExitCode {
             });
             let (settings, clock) = (deps.settings.clone(), deps.clock.clone());
             let live = Live::new(deps, sink, on_status);
-            let ai = ai_for(opts.mode);
             live.set_ai(ai.clone());
             let handle = app.handle().clone();
             app.manage(Notes::open(

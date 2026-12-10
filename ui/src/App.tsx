@@ -2,14 +2,18 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ROUTES } from '@/routes'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { inTauri, useEngineLines, useEngineMain, useEngineNotes, useEngineSettings, useOverlay } from '@/engine/source'
+import {
+  inTauri, useEngineCable, useEngineKeys, useEngineLines, useEngineMain, useEngineNotes, useEngineSettings, useOverlay,
+} from '@/engine/source'
+import { SONIOX, aiService, keyOf } from '@/engine/keys'
 import { liveRow, sessionView } from '@/engine/lines'
 import { metaOf, parseSummary, saveFailed, saveLabel } from '@/engine/notes'
 import { CompactBar } from '@/screens/CompactBar'
+import { FirstRun, useKeyField } from '@/screens/FirstRun'
 import { MainWindow } from '@/screens/Main'
 import { NotesWindow } from '@/screens/Notes'
 import { OverlayWindow } from '@/screens/Overlay'
-import { SettingsWindow } from '@/screens/SettingsWindow'
+import { AiKeyField, SettingsWindow, SonioxKeyGroup } from '@/screens/SettingsWindow'
 import { TranscriptWindow } from '@/screens/LiveTranscript'
 
 const params = new URLSearchParams(window.location.search)
@@ -25,10 +29,39 @@ function useWindowsTheme() {
   }, [])
 }
 
-/** The desktop app's main window, fed by the engine. */
+/** The desktop app's main window: the first run while there is no Soniox key, then the session. */
 function EngineApp() {
-  const e = useEngineMain()
+  const keys = useEngineKeys()
+  const [setUp, setSetUp] = useState(false)
   useWindowsTheme()
+  if (!keys.view && !keys.failed) {
+    return <div className="flex h-screen items-center justify-center bg-background p-6 text-body text-muted-foreground">Đang mở…</div>
+  }
+  if (keys.view?.first_run && !setUp) return <FirstRunApp keys={keys} onDone={() => setSetUp(true)} />
+  return <MainApp />
+}
+
+/** The first run: the Soniox key checked and saved by the app, then the cable read from the device list. */
+function FirstRunApp({ keys, onDone }: { keys: ReturnType<typeof useEngineKeys>; onDone: () => void }) {
+  const cable = useEngineCable()
+  const key = useKeyField((k) => keys.check(SONIOX.name, k))
+  const saved = keyOf(keys.view, SONIOX.name)
+  const keyDone = saved?.checked === 'valid'
+  // a key saved in Settings › AI meanwhile counts too: read again when the window comes back
+  useLayoutEffect(() => {
+    window.addEventListener('focus', keys.refresh)
+    return () => window.removeEventListener('focus', keys.refresh)
+  }, [])
+  useLayoutEffect(() => { if (keyDone) cable.check() }, [keyDone])
+  return (
+    <FirstRun field={key.field} saved={saved} cable={cable.status} cableChecking={cable.checking}
+      onType={key.onType} onCheck={key.onCheck} onRecheck={cable.check} onLater={onDone} onStart={onDone} />
+  )
+}
+
+/** The session's window, fed by the engine. */
+function MainApp() {
+  const e = useEngineMain()
   // the window's choices arrive with the first command's answer
   if (!e.controls) {
     return (
@@ -49,9 +82,24 @@ function EngineApp() {
 /** The settings window: its section changes in place. */
 function SettingsApp() {
   const engine = useEngineSettings()
+  const keys = useEngineKeys()
   const [tab, setTab] = useState(params.get('tab') ?? 'devices')
   useWindowsTheme()
-  return <SettingsWindow engine={engine} tab={tab} onTab={setTab} />
+  // read again when the AI page opens or the window comes back: the first run may have saved a key since
+  useLayoutEffect(() => { if (tab === 'ai') keys.refresh() }, [tab])
+  useLayoutEffect(() => {
+    window.addEventListener('focus', keys.refresh)
+    return () => window.removeEventListener('focus', keys.refresh)
+  }, [])
+  const check = (name: string) => (key: string) => keys.check(name, key)
+  return (
+    <SettingsWindow engine={engine} tab={tab} onTab={setTab}
+      keySlot={<SonioxKeyGroup status={keyOf(keys.view, SONIOX.name)} check={check(SONIOX.name)} />}
+      aiKeySlot={(p) => {
+        const name = aiService(p).name
+        return <AiKeyField key={p.id} provider={p} status={keyOf(keys.view, name)} check={check(name)} />
+      }} />
+  )
 }
 
 const EDGE_FADE = {

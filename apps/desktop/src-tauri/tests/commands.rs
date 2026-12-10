@@ -14,6 +14,7 @@ fn options(mode: Mode, speed: f64, listen: Option<std::path::PathBuf>) -> Option
         listen,
         speak: None,
         log_dir: None,
+        first_run: false,
     }
 }
 

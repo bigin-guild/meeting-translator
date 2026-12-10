@@ -1,6 +1,7 @@
 //! Session orchestration and network engines, ported from the Python `mt` modules.
 
 mod api_key;
+pub mod key_check;
 pub mod linetrans;
 pub mod llm;
 pub mod mishear;

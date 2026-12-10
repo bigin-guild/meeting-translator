@@ -18,6 +18,9 @@ use serde_json::{Value, json};
 pub use anthropic::{
     ANTHROPIC_CHAT_TIMEOUT, ApiError, Message, anthropic_chat, anthropic_error, anthropic_stream,
 };
+pub(crate) use anthropic::{
+    DEFAULT_BASE as ANTHROPIC_BASE, VERSION as ANTHROPIC_VERSION, sdk_proxy,
+};
 
 use crate::ApiKey;
 use crate::proxy::Proxies;
@@ -342,32 +345,7 @@ async fn attempt(
     if !url_type_known(&url, overridden)? {
         return Err(offline());
     }
-    let (req_type, req_host) = mt_core::proxy::urllib_request(&url).unwrap_or_default();
-    let route =
-        mt_core::proxy::urllib_route(&ctx.proxies.urllib_table(), &req_type, &req_host, |h| {
-            ctx.proxies.bypass(h)
-        })
-        .map_err(|e| Fail::Other(unexpected(e.kind, &e.message)))?;
-    // https tunnels through any proxy with CONNECT, as http.client does; plain http is forwarded only to an http
-    // proxy (urllib would open the proxy's own scheme, which this port does not, so it fails rather than go direct).
-    let via = match route {
-        None => None,
-        Some(r) if req_type == "https" || r.proxy_type == "http" => {
-            let default = if req_type == "https" { 443 } else { 80 };
-            let (host, port) =
-                mt_core::proxy::http_client_address(&r.hostport, default).ok_or_else(offline)?;
-            let host = if host.contains(':') {
-                format!("[{host}]")
-            } else {
-                host
-            };
-            Some(Via {
-                url: format!("http://{host}:{port}"),
-                basic: r.basic,
-            })
-        }
-        Some(_) => return Err(offline()),
-    };
+    let via = urllib_via(ctx.proxies, &url).map_err(|e| e.map_or_else(offline, Fail::Other))?;
     let client = client(turn.timeout, turn.timeout, via.as_ref()).map_err(|_| offline())?;
     let response = client
         .post(&url)
@@ -392,8 +370,38 @@ async fn attempt(
     Ok((text, counts))
 }
 
+/// The proxy urllib sends `url` through: `Err(None)` when it cannot be reached that way (a network error to the
+/// caller), `Err(Some(_))` for an error urllib raises.
+pub(crate) fn urllib_via(proxies: &Proxies, url: &str) -> Result<Option<Via>, Option<Error>> {
+    let (req_type, req_host) = mt_core::proxy::urllib_request(url).unwrap_or_default();
+    let route = mt_core::proxy::urllib_route(&proxies.urllib_table(), &req_type, &req_host, |h| {
+        proxies.bypass(h)
+    })
+    .map_err(|e| Some(unexpected(e.kind, &e.message)))?;
+    // https tunnels through any proxy with CONNECT, as http.client does; plain http is forwarded only to an http
+    // proxy (urllib would open the proxy's own scheme, which this port does not, so it fails rather than go direct).
+    match route {
+        None => Ok(None),
+        Some(r) if req_type == "https" || r.proxy_type == "http" => {
+            let default = if req_type == "https" { 443 } else { 80 };
+            let (host, port) =
+                mt_core::proxy::http_client_address(&r.hostport, default).ok_or(None)?;
+            let host = if host.contains(':') {
+                format!("[{host}]")
+            } else {
+                host
+            };
+            Ok(Some(Via {
+                url: format!("http://{host}:{port}"),
+                basic: r.basic,
+            }))
+        }
+        Some(_) => Err(None),
+    }
+}
+
 /// The proxy a call goes through: its address and the `Proxy-Authorization` it is sent.
-struct Via {
+pub(crate) struct Via {
     url: String,
     basic: Option<String>,
 }
@@ -401,7 +409,7 @@ struct Via {
 // A client that follows no redirect (a 3xx would carry the key to another host) and whose timeout, as Python's
 // socket timeout, limits the connect and each read, not the whole call. Its proxy is the one given, never reqwest's
 // own pick from the environment.
-fn client(
+pub(crate) fn client(
     connect: Duration,
     read: Duration,
     via: Option<&Via>,
@@ -431,7 +439,7 @@ fn client(
 
 // A header value holding a key: marked sensitive, and an invalid one refused without echoing it (Python's message
 // would hold the key).
-fn sensitive(text: &str) -> Result<HeaderValue, Error> {
+pub(crate) fn sensitive(text: &str) -> Result<HeaderValue, Error> {
     let mut value = HeaderValue::from_str(text)
         .map_err(|_| unexpected("ValueError", "Invalid header value"))?;
     value.set_sensitive(true);

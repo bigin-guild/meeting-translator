@@ -14,6 +14,7 @@ import type { OverlayView } from './overlay.ts'
 import { changeOf, liveControls, liveView, newer, type DeviceList, type DirName, type LiveStatus, type MainConfig } from './live.ts'
 import { initialSession, mainView, reduce, type MainControls, type MainView, type SessionState } from './session.ts'
 import type { HotkeyAnswer, SettingsView } from './settings.ts'
+import type { CableStatus, KeyStatus, KeysView } from './keys.ts'
 
 /** True inside the desktop app's window (not the design routes in a browser). */
 export const inTauri = () => '__TAURI_INTERNALS__' in window
@@ -457,5 +458,57 @@ export function useEngineNotes(): EngineNotes {
   return {
     loaded, text, save, reads: reads.current, status, statusFailed, summary, summarizing, summaryError,
     edit: actions.edit, replay: actions.replay, prefetch: actions.prefetch, summarize: actions.summarize, pin: actions.pin,
+  }
+}
+
+export interface EngineKeys {
+  /** `null` until read. */
+  view: KeysView | null
+  /** Why the keys could not be read. */
+  failed: string | null
+  refresh: () => void
+  /** The key checked by its service and saved when accepted; the error is the app's message. */
+  check: (name: string, key: string) => Promise<KeyStatus>
+}
+
+/** The API keys as the app tells them: there or not, checked in this run or not; never a key. */
+export function useEngineKeys(): EngineKeys {
+  const [view, setView] = useState<KeysView | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const refresh = () => void invoke<KeysView>('key_status').then((v) => {
+    setView(v)
+    setFailed(null)
+  }, (e) => setFailed(String(e)))
+  useEffect(refresh, [])
+  return {
+    view,
+    failed,
+    refresh,
+    check: (name, key) => invoke<KeyStatus>('key_check', { name, key }).then((s) => {
+      refresh()
+      return s
+    }),
+  }
+}
+
+export interface EngineCable {
+  /** `null` until checked. */
+  status: CableStatus | null
+  checking: boolean
+  check: () => void
+}
+
+/** The first run's cable check: the app reads the device list. */
+export function useEngineCable(): EngineCable {
+  const [status, setStatus] = useState<CableStatus | null>(null)
+  const [checking, setChecking] = useState(false)
+  return {
+    status,
+    checking,
+    check: () => {
+      setChecking(true)
+      invoke<CableStatus>('cable_status').then(setStatus, (e) => setStatus({ state: 'error', message: String(e) }))
+        .finally(() => setChecking(false))
+    },
   }
 }

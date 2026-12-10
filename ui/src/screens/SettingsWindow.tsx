@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Icon } from '@/components/icon'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -12,11 +12,13 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { DEFAULT_MIC } from '@/engine/live'
+import { SONIOX, aiService, sonioxBadge, type KeyStatus } from '@/engine/keys'
 import type { EngineSettings } from '@/engine/source'
 import { LAYOUTS, hotkeyPress, keysOf, outputChoices, profileDetail, type HotkeyRow, type ProfileRow } from '@/engine/settings'
 import { Group, Pick, SettingsShell, SliderValue } from './Settings'
 import { LINES, speakerName } from '@/mock'
 import { Kbd, Row, Segmented, speakerText } from './shared'
+import { KeyInput, useKeyField } from './FirstRun'
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 const times = (v: number) => `${v.toFixed(2)}×`
@@ -30,12 +32,14 @@ const PRESETS = [
   { value: 'custom', label: 'Tự kéo' },
 ]
 
-/** The settings window of the desktop app. `keySlot`: the API key fields, which another part of the app provides. */
-export function SettingsWindow({ engine, tab, onTab, keySlot }: {
+/** The settings window of the desktop app. `keySlot`: the Soniox key's group; `aiKeySlot`: the chosen AI provider's
+ * key field. Both come from the app (`App.tsx`), which holds the key commands. */
+export function SettingsWindow({ engine, tab, onTab, keySlot, aiKeySlot }: {
   engine: EngineSettings
   tab: string
   onTab: (id: string) => void
   keySlot?: ReactNode
+  aiKeySlot?: (provider: { id: string; name: string }) => ReactNode
 }) {
   const { view, note } = engine
   const href = (id: string) => `?window=settings&tab=${id}`
@@ -58,7 +62,7 @@ export function SettingsWindow({ engine, tab, onTab, keySlot }: {
     devices: () => <Devices engine={engine} />,
     voices: () => <Voices engine={engine} />,
     captions: () => <Captions engine={engine} />,
-    ai: () => <Ai engine={engine} keySlot={keySlot} />,
+    ai: () => <Ai engine={engine} keySlot={keySlot} aiKeySlot={aiKeySlot} />,
     hotkeys: () => <Hotkeys engine={engine} />,
     profiles: () => <Profiles engine={engine} />,
   }
@@ -317,7 +321,11 @@ function CaptionPreview({ font, source, speaker }: { font: number; source: boole
   )
 }
 
-function Ai({ engine, keySlot }: { engine: EngineSettings; keySlot?: ReactNode }) {
+function Ai({ engine, keySlot, aiKeySlot }: {
+  engine: EngineSettings
+  keySlot?: ReactNode
+  aiKeySlot?: (provider: { id: string; name: string }) => ReactNode
+}) {
   const { view, set } = engine
   const s = view!.settings
   const providers = view!.providers
@@ -330,6 +338,7 @@ function Ai({ engine, keySlot }: { engine: EngineSettings; keySlot?: ReactNode }
           <Pick label="Nhà cung cấp AI" value={s.summary_provider} width="w-48"
             options={providers.map((p) => ({ value: p.id, label: p.name }))} onChange={(v) => set('summary_provider', v)} />
         </Row>
+        {provider && aiKeySlot?.(provider)}
         <Row title="Model" description={`Để trống là ${provider?.model ?? ''}`}>
           <TextSetting label="Model" value={s.summary_model} placeholder={provider?.model} onCommit={(v) => set('summary_model', v)} />
         </Row>
@@ -518,5 +527,56 @@ function SaveDialog({ open, names, engine, onClose }: { open: boolean; names: st
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** The Soniox group of Settings › AI: whether a key is there (valid once checked in this run), and "Đổi key". */
+export function SonioxKeyGroup({ status, check, onSaved }: {
+  status?: KeyStatus
+  check: (key: string) => Promise<KeyStatus>
+  onSaved?: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const key = useKeyField(check, () => {
+    setOpen(false)
+    // the field closes under the focus: give it back to the button that opened it
+    toggle.current?.focus()
+    onSaved?.()
+  })
+  const badge = sonioxBadge(status)
+  return (
+    <Group title="Soniox" description="Nhận dạng giọng nói, dịch và đọc.">
+      <Row title="API key" description="Lưu trong Windows Credential Manager">
+        {badge.tone === 'success'
+          ? <Badge variant="success"><Icon name="checkmark-circle-02" className="size-3.5" />{badge.label}</Badge>
+          : <Badge variant="outline" className={cn(badge.tone === 'missing' && 'text-destructive')}>{badge.label}</Badge>}
+        <Button ref={toggle} variant="outline" size="sm" aria-expanded={open} aria-controls="soniox-key-field"
+          onClick={() => setOpen((o) => !o)}>
+          {status?.present ? 'Đổi key' : 'Nhập key'}
+        </Button>
+      </Row>
+      {open && (
+        <div id="soniox-key-field" className="py-3 last:pb-0">
+          <KeyInput id="soniox-key" label="Key mới" service={SONIOX} field={key.field} saved={status} onType={key.onType} onCheck={key.onCheck} />
+        </div>
+      )}
+    </Group>
+  )
+}
+
+/** The chosen AI provider's key field, in the Trợ lý AI group. */
+export function AiKeyField({ provider, status, check, onSaved }: {
+  provider: { id: string; name: string }
+  status?: KeyStatus
+  check: (key: string) => Promise<KeyStatus>
+  onSaved?: () => void
+}) {
+  const key = useKeyField(check, onSaved)
+  const service = aiService(provider)
+  return (
+    <div className="py-3">
+      <KeyInput id="ai-key" reveal={false} service={service} field={key.field} saved={status} onType={key.onType} onCheck={key.onCheck} />
+    </div>
   )
 }

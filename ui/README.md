@@ -30,11 +30,12 @@ cargo run -p mt-desktop -- --engine replay                   # or: the Vite dev 
 
 | Flag | Variable | Meaning |
 |---|---|---|
-| `--engine real\|replay` | `MT_ENGINE` | `real` (default): the Rust engine on Windows (WASAPI, the Volume Mixer, the apps' devices), the key from `SONIOX_API_KEY`. `replay`: plays logs, opens no audio device, changes no setting and calls no network |
+| `--engine real\|replay` | `MT_ENGINE` | `real` (default): the Rust engine on Windows (WASAPI, the Volume Mixer, the apps' devices), the keys from `.env` then Windows Credential Manager (below). `replay`: plays logs, opens no audio device, changes no setting and calls no network |
 | `--replay <file>` | `MT_REPLAY` | the listen direction's log (default: the invented demo meeting, `apps/desktop/replay/demo-listen.jsonl`) |
 | `--replay-speak <file>` | `MT_REPLAY_SPEAK` | the speak direction's log (default `demo-speak.jsonl`) |
 | `--speed <x>` | `MT_REPLAY_SPEED` | replay speed factor, a positive number (default 1) |
 | `--log-dir <folder>` | `MT_LOG_DIR` | write a JSONL log per direction, `listen-<unix seconds>.jsonl` and `speak-…`, in `mt-cli --log`'s format (`tools/m1_latency.py` reads them) |
+| `--first-run` (no value) | `MT_FIRST_RUN` (`1`) | replay only: open the first run with no saved key (a key starting `not-a-real-key` is refused, any other accepted) |
 
 A flag wins over its variable.
 
@@ -62,12 +63,24 @@ replay never writes `settings.json`.
 
 The settings window (`settings`, opened by the main window's **Cài đặt** button; `src-tauri/src/prefs.rs`,
 `src/screens/SettingsWindow.tsx`) shows the Python app's settings in six sections: Thiết bị, Giọng đọc, Phụ đề, AI
-(without the API keys), Phím tắt and Hồ sơ. Each change goes through `settings_set` (checked and clamped like the
+(its API keys: below), Phím tắt and Hồ sơ. Each change goes through `settings_set` (checked and clamped like the
 Python control), is taken by the running session or overlay, and only the keys it changed are written to
 `settings.json` (`mt_core::settings::save_fields`), every other key kept; the main window's card choices are saved the
 same way. A new hotkey is checked for a clash with the others and tried once with Windows, never kept registered.
 Profiles are saved, used (not while translating) and deleted as in the Python app. Every window re-reads on the event
 `mt-settings`. The replay writes nothing.
+
+API keys (`src-tauri/src/keys.rs`, `src/engine/keys.ts`, `src/screens/FirstRun.tsx`). Before the window opens, the real
+engine reads the `.env` beside the app, then the one beside `settings.json`, each filling only variables not set yet,
+then Windows Credential Manager for the keys still missing or empty (the Python app's order, F-52). Without a Soniox key
+the main window opens the first run: the key is pasted, **Kiểm tra** (`key_check`) asks the service (Soniox: `GET
+/v1/models`; the AI providers: their model list, OpenRouter its `/key`; the key in a header, 10 s) and saves it in
+Credential Manager only when accepted, so a refused key never replaces the saved one; then the cable step reads the
+device list (`cable_status`). Settings › AI shows the Soniox key's state (**Hợp lệ** once checked in this run,
+**Đã lưu**, **Chưa có**) with **Đổi key**, and the chosen provider's key field. A saved key is used at once by this
+run, even over a `.env` value; at the next start a `.env` wins again. The window never gets a key back
+(`key_status`: present or not, checked or not); a saved key shows as `••••••••••••`. The replay uses an in-memory
+store and a checker that calls nothing.
 
 The tray icon and the compact bar (`src-tauri/src/tray.rs`, `src/screens/CompactBar.tsx`): the icon's colour follows
 the session as the Python app's does (grey off, yellow connecting, green translating, red error, blue paused), and its
