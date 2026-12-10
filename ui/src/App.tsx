@@ -1,12 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ROUTES } from '@/routes'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { inTauri, useEngineMain, useEngineSettings, useOverlay } from '@/engine/source'
+import { inTauri, useEngineLines, useEngineMain, useEngineSettings, useOverlay } from '@/engine/source'
+import { liveRow, sessionView } from '@/engine/lines'
 import { CompactBar } from '@/screens/CompactBar'
 import { MainWindow } from '@/screens/Main'
 import { OverlayWindow } from '@/screens/Overlay'
 import { SettingsWindow } from '@/screens/SettingsWindow'
+import { TranscriptWindow } from '@/screens/LiveTranscript'
 
 const params = new URLSearchParams(window.location.search)
 
@@ -36,7 +38,8 @@ function EngineApp() {
   return (
     <MainWindow view={e.view} controls={e.controls} onStart={e.start} onStop={e.stop} onPause={e.pause}
       onDismiss={e.dismiss} onChange={e.change} onSettings={() => void invoke('settings_open').catch(console.error)}
-      onCompact={() => void invoke('compact_enter').catch(console.error)} />
+      onCompact={() => void invoke('compact_enter').catch(console.error)}
+      onTranscript={() => void invoke('transcript_open').catch(console.error)} />
   )
 }
 
@@ -81,12 +84,13 @@ function CompactApp() {
     <div className="flex h-screen items-center justify-center p-6" style={EDGE_FADE}>
       <CompactBar ref={bar} running={e.view.running} paused={e.view.paused} elapsed={e.view.elapsed}
         listen={{ on: c.listen.enabled, pair: c.listen.pair }} speak={{ on: c.speak.enabled, pair: c.speak.pair }}
-        startOff={e.view.keyRejected} toolsOff={['transcript']}
+        startOff={e.view.keyRejected}
         onStart={e.start} onStop={e.stop} onPause={e.pause}
         onDirection={(dir, on) => e.change(dir, 'enabled', on)}
         onTool={(tool) => {
           if (tool === 'captions') call('captions_toggle')()
           if (tool === 'expand') call('compact_leave')()
+          if (tool === 'transcript') call('transcript_open')()
         }}
         onDrag={() => void getCurrentWindow().startDragging().catch(console.error)} />
     </div>
@@ -104,12 +108,27 @@ function OverlayApp({ dir }: { dir: 'listen' | 'speak' }) {
   return view ? <OverlayWindow view={view} /> : null
 }
 
+/** The live transcript window, fed by the app's lines. */
+function TranscriptApp() {
+  const e = useEngineLines()
+  useWindowsTheme()
+  const live = useMemo(() => e.view.live.map(liveRow), [e.view.live])
+  const s = sessionView(e.status, e.statusFailed)
+  return (
+    <TranscriptWindow rows={e.view.rows} live={live} statuses={e.statuses} agains={e.agains} running={!s.startable}
+      listening={s.listening} replayOff={s.replayOff} replayLang={s.replayLang}
+      startKeys={e.runHotkey ? e.runHotkey.split('+') : []} note={e.note}
+      onStart={e.start} onReplay={e.replay} onPrefetch={e.prefetch} onAgain={e.again} onPin={e.pin} />
+  )
+}
+
 export default function App() {
   if (inTauri() && params.get('window') === 'overlay') {
     return <OverlayApp dir={params.get('dir') === 'speak' ? 'speak' : 'listen'} />
   }
   if (inTauri() && params.get('window') === 'settings') return <SettingsApp />
   if (inTauri() && params.get('window') === 'compact') return <CompactApp />
+  if (inTauri() && params.get('window') === 'transcript') return <TranscriptApp />
   const route = ROUTES.find((r) => r.id === params.get('screen'))
   if (!route && inTauri()) return <EngineApp />
   if (!route) {

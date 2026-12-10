@@ -211,7 +211,7 @@ fn separator(id: &'static str) -> Item {
     }
 }
 
-/// `mt/tray.py`'s menu. The live transcript and the notes have no window yet: shown, not usable.
+/// `mt/tray.py`'s menu. The notes have no window yet: shown, not usable.
 fn menu_items(s: &LiveStatus, cfg: &Settings, captions: bool, editing: bool) -> Vec<Item> {
     let running = s.active || s.paused;
     vec![
@@ -243,7 +243,7 @@ fn menu_items(s: &LiveStatus, cfg: &Settings, captions: bool, editing: bool) -> 
         ),
         check("captions", "Phụ đề", captions),
         check("edit", "Chỉnh vị trí phụ đề", editing),
-        plain("live_transcript", "Transcript trực tiếp", false),
+        plain("live_transcript", "Transcript trực tiếp", true),
         plain("notes", "Ghi chú", false),
         separator("-2"),
         // the replay writes no minutes, and its folder is the user's own
@@ -276,6 +276,8 @@ pub trait Desk: Send + Sync {
     fn tray(&self, state: TrayState, items: &[Item]);
     /// An error the main window shows (a start refused from the tray or the bar).
     fn note(&self, text: &str);
+    /// The live transcript window, made the first time, shown and in front.
+    fn show_transcript(&self);
     fn open_folder(&self, path: &Path);
     fn exit(&self);
 }
@@ -391,6 +393,10 @@ impl Tray {
             "edit" => self.0.overlays.edit(!self.0.overlays.editing()),
             "transcripts" => {
                 self.open_transcripts();
+                Ok(())
+            }
+            "live_transcript" => {
+                self.0.desk.show_transcript();
                 Ok(())
             }
             "quit" => {
@@ -856,6 +862,12 @@ impl<R: Runtime> Desk for AppDesk<R> {
             "note not sent",
             self.app.emit_to("main", NOTE_EVENT, text.to_string()),
         );
+    }
+
+    fn show_transcript(&self) {
+        if let Err(e) = crate::commands::show_window(&self.app, "transcript") {
+            eprintln!("[tray] transcript not shown: {e}");
+        }
     }
 
     fn open_folder(&self, path: &Path) {

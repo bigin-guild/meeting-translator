@@ -71,9 +71,10 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
             "compact.json",
             "default.json",
             "overlay.json",
-            "settings.json"
+            "settings.json",
+            "transcript.json"
         ],
-        "the main window's, the compact bar's, the overlays' and the settings window's"
+        "the main window's, the compact bar's, the overlays', the settings window's and the transcript's"
     );
     let cap = json("capabilities/default.json");
     assert_eq!(cap["windows"], serde_json::json!(["main"]));
@@ -97,6 +98,7 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
             "allow-session-status",
             "allow-session-stop",
             "allow-settings-open",
+            "allow-transcript-open",
             "core:event:allow-listen",
             "core:event:allow-unlisten",
         ]
@@ -214,6 +216,7 @@ fn shell_is_a_workspace_member_with_a_minimal_capability() {
             "allow-session-set",
             "allow-session-status",
             "allow-session-stop",
+            "allow-transcript-open",
             "core:event:allow-emit-to",
             "core:event:allow-listen",
             "core:event:allow-unlisten",

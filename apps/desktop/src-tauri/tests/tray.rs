@@ -132,6 +132,7 @@ struct Seen {
     icons: Vec<(TrayState, Vec<Item>)>,
     folders: Vec<PathBuf>,
     notes: Vec<String>,
+    transcripts: usize,
     exits: usize,
 }
 
@@ -191,6 +192,9 @@ impl Desk for FakeDesk {
     }
     fn note(&self, text: &str) {
         self.seen().notes.push(text.to_string());
+    }
+    fn show_transcript(&self) {
+        self.seen().transcripts += 1;
     }
     fn open_folder(&self, path: &Path) {
         self.seen().folders.push(path.to_path_buf());
@@ -394,7 +398,7 @@ fn menu_is_python_s_menu() {
         ]
     );
     assert!(!item(&items, "pause").enabled, "only while running");
-    assert!(!item(&items, "live_transcript").enabled);
+    assert!(item(&items, "live_transcript").enabled);
     assert!(!item(&items, "notes").enabled);
     assert!(
         !item(&items, "transcripts").enabled,
@@ -487,8 +491,9 @@ fn menu_items_do_what_python_s_do() {
     assert_eq!(r.desk.seen().folders, [dir.join("minutes")]);
     assert!(dir.join("minutes").is_dir());
 
-    // the windows not made yet do nothing
+    // the live transcript window; the notes have none yet and do nothing
     r.tray.menu("live_transcript");
+    assert_eq!(r.desk.seen().transcripts, 1);
     r.tray.menu("notes");
 
     // the compact bar, then Hiện cửa sổ: back to the full window

@@ -9,6 +9,7 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Manager, Runtime, State};
 
+use crate::lines::{Lines, LinesView, Sent};
 use crate::live::{Change, DeviceList, Live, LiveStatus, MainConfig};
 use crate::options::{Mode, Options};
 use crate::overlay::{OverlayView, Overlays};
@@ -254,7 +255,17 @@ pub async fn captions_toggle(tray: State<'_, Tray>) -> Result<(), String> {
 /// Shows the settings window, made the first time.
 #[tauri::command]
 pub async fn settings_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
-    if let Some(window) = app.get_webview_window("settings") {
+    show_window(&app, "settings")
+}
+
+/// A window of `tauri.conf.json` made the first time it is asked for, then shown and in front.
+pub fn show_window<R: Runtime>(app: &AppHandle<R>, label: &str) -> Result<(), String> {
+    // the tray and a window's button may ask at once: one of them makes it
+    static MAKING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _making = MAKING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(window) = app.get_webview_window(label) {
         let _ = window.unminimize();
         let _ = window.show();
         return window.set_focus().map_err(|e| e.to_string());
@@ -264,12 +275,54 @@ pub async fn settings_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> 
         .app
         .windows
         .iter()
-        .find(|w| w.label == "settings")
-        .ok_or("no window settings in tauri.conf.json")?
+        .find(|w| w.label == label)
+        .ok_or_else(|| format!("no window {label} in tauri.conf.json"))?
         .clone();
-    tauri::WebviewWindowBuilder::from_config(&app, &config)
+    tauri::WebviewWindowBuilder::from_config(app, &config)
         .and_then(|b| b.build())
         .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn transcript_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    show_window(&app, "transcript")
+}
+
+#[tauri::command]
+pub async fn transcript_view(lines: State<'_, Lines>) -> Result<LinesView, String> {
+    Ok(lines.view())
+}
+
+/// Answered once the line is with the Speak voice (or why not); waits for the AI's translation when it needs one.
+#[tauri::command]
+pub async fn transcript_replay(lines: State<'_, Lines>, id: u64) -> Result<Sent, String> {
+    let lines = lines.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || lines.replay(id))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn transcript_prefetch(lines: State<'_, Lines>, id: u64) -> Result<(), String> {
+    lines.prefetch(id);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn transcript_again(lines: State<'_, Lines>, id: u64) -> Result<String, String> {
+    let lines = lines.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || lines.again(id))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// The window kept above the others, or not.
+#[tauri::command]
+pub async fn transcript_pin<R: Runtime>(app: AppHandle<R>, on: bool) -> Result<(), String> {
+    app.get_webview_window("transcript")
+        .ok_or("no transcript window")?
+        .set_always_on_top(on)
         .map_err(|e| e.to_string())
 }
 
@@ -344,6 +397,12 @@ pub fn handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + 
         settings_hotkey,
         profile_use,
         profile_save,
-        profile_delete
+        profile_delete,
+        transcript_open,
+        transcript_view,
+        transcript_replay,
+        transcript_prefetch,
+        transcript_again,
+        transcript_pin
     ]
 }

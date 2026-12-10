@@ -70,7 +70,7 @@ function mockControls(view: MainView): MainControls {
   }
 }
 
-export function MainWindow({ view, controls, canStart = true, onStart, onStop, onPause, onDismiss, onChange, onSettings, onCompact }: {
+export function MainWindow({ view, controls, canStart = true, onStart, onStop, onPause, onDismiss, onChange, onSettings, onCompact, onTranscript }: {
   view: MainView
   controls: MainControls
   canStart?: boolean
@@ -81,6 +81,7 @@ export function MainWindow({ view, controls, canStart = true, onStart, onStop, o
   onChange?: OnChange
   onSettings?: () => void
   onCompact?: () => void
+  onTranscript?: () => void
 }) {
   const { running, keyRejected, noAudio } = view
   const paused = view.paused ?? false
@@ -102,7 +103,7 @@ export function MainWindow({ view, controls, canStart = true, onStart, onStop, o
           )}
           {TOOLS.map((t) => (
             <Button key={t.icon} variant="ghost" size="icon" aria-label={t.label} title={t.label} className="text-muted-foreground"
-              onClick={t.icon === 'settings-01' ? onSettings : t.icon === 'picture-in-picture-on' ? onCompact : undefined}>
+              onClick={t.icon === 'settings-01' ? onSettings : t.icon === 'picture-in-picture-on' ? onCompact : t.icon === 'subtitle' ? onTranscript : undefined}>
               <Icon name={t.icon} className="size-5" />
             </Button>
           ))}

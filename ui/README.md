@@ -71,13 +71,25 @@ Profiles are saved, used (not while translating) and deleted as in the Python ap
 
 The tray icon and the compact bar (`src-tauri/src/tray.rs`, `src/screens/CompactBar.tsx`): the icon's colour follows
 the session as the Python app's does (grey off, yellow connecting, green translating, red error, blue paused), and its
-menu is `mt/tray.py`'s (the live transcript and notes items stay greyed out until their windows exist). Closing the
+menu is `mt/tray.py`'s (the notes item stays greyed out until its window exists). Closing the
 main window hides it in the tray while translating goes on (`close_to_tray`, on by default; with no tray icon the app
 quits); **Thoát** in the tray menu stops translating and puts the system back before the app ends. The compact bar
 (`compact`, a frameless always-on-top window, always dark) replaces the main window from its **Thu gọn thành thanh
 nhỏ** button, the tray, or minimizing it; it opens at the top right or where it was dragged (`compact_x`, `compact_y`),
 and the app opens as the bar when it was left so (`compact`). Only one copy of the app runs
 (`tauri-plugin-single-instance`): a second launch exits and brings the window in use forward.
+
+The live transcript window (`transcript`, `src-tauri/src/lines.rs`, `src/screens/LiveTranscript.tsx`; opened from
+the main window's **Bản ghi trực tiếp** button, the compact bar or the tray; closing it only hides it) shows each run's
+sentences of both directions as `mt_core::transcript` writes them (your own held until the echo check), the line being
+said faint at the end, and the 500 newest only. Rows come on the Tauri event `mt-lines` (`{kind: "row" | "live", seq,
+…}`) on top of `transcript_view`; `src/engine/lines.ts` folds them. A row's read button (`transcript_replay`) reads the
+line into the meeting with the Speak voice in the Speak direction's language, translated first by the AI
+(`linetrans`, C32) when it is not in it; resting the mouse on it for 150 ms translates ahead (`transcript_prefetch`),
+and **Dịch lại bằng AI** (`transcript_again`) translates the original again. The button is greyed out, with the
+Python app's reason, while Nói is off, uses the real voice or has nowhere to play. Each request is answered by one
+`replayed` event, even after `stopped`. The replay engine never calls an AI. Nothing of this window is written to disk.
+
 
 ## Tests
 

@@ -25,6 +25,12 @@ fn main() {
         "profile_use",
         "profile_save",
         "profile_delete",
+        "transcript_open",
+        "transcript_view",
+        "transcript_replay",
+        "transcript_prefetch",
+        "transcript_again",
+        "transcript_pin",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("tauri-build");
