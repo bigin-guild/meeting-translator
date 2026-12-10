@@ -5,7 +5,7 @@ mod cable;
 mod lang_key;
 mod mic;
 mod original;
-mod record;
+pub(crate) mod record;
 mod routing;
 mod run;
 mod self_echo;

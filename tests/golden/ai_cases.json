@@ -1,0 +1,1165 @@
+{
+ "entries": [
+  {
+   "id": "from-test-linetrans",
+   "entry": {
+    "src": "Tôi đồng ý.",
+    "dst": "I agree.",
+    "src_lang": "vi",
+    "dst_lang": "en"
+   },
+   "langs": [
+    "en",
+    "vi",
+    "ko"
+   ]
+  },
+  {
+   "id": "dst-in-lang",
+   "entry": {
+    "src": "Good morning.",
+    "dst": "Chào buổi sáng.",
+    "src_lang": "en",
+    "dst_lang": "vi"
+   },
+   "langs": [
+    "vi",
+    "en",
+    "ja"
+   ]
+  },
+  {
+   "id": "src-in-lang",
+   "entry": {
+    "src": "Xin chào.",
+    "dst": "",
+    "src_lang": "vi",
+    "dst_lang": "en"
+   },
+   "langs": [
+    "vi",
+    "en"
+   ]
+  },
+  {
+   "id": "auto-src",
+   "entry": {
+    "src": "Hi.",
+    "dst": "Chào.",
+    "src_lang": "auto",
+    "dst_lang": "vi"
+   },
+   "langs": [
+    "en",
+    "vi",
+    "auto"
+   ]
+  },
+  {
+   "id": "missing-fields",
+   "entry": {},
+   "langs": [
+    "",
+    "vi"
+   ]
+  },
+  {
+   "id": "null-fields",
+   "entry": {
+    "src": null,
+    "dst": null,
+    "src_lang": null,
+    "dst_lang": null,
+    "repaired": null
+   },
+   "langs": [
+    "",
+    "en"
+   ]
+  },
+  {
+   "id": "padded",
+   "entry": {
+    "src": "  Hello team.  ",
+    "dst": "　Chào cả nhóm.\n",
+    "src_lang": "en",
+    "dst_lang": "vi"
+   },
+   "langs": [
+    "vi",
+    "en"
+   ]
+  },
+  {
+   "id": "repaired",
+   "entry": {
+    "src": "À, chị mê mấy 보냈어요?",
+    "dst": "Sáng nay tôi đã gửi email.",
+    "dst_lang": "vi",
+    "repaired": true
+   },
+   "langs": [
+    "vi",
+    "ko"
+   ]
+  },
+  {
+   "id": "repaired-no-dst",
+   "entry": {
+    "src": "À, chị mê mấy",
+    "dst": "  ",
+    "src_lang": "ko",
+    "dst_lang": "vi",
+    "repaired": true
+   },
+   "langs": [
+    "vi",
+    "ko"
+   ]
+  },
+  {
+   "id": "orig-dst",
+   "entry": {
+    "src": "Hi.",
+    "dst": "Hello.",
+    "dst_lang": "orig"
+   },
+   "langs": [
+    "orig",
+    "en"
+   ]
+  },
+  {
+   "id": "same-text",
+   "entry": {
+    "src": "OK.",
+    "dst": " OK. ",
+    "src_lang": "en",
+    "dst_lang": "vi"
+   },
+   "langs": [
+    "vi",
+    "en"
+   ]
+  },
+  {
+   "id": "dst-only",
+   "entry": {
+    "src": "",
+    "dst": "Already English.",
+    "dst_lang": "en"
+   },
+   "langs": [
+    "en"
+   ]
+  },
+  {
+   "id": "empty-dst-lang",
+   "entry": {
+    "src": "Hi.",
+    "dst": "Chào.",
+    "dst_lang": ""
+   },
+   "langs": [
+    "",
+    "vi"
+   ]
+  },
+  {
+   "id": "vi-decomposed",
+   "entry": {
+    "src": "Tiếng Việt có dấu.",
+    "dst": "Vietnamese with marks.",
+    "src_lang": "vi",
+    "dst_lang": "en"
+   },
+   "langs": [
+    "vi",
+    "en"
+   ]
+  }
+ ],
+ "terms": [
+  {
+   "id": "from-test-linetrans",
+   "text": "Giữ rent roll nhé",
+   "terms": [
+    {
+     "source": "Rent Roll",
+     "target": "rent roll"
+    },
+    {
+     "source": "cap rate",
+     "target": "cap rate"
+    }
+   ]
+  },
+  {
+   "id": "case-insensitive",
+   "text": "The CAP RATE is fine",
+   "terms": [
+    {
+     "source": "cap rate",
+     "target": "tỷ suất vốn hoá"
+    }
+   ]
+  },
+  {
+   "id": "no-terms",
+   "text": "Anything at all",
+   "terms": null
+  },
+  {
+   "id": "empty-list",
+   "text": "Anything at all",
+   "terms": []
+  },
+  {
+   "id": "empty-source",
+   "text": "x marks",
+   "terms": [
+    {
+     "source": "",
+     "target": "a"
+    },
+    {
+     "source": "   ",
+     "target": "b"
+    },
+    {
+     "source": "x",
+     "target": "y"
+    }
+   ]
+  },
+  {
+   "id": "missing-source",
+   "text": "a b",
+   "terms": [
+    {
+     "target": "a"
+    },
+    {
+     "source": null,
+     "target": "b"
+    }
+   ]
+  },
+  {
+   "id": "padded-source",
+   "text": "the rent roll",
+   "terms": [
+    {
+     "source": "  rent roll ",
+     "target": "rent roll"
+    }
+   ]
+  },
+  {
+   "id": "sharp-s",
+   "text": "STRASSE 5",
+   "terms": [
+    {
+     "source": "Straße",
+     "target": "phố"
+    }
+   ]
+  },
+  {
+   "id": "ligature",
+   "text": "ﬁle server",
+   "terms": [
+    {
+     "source": "FILE",
+     "target": "tệp"
+    }
+   ]
+  },
+  {
+   "id": "final-sigma",
+   "text": "οδος",
+   "terms": [
+    {
+     "source": "ΟΔΟΣ",
+     "target": "đường"
+    }
+   ]
+  },
+  {
+   "id": "dotted-i",
+   "text": "istanbul",
+   "terms": [
+    {
+     "source": "İstanbul",
+     "target": "Istanbul"
+    },
+    {
+     "source": "ISTANBUL",
+     "target": "x"
+    }
+   ]
+  },
+  {
+   "id": "kelvin",
+   "text": "200k",
+   "terms": [
+    {
+     "source": "200K",
+     "target": "200 K"
+    }
+   ]
+  },
+  {
+   "id": "cherokee",
+   "text": "ꭰᎡ",
+   "terms": [
+    {
+     "source": "Ꭰꭱ",
+     "target": "c"
+    }
+   ]
+  },
+  {
+   "id": "micro",
+   "text": "10 μS",
+   "terms": [
+    {
+     "source": "µs",
+     "target": "micro"
+    }
+   ]
+  },
+  {
+   "id": "vi-decomposed",
+   "text": "Chúng tôi đồng ý",
+   "terms": [
+    {
+     "source": "đồng ý",
+     "target": "동의"
+    },
+    {
+     "source": "ĐỒNG Ý",
+     "target": "동의"
+    }
+   ]
+  },
+  {
+   "id": "newer-unicode",
+   "text": "ᲊ",
+   "terms": [
+    {
+     "source": "Ᲊ",
+     "target": "tje"
+    }
+   ]
+  }
+ ],
+ "casefold": [
+  {
+   "id": "ascii",
+   "text": "Hello WORLD 42"
+  },
+  {
+   "id": "sharp-s",
+   "text": "Straße"
+  },
+  {
+   "id": "capital-sharp-s",
+   "text": "ẞ"
+  },
+  {
+   "id": "ligatures",
+   "text": "ﬁ ﬂ ﬀ ﬃ ﬄ ﬅ ﬆ"
+  },
+  {
+   "id": "sigma",
+   "text": "ΟΔΟΣ ς Σ"
+  },
+  {
+   "id": "dotted-i",
+   "text": "İ I ı"
+  },
+  {
+   "id": "kelvin",
+   "text": "K Å"
+  },
+  {
+   "id": "cherokee",
+   "text": "ᎠꭰᏸᏰ"
+  },
+  {
+   "id": "micro",
+   "text": "µ"
+  },
+  {
+   "id": "greek-iota",
+   "text": "ᾳ ᾼ ͅ ᾀ"
+  },
+  {
+   "id": "vi",
+   "text": "Tiếng VIỆT Đã ĐƯỢC"
+  },
+  {
+   "id": "vi-decomposed",
+   "text": "TIẾNG VIỆT"
+  },
+  {
+   "id": "armenian",
+   "text": "և ﬓ"
+  },
+  {
+   "id": "newer-unicode",
+   "text": "Ᲊᲊ"
+  },
+  {
+   "id": "cjk-emoji",
+   "text": "会议 회의 👋 Ｆｕｌｌ"
+  }
+ ],
+ "pick": [
+  {
+   "id": "none",
+   "keys": {}
+  },
+  {
+   "id": "empty-key",
+   "keys": {
+    "OPENAI_API_KEY": ""
+   }
+  },
+  {
+   "id": "openrouter-only",
+   "keys": {
+    "OPENROUTER_API_KEY": "k"
+   }
+  },
+  {
+   "id": "deepseek-and-openrouter",
+   "keys": {
+    "DEEPSEEK_API_KEY": "k",
+    "OPENROUTER_API_KEY": "k"
+   }
+  },
+  {
+   "id": "all",
+   "keys": {
+    "ANTHROPIC_API_KEY": "k",
+    "OPENAI_API_KEY": "k",
+    "GEMINI_API_KEY": "k",
+    "DEEPSEEK_API_KEY": "k",
+    "OPENROUTER_API_KEY": "k"
+   }
+  },
+  {
+   "id": "anthropic-only",
+   "keys": {
+    "ANTHROPIC_API_KEY": "k"
+   }
+  },
+  {
+   "id": "gemini-and-deepseek",
+   "keys": {
+    "GEMINI_API_KEY": "k",
+    "DEEPSEEK_API_KEY": "k"
+   }
+  },
+  {
+   "id": "deepseek-only",
+   "keys": {
+    "DEEPSEEK_API_KEY": "k"
+   }
+  }
+ ],
+ "summary": [
+  {
+   "id": "from-test-summary-request",
+   "transcript": "**09:00 · Người khác**  \nEN: Revenue grew.  \nVI: Doanh thu tăng.\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "test",
+   "keys": {},
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      "## Tóm tắt\n- Doanh thu tăng"
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      " \n## Tóm tắt\n- Dời ra mắt sang thứ Sáu\n\n"
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic-model",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "claude-sonnet-5",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      "## Tóm tắt"
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic-env-key",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": null,
+   "keys": {
+    "ANTHROPIC_API_KEY": "env-a"
+   },
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      "## Tóm tắt"
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic-empty-key",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "",
+   "keys": {
+    "ANTHROPIC_API_KEY": "env-a"
+   },
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      "## Tóm tắt"
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic-thinking-block",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": {
+    "blocks": [
+     [
+      "thinking",
+      "nghĩ"
+     ],
+     [
+      "text",
+      "## Tóm tắt"
+     ],
+     [
+      "text",
+      "\n- Thêm"
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic-refusal",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": {
+    "blocks": [],
+    "stop_reason": "refusal"
+   }
+  },
+  {
+   "id": "anthropic-empty",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      "  \n "
+     ]
+    ],
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "anthropic-max-tokens",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": {
+    "blocks": [
+     [
+      "text",
+      "## Tóm tắt\n- dài  "
+     ]
+    ],
+    "stop_reason": "max_tokens"
+   }
+  },
+  {
+   "id": "openai",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "openai",
+   "model": "",
+   "api_key": "k1",
+   "keys": {},
+   "reply": "## Tóm tắt\n- OpenAI"
+  },
+  {
+   "id": "gemini",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "gemini",
+   "model": "gemini-2.5-flash",
+   "api_key": null,
+   "keys": {
+    "GEMINI_API_KEY": "g"
+   },
+   "reply": "## Tóm tắt\n- Gemini"
+  },
+  {
+   "id": "deepseek",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "deepseek",
+   "model": "",
+   "api_key": "d",
+   "keys": {},
+   "reply": "## Tóm tắt\n- DeepSeek"
+  },
+  {
+   "id": "openrouter-model",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "openrouter",
+   "model": "openai/gpt-5",
+   "api_key": "o",
+   "keys": {},
+   "reply": "  ## Tóm tắt\n- OpenRouter  "
+  },
+  {
+   "id": "empty-transcript",
+   "transcript": "",
+   "provider": "anthropic",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": null
+  },
+  {
+   "id": "blank-transcript",
+   "transcript": " \n\t　",
+   "provider": "openai",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": null
+  },
+  {
+   "id": "unknown-provider",
+   "transcript": "**09:00 · Người 1**  \nEN: We moved the launch to Friday.  \nVI: Chúng tôi dời ngày ra mắt sang thứ Sáu.\n\n**09:01 · Tôi**  \nVI: Ai lo phần kiểm thử?  \nEN: Who takes the testing?\n",
+   "provider": "mistral",
+   "model": "",
+   "api_key": "k-sum",
+   "keys": {},
+   "reply": null
+  }
+ ],
+ "line": [
+  {
+   "id": "from-test-linetrans",
+   "text": "Tôi đồng ý.",
+   "dst": "ko",
+   "terms": [
+    {
+     "source": "đồng ý",
+     "target": "동의"
+    },
+    {
+     "source": "rent roll",
+     "target": "rent roll"
+    }
+   ],
+   "ref": [
+    "en",
+    "I agree."
+   ],
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": " \"저는 동의합니다.\" "
+  },
+  {
+   "id": "paragraph",
+   "text": "Revenue grew in every region. Costs stayed flat.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Doanh thu tăng ở mọi khu vực.\nChi phí giữ nguyên."
+  },
+  {
+   "id": "ref-same-lang",
+   "text": "Hi.",
+   "dst": "vi",
+   "terms": null,
+   "ref": [
+    "vi",
+    "Chào."
+   ],
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "ref-blank",
+   "text": "Hi.",
+   "dst": "vi",
+   "terms": null,
+   "ref": [
+    "en",
+    "   "
+   ],
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "no-ref",
+   "text": "  Hello team.  ",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Chào cả nhóm."
+  },
+  {
+   "id": "unknown-lang",
+   "text": "Hi team.",
+   "dst": "pt",
+   "terms": null,
+   "ref": [
+    "xx",
+    " Olá. "
+   ],
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Olá equipe."
+  },
+  {
+   "id": "glossary-keep",
+   "text": "Soniox shows the cap rate",
+   "dst": "vi",
+   "terms": [
+    {
+     "source": "Soniox",
+     "target": "Soniox"
+    },
+    {
+     "source": "cap rate",
+     "target": "tỷ suất"
+    },
+    {
+     "source": "NOI",
+     "target": "NOI"
+    }
+   ],
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "chosen",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": [
+    "gemini",
+    "gemini-3.5-flash-lite"
+   ],
+   "keys": {
+    "GEMINI_API_KEY": "g",
+    "OPENROUTER_API_KEY": "t"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "chosen-no-key",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": [
+    "deepseek",
+    "deepseek-flash"
+   ],
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": null
+  },
+  {
+   "id": "no-key",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {},
+   "reply": null
+  },
+  {
+   "id": "anthropic-first",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": [
+    "en",
+    "I agree."
+   ],
+   "chosen": null,
+   "keys": {
+    "ANTHROPIC_API_KEY": "a",
+    "OPENAI_API_KEY": "o"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "quotes-only",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "\"“”\""
+  },
+  {
+   "id": "curly-quotes",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "“Xin chào mọi người.”"
+  },
+  {
+   "id": "unicode-spaces",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "Xin chào mọi\u001fngười　 nhé"
+  },
+  {
+   "id": "gemini",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "GEMINI_API_KEY": "g"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "deepseek",
+   "text": "Tôi đồng ý.",
+   "dst": "vi",
+   "terms": null,
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "DEEPSEEK_API_KEY": "d"
+   },
+   "reply": "Xin chào."
+  },
+  {
+   "id": "vi-decomposed",
+   "text": "Chúng tôi đồng ý",
+   "dst": "en",
+   "terms": [
+    {
+     "source": "đồng ý",
+     "target": "agree"
+    }
+   ],
+   "ref": null,
+   "chosen": null,
+   "keys": {
+    "OPENROUTER_API_KEY": "t-line"
+   },
+   "reply": "We agree."
+  }
+ ],
+ "mishear": [
+  {
+   "id": "from-test-mishear-prompt",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "en",
+    "ko",
+    "vi"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "before",
+   "before": "As well as for",
+   "head": "Cường can update",
+   "rest": "the ECU.",
+   "langs": [],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Cũng như việc Cường có thể cập nhật ECU."
+  },
+  {
+   "id": "blank-before",
+   "before": "  \n",
+   "head": "  À, chị  ",
+   "rest": "  보냈어요.  ",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "langs-dedup",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko",
+    "ko",
+    "ja",
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "langs-empty",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "dst-in-langs",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "vi"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "unknown-codes",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "xx",
+    "",
+    "pt"
+   ],
+   "dst": "yy",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "openai",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "openrouter",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openrouter",
+   "model": "openai/gpt-5.6-luna",
+   "keys": {
+    "OPENROUTER_API_KEY": "r"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "anthropic",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5",
+   "keys": {
+    "ANTHROPIC_API_KEY": "a"
+   },
+   "reply": "Sáng nay tôi đã gửi email."
+  },
+  {
+   "id": "no-key",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {},
+   "reply": null
+  },
+  {
+   "id": "quotes-only",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "\"\""
+  },
+  {
+   "id": "multiline",
+   "before": "",
+   "head": "À, chị mê mấy",
+   "rest": " 보냈어요.",
+   "langs": [
+    "ko"
+   ],
+   "dst": "vi",
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "keys": {
+    "OPENAI_API_KEY": "o-fix"
+   },
+   "reply": "Sáng nay\ntôi đã gửi\n email."
+  }
+ ]
+}

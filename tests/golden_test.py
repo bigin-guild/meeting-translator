@@ -3282,10 +3282,87 @@ def test_proxy_corpus_covers_the_cases_and_refuses_bad_ones():
             raise AssertionError("a broken corpus was accepted")
 
 
+AI_REQUIRED = {
+    "entries": {"dst-in-lang", "src-in-lang", "auto-src", "missing-fields", "null-fields", "padded", "repaired",
+                "repaired-no-dst", "orig-dst", "same-text", "dst-only", "from-test-linetrans"},
+    "terms": {"case-insensitive", "no-terms", "empty-source", "missing-source", "padded-source", "sharp-s", "ligature",
+              "final-sigma", "dotted-i", "kelvin", "cherokee", "micro", "vi-decomposed", "newer-unicode",
+              "from-test-linetrans"},
+    "casefold": {"ascii", "sharp-s", "capital-sharp-s", "ligatures", "sigma", "dotted-i", "kelvin", "cherokee", "micro",
+                 "greek-iota", "vi", "vi-decomposed", "armenian", "newer-unicode", "cjk-emoji"},
+    "pick": {"none", "empty-key", "openrouter-only", "deepseek-and-openrouter", "all", "anthropic-only",
+             "gemini-and-deepseek"},
+    "summary": {"anthropic", "anthropic-model", "anthropic-env-key", "anthropic-thinking-block", "anthropic-refusal",
+                "anthropic-empty", "anthropic-max-tokens", "openai", "gemini", "deepseek", "openrouter-model",
+                "empty-transcript", "blank-transcript", "unknown-provider", "from-test-summary-request"},
+    "line": {"from-test-linetrans", "paragraph", "ref-same-lang", "ref-blank", "no-ref", "unknown-lang",
+             "glossary-keep", "chosen", "chosen-no-key", "no-key", "anthropic-first", "quotes-only", "curly-quotes",
+             "unicode-spaces", "gemini", "deepseek"},
+    "mishear": {"from-test-mishear-prompt", "before", "langs-dedup", "langs-empty", "dst-in-langs", "unknown-codes",
+                "openai", "anthropic", "no-key", "quotes-only", "multiline"},
+}
+
+
+def test_ai_golden_matches_python_and_only_adds():
+    from golden import ai_golden as g
+    expected = json.loads(g.EXPECTED.read_text(encoding="utf-8"))
+    problems = g.diff(expected, g.build())
+    assert not problems, "\n".join(problems[:20])
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    small = {k: v[:1] for k, v in corpus.items()}
+    current = g.regenerate(None, "b1", small)
+    drifted = json.loads(json.dumps(current))
+    drifted["line"][0]["result"] = {"ok": "stale"}
+    problems = g.diff(drifted, current)
+    assert problems and corpus["line"][0]["id"] in problems[0], problems
+    try:
+        g.regenerate(drifted, "b1", small)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded ai output moved without a new baseline")
+    grown = g.regenerate(current, "b1", dict(small, line=corpus["line"][:2]))
+    assert [c["id"] for c in grown["line"]] == [c["id"] for c in corpus["line"][:2]], grown["line"]
+
+
+def test_ai_corpus_covers_the_scenarios_and_refuses_bad_ones():
+    from golden import ai_golden as g
+    corpus = json.loads(g.CASES.read_text(encoding="utf-8"))
+    for kind, want in AI_REQUIRED.items():
+        have = {c["id"] for c in corpus[kind]}
+        assert want <= have, (kind, sorted(want - have))
+    line = next(c for c in corpus["line"] if c["id"] == "from-test-linetrans")
+    summ = next(c for c in corpus["summary"] if c["id"] == "anthropic")
+    terms = corpus["terms"][0]
+    bad = {
+        "an unknown field": ("line", dict(line, id="bad", voice=1)),
+        "a missing field": ("line", {k: v for k, v in dict(line, id="bad").items() if k != "dst"}),
+        "a term without a target": ("terms", dict(terms, id="bad", terms=[{"source": "a"}])),
+        "a call without a reply": ("line", dict(line, id="bad", reply=None)),
+        "a reply never asked": ("line", dict(line, id="bad", keys={})),
+        "a blank reply": ("line", dict(line, id="bad", reply="  \n")),
+        "an unknown key variable": ("line", dict(line, id="bad", keys={"FOO_API_KEY": "k"})),
+        "a chat reply for the stream": ("summary", dict(summ, id="bad", reply="text")),
+    }
+    for what, (kind, case) in bad.items():
+        try:
+            g.build(dict(corpus, **{kind: [case]}))
+        except ValueError as e:
+            assert "bad" in str(e), (what, e)
+        else:
+            raise AssertionError(f"a case with {what} was accepted")
+    try:
+        g.build(dict(corpus, line=[line, line]))
+    except ValueError as e:
+        assert "from-test-linetrans" in str(e), e
+    else:
+        raise AssertionError("a repeated ai case id was accepted")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
                   "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
-                  "device_list", "settings", "usage", "volume", "llm", "proxy")
+                  "device_list", "settings", "usage", "volume", "llm", "proxy", "ai")
 
 
 def write_golden(args: list[str]) -> Path:

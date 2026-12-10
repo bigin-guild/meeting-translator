@@ -113,7 +113,7 @@ fn split(text: &str) -> Vec<Tok> {
         .collect()
 }
 
-fn newer(c: char) -> bool {
+pub(crate) fn newer(c: char) -> bool {
     is(&NEWER, c)
 }
 
