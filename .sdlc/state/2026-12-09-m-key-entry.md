@@ -77,6 +77,7 @@ inline, this session; one part
 - 2026-12-10 Stage 3: fail — review r1: fix UI M1-M5, L4, L5; code CR1 (Gemini 400 only with API_KEY_INVALID), CR2, CR3, CR4, CR5 doc; security S-4 test
 - 2026-12-10 Stage 2: pass
 - 2026-12-10 Stage 3: pass
+- 2026-12-10 ship: commit 5df8109 pushed; PR #58 ready, title set; not merged
 
 ## Deviations
 - 2026-12-10 Base What: 5613d38 → 324bda9 (merge-base với origin/main). Why: merge origin/main ở ac0521d; Danh duyệt qua Trust anchor 2026-12-10. Effect: diff của U4 chỉ còn phần của U4.
