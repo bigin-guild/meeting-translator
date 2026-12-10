@@ -62,8 +62,26 @@ People in online meetings (Teams, Zoom, browser meetings) often don't share a la
 
 - A practical utility; UI strings in English and Vietnamese, short and direct. (inferred, confirm)
 
+## Commercial direction (draft, not decided)
+
+The product lead's direction for a commercial version, written 2026-12-10. Nothing here is decided yet; no change builds on it until the open questions below are answered and the measurements exist.
+
+| Plan | What the user gets | Likely stack | What has to hold |
+|---|---|---|---|
+| **Free** | What Fathom's free plan gives: record, transcript, AI summary, search past meetings | Transcription after the meeting (batch) or on the user's machine (local model); a cheap LLM for the summary | Cost per meeting hour close to zero, since free users meet without limit |
+| **Paid** | Live translation: captions and a translated voice (what the app does today) | Soniox, one stream for STT and translation | Price covers the Soniox cost per hour |
+| **Extra package** | Auto-dubbing with a cloned voice | Soniox for STT and translation; ElevenLabs (or similar) for voice cloning and TTS | Consent of the person whose voice is cloned; start with the user's own voice only |
+
+- One provider does not fit every plan: `mt-engine` would need a provider layer (STT, translation, TTS) so that each plan plugs in its own set.
+- Measure before building: cost per meeting hour and Vietnamese accuracy and latency of each option (local model, batch STT, Soniox, Gemini Live, ElevenLabs) on the same recorded meetings.
+- Running locally can be a selling point for the free plan: the audio never leaves the machine.
+
 ## Open questions
 
+- Commercial direction: does the free plan need live captions, or is a transcript after the meeting enough?
+- Commercial direction: paid plans need accounts and billing, against today's "no backend, no accounts". Is a backend in scope, and when?
+- Commercial direction: free-tier APIs (e.g. Gemini) may let the provider use the audio; is that acceptable for meeting audio, or must the free plan run locally?
+- Commercial direction: whose voices may be cloned (only the user's own, or others' with recorded consent)?
 - Which non-goals has the product lead decided?
 - Is automatic reconnect (after a network drop or past 300 minutes) planned?
 - Should the installer be code-signed?
