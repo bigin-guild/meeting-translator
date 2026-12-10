@@ -2,10 +2,12 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ROUTES } from '@/routes'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { inTauri, useEngineLines, useEngineMain, useEngineSettings, useOverlay } from '@/engine/source'
+import { inTauri, useEngineLines, useEngineMain, useEngineNotes, useEngineSettings, useOverlay } from '@/engine/source'
 import { liveRow, sessionView } from '@/engine/lines'
+import { metaOf, parseSummary, saveFailed, saveLabel } from '@/engine/notes'
 import { CompactBar } from '@/screens/CompactBar'
 import { MainWindow } from '@/screens/Main'
+import { NotesWindow } from '@/screens/Notes'
 import { OverlayWindow } from '@/screens/Overlay'
 import { SettingsWindow } from '@/screens/SettingsWindow'
 import { TranscriptWindow } from '@/screens/LiveTranscript'
@@ -39,7 +41,8 @@ function EngineApp() {
     <MainWindow view={e.view} controls={e.controls} onStart={e.start} onStop={e.stop} onPause={e.pause}
       onDismiss={e.dismiss} onChange={e.change} onSettings={() => void invoke('settings_open').catch(console.error)}
       onCompact={() => void invoke('compact_enter').catch(console.error)}
-      onTranscript={() => void invoke('transcript_open').catch(console.error)} />
+      onTranscript={() => void invoke('transcript_open').catch(console.error)}
+      onNotes={() => void invoke('notes_open').catch(console.error)} />
   )
 }
 
@@ -122,6 +125,24 @@ function TranscriptApp() {
   )
 }
 
+/** The notes window: the user's notes, saved by the app at each key, and the session summarized by the AI. */
+function NotesApp() {
+  const e = useEngineNotes()
+  useWindowsTheme()
+  const summary = useMemo(() => (e.summary ? parseSummary(e.summary.text) : null), [e.summary])
+  const s = sessionView(e.status, e.statusFailed)
+  if (!e.loaded) {
+    return <div className="flex h-screen items-center justify-center bg-background p-6 text-body text-muted-foreground">Đang mở…</div>
+  }
+  return (
+    <NotesWindow text={e.text} saveLabel={saveLabel(e.save)} saveFailed={saveFailed(e.save)} saveError={e.save.error}
+      meta={e.summary ? metaOf(e.summary.from, e.summary.to, e.summary.speakers) : null}
+      summary={summary} summarizing={e.summarizing} summaryError={e.summaryError}
+      read={e.reads.cur} readOff={s.replayOff} readLang={s.replayLang}
+      onText={e.edit} onSummarize={e.summarize} onReplay={e.replay} onPrefetch={e.prefetch} onPin={e.pin} />
+  )
+}
+
 export default function App() {
   if (inTauri() && params.get('window') === 'overlay') {
     return <OverlayApp dir={params.get('dir') === 'speak' ? 'speak' : 'listen'} />
@@ -129,6 +150,7 @@ export default function App() {
   if (inTauri() && params.get('window') === 'settings') return <SettingsApp />
   if (inTauri() && params.get('window') === 'compact') return <CompactApp />
   if (inTauri() && params.get('window') === 'transcript') return <TranscriptApp />
+  if (inTauri() && params.get('window') === 'notes') return <NotesApp />
   const route = ROUTES.find((r) => r.id === params.get('screen'))
   if (!route && inTauri()) return <EngineApp />
   if (!route) {

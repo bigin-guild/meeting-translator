@@ -30,6 +30,24 @@ pub fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 
+// `noteswin._MARKER`: a list marker at a line's start ("- ", "• ", "1. ", "2) ").
+static MARKER: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"^[{SPACE}]*(?:[-*•–+>]+|\d{{1,3}}[.)])[{SPACE}]+"
+    ))
+    .unwrap()
+});
+
+/// A notes line as it is read into the meeting (`noteswin.note_entry`'s `src`): stripped, without its list marker.
+pub fn note_text(line: &str) -> String {
+    let text = strip(line);
+    let bare = MARKER.replace(text, "");
+    match strip(&bare) {
+        "" => text.to_string(),
+        bare => bare.to_string(),
+    }
+}
+
 /// Python's `str.casefold()` (Python 3.12, Unicode 15.0): full case folding, without `lower`'s final-sigma rule.
 pub fn casefold(s: &str) -> String {
     let mut out = String::with_capacity(s.len());

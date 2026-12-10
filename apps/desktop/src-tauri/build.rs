@@ -31,6 +31,13 @@ fn main() {
         "transcript_prefetch",
         "transcript_again",
         "transcript_pin",
+        "notes_open",
+        "notes_view",
+        "notes_edit",
+        "notes_replay",
+        "notes_prefetch",
+        "notes_summarize",
+        "notes_pin",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("tauri-build");

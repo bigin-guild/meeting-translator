@@ -29,11 +29,15 @@ use crate::watch::slot;
 pub const LINES_EVENT: &str = "mt-lines";
 /// Older lines leave the window (`transcriptwin.MAX_ENTRIES`).
 pub const MAX_ENTRIES: usize = 500;
+/// The ids of the notes window's lines start here, above any row's (`noteswin.is_note`); within JavaScript's exact
+/// integers.
+pub const NOTE_BASE: u64 = 1 << 52;
 /// Translations kept, oldest dropped first (`_line_cache`).
 const MAX_JOBS: usize = 2000;
 const GONE: &str = "Dòng này không còn trong bản ghi.";
 const NO_TRANSLATION: &str = "Dòng này không có bản dịch để dịch lại.";
 const NO_ANSWER: &str = "AI không trả lời kịp.";
+const EMPTY_NOTE: &str = "Dòng này trống.";
 
 /// What the app's AI calls get: the keys' environment, the usage log's clock, the proxy.
 #[derive(Clone)]
@@ -144,6 +148,8 @@ struct State {
     translate: [bool; 2],
     jobs: HashMap<(u64, String), Job>,
     order: VecDeque<(u64, String)>,
+    /// A notes line's text to its id: its translation is kept per text.
+    notes: HashMap<String, u64>,
 }
 
 struct Shared {
@@ -400,6 +406,52 @@ impl Lines {
     /// in it, else the AI's translation; answered once the voice has it, the `replayed` event telling the rest.
     pub fn replay(&self, id: u64) -> Result<Sent, String> {
         let entry = self.entry(id).ok_or(GONE)?;
+        self.read(&entry)
+    }
+
+    /// A line of the notes read into the meeting as a row is (`replay_line` with `note_entry`): its language is not
+    /// known, so the AI translates it, giving it back as it is when it already is in that language.
+    pub fn replay_note(&self, line: &str) -> Result<Sent, String> {
+        let entry = self.note(line).ok_or(EMPTY_NOTE)?;
+        self.read(&entry)
+    }
+
+    /// The mouse rests on a notes line's read button: translated now.
+    pub fn prefetch_note(&self, line: &str) {
+        let Some(entry) = self.note(line) else {
+            return;
+        };
+        let status = self.0.live.status();
+        if status.replay_off.is_none() {
+            self.translation(&entry, &status.replay_lang, false);
+        }
+    }
+
+    // `note_entry`: the line without its list marker, no language, an id of its own per text.
+    fn note(&self, line: &str) -> Option<Entry> {
+        let text = mt_core::text::strip(line);
+        if text.is_empty() {
+            return None;
+        }
+        let mut st = lock(&self.0.state);
+        let next = NOTE_BASE + st.notes.len() as u64;
+        let id = *st.notes.entry(text.to_string()).or_insert(next);
+        Some(Entry {
+            direction: Direction::Speak,
+            who: String::new(),
+            speaker: None,
+            time: 0.0,
+            src: mt_core::text::note_text(text),
+            dst: String::new(),
+            src_lang: String::new(),
+            dst_lang: String::new(),
+            repaired: false,
+            id,
+        })
+    }
+
+    fn read(&self, entry: &Entry) -> Result<Sent, String> {
+        let id = entry.id;
         let status = self.0.live.status();
         if let Some(why) = status.replay_off {
             return Err(why);
@@ -407,9 +459,9 @@ impl Lines {
         let lang = status.replay_lang;
         let n = self.0.replays.fetch_add(1, Ordering::SeqCst) + 1;
         let token = ReplayToken(n, id, lang.clone());
-        let text = match linetrans::ready_text(&entry, &lang) {
+        let text = match linetrans::ready_text(entry, &lang) {
             Some(text) => text.to_string(),
-            None => wait(&self.translation(&entry, &lang, false))?,
+            None => wait(&self.translation(entry, &lang, false))?,
         };
         // it may have stopped while translating
         self.0.live.replay(&text, &lang, token.clone())?;

@@ -211,7 +211,7 @@ fn separator(id: &'static str) -> Item {
     }
 }
 
-/// `mt/tray.py`'s menu. The notes have no window yet: shown, not usable.
+/// `mt/tray.py`'s menu.
 fn menu_items(s: &LiveStatus, cfg: &Settings, captions: bool, editing: bool) -> Vec<Item> {
     let running = s.active || s.paused;
     vec![
@@ -244,7 +244,7 @@ fn menu_items(s: &LiveStatus, cfg: &Settings, captions: bool, editing: bool) -> 
         check("captions", "Phụ đề", captions),
         check("edit", "Chỉnh vị trí phụ đề", editing),
         plain("live_transcript", "Transcript trực tiếp", true),
-        plain("notes", "Ghi chú", false),
+        plain("notes", "Ghi chú", true),
         separator("-2"),
         // the replay writes no minutes, and its folder is the user's own
         plain(
@@ -278,6 +278,8 @@ pub trait Desk: Send + Sync {
     fn note(&self, text: &str);
     /// The live transcript window, made the first time, shown and in front.
     fn show_transcript(&self);
+    /// The notes window, made the first time, shown and in front.
+    fn show_notes(&self);
     fn open_folder(&self, path: &Path);
     fn exit(&self);
 }
@@ -397,6 +399,10 @@ impl Tray {
             }
             "live_transcript" => {
                 self.0.desk.show_transcript();
+                Ok(())
+            }
+            "notes" => {
+                self.0.desk.show_notes();
                 Ok(())
             }
             "quit" => {
@@ -867,6 +873,12 @@ impl<R: Runtime> Desk for AppDesk<R> {
     fn show_transcript(&self) {
         if let Err(e) = crate::commands::show_window(&self.app, "transcript") {
             eprintln!("[tray] transcript not shown: {e}");
+        }
+    }
+
+    fn show_notes(&self) {
+        if let Err(e) = crate::commands::show_window(&self.app, "notes") {
+            eprintln!("[tray] notes not shown: {e}");
         }
     }
 

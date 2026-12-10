@@ -11,6 +11,7 @@ use tauri::{AppHandle, Manager, Runtime, State};
 
 use crate::lines::{Lines, LinesView, Sent};
 use crate::live::{Change, DeviceList, Live, LiveStatus, MainConfig};
+use crate::notes::{Notes, NotesView, Summary};
 use crate::options::{Mode, Options};
 use crate::overlay::{OverlayView, Overlays};
 use crate::prefs::{HotkeyAnswer, Prefs, SettingsView};
@@ -326,6 +327,64 @@ pub async fn transcript_pin<R: Runtime>(app: AppHandle<R>, on: bool) -> Result<(
         .map_err(|e| e.to_string())
 }
 
+// The notes window's commands.
+
+#[tauri::command]
+pub async fn notes_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    show_window(&app, "notes")
+}
+
+#[tauri::command]
+pub async fn notes_view(notes: State<'_, Notes>) -> Result<NotesView, String> {
+    Ok(notes.view())
+}
+
+/// What is typed, after each key `key` (counted by the window): written a moment after the last one (`mt-notes` tells
+/// how it went).
+#[tauri::command]
+pub async fn notes_edit(notes: State<'_, Notes>, key: u64, text: String) -> Result<(), String> {
+    notes.edit(key, &text);
+    Ok(())
+}
+
+/// A line of the notes read into the meeting, translated by the AI first.
+#[tauri::command]
+pub async fn notes_replay(lines: State<'_, Lines>, line: String) -> Result<Sent, String> {
+    let lines = lines.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || lines.replay_note(&line))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn notes_prefetch(lines: State<'_, Lines>, line: String) -> Result<(), String> {
+    let lines = lines.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || lines.prefetch_note(&line))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// The session's lines summarized by the AI of the settings; answered when it has written.
+#[tauri::command]
+pub async fn notes_summarize(
+    notes: State<'_, Notes>,
+    lines: State<'_, Lines>,
+    live: State<'_, Live>,
+) -> Result<Summary, String> {
+    let (notes, rows, settings) = (notes.inner().clone(), lines.view().rows, live.settings());
+    tauri::async_runtime::spawn_blocking(move || notes.summarize(&settings, &rows))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn notes_pin<R: Runtime>(app: AppHandle<R>, on: bool) -> Result<(), String> {
+    app.get_webview_window("notes")
+        .ok_or("no notes window")?
+        .set_always_on_top(on)
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn settings_view(prefs: State<'_, Prefs>) -> Result<SettingsView, String> {
     Ok(prefs.view())
@@ -403,6 +462,13 @@ pub fn handler<R: Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + 
         transcript_replay,
         transcript_prefetch,
         transcript_again,
-        transcript_pin
+        transcript_pin,
+        notes_open,
+        notes_view,
+        notes_edit,
+        notes_replay,
+        notes_prefetch,
+        notes_summarize,
+        notes_pin
     ]
 }
