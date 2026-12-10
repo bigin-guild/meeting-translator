@@ -17,7 +17,7 @@ C31 (`mt_engine::llm`) đã port cửa gọi nhà cung cấp AI và U0 đã cho 
 
 Constitution III: change này không thêm nơi gửi nội dung cuộc họp. Ba nơi gửi đã có ở bản Python, mỗi nơi có công tắc hay nút riêng: sửa câu nghe nhầm theo `mishear_ai` (đã có trong settings, C06), tóm tắt và dịch một dòng chỉ chạy khi người dùng bấm. Không có chỗ nào trong app gọi các hàm mới cho tới U6/U7.
 
-**The user's words:** Define chạy không người (đợt C). Không hỏi gì ở Define; các điểm cần Danh quyết nằm trong câu hỏi duyệt plan (risk high).
+**The user's words:** Define chạy không người (đợt C). Không hỏi gì ở Define; các điểm cần Danh quyết nằm trong câu hỏi duyệt plan (risk high). Ngày 2026-12-10 Danh trả lời "Approve plan" là Approve và nhận Q1, Q2 như đề xuất (xem Decisions).
 
 ## Decisions
 
@@ -37,6 +37,7 @@ Constitution III: change này không thêm nơi gửi nội dung cuộc họp. B
 | Golden mới `tests/golden/ai_golden.py` (`ai_cases.json` → `ai.json`), đăng ký trong `GOLDEN_MODULES` với hai test của `golden_test.py`. Script chạy hàm Python thật, thay `llm.chat`, `llm.anthropic_chat` và `anthropic.Anthropic` trong tiến trình bằng bản ghi lại (không mạng, không key thật), khoá đặt tạm trong `os.environ` của script. Ghi: nhà cung cấp, model, khoá, system, user và kết quả hoặc lời lỗi. Test Rust `golden_ai.rs` chạy hàm Rust thật với server giả của C31 (`tests/llm_fake`) và so system, user, model, khoá trong yêu cầu, cùng kết quả, từng ký tự | Golden chỉ so chuỗi do hàm Rust dựng sẵn | Chứng minh đúng thứ thật sự gửi đi; golden của module khác không đổi |
 | Không ghi lại hay che lời lỗi chứa nội dung trả về của nhà cung cấp (ticket S6 của C31): giữ như Python (Q8); chỗ hiển thị là U6/U7. Không lời lỗi mới nào trích giá trị lấy từ môi trường (recurring defect "ported error text that quotes a configured value"): các giá trị được chèn là tên nhà cung cấp (hằng), mã nhà cung cấp (settings) và model (C31 đã có) | Che key trong lời lỗi | Không đổi hành vi so với Python khi chưa có ai hiển thị |
 | Không dependency mới; không feature mới | | Q5, E5 |
+| Danh duyệt plan ngày 2026-12-10 (câu hỏi "Approve plan" → Approve, qua coordinator) và nhận hai điểm mở như đề xuất: Q1 lời lỗi ghi đĩa của `save` dùng lời `io::Error` của Rust, ghi ticket Q8; Q2 ticket S5, S6 của C31 giữ như Python ở C32, nơi hiển thị là U6/U7 | | Gate duyệt plan của M risk high |
 
 **Proposals not asked for:** None.
 
@@ -72,10 +73,10 @@ Constitution III: change này không thêm nơi gửi nội dung cuộc họp. B
 
 ## Definition of Done
 
-- [ ] README or docs/user-guide.md updated where user-visible behaviour changed
-- [ ] Screenshots of every window a UI change touches
-- [ ] build.bat still builds when dependencies, imports or assets change
-- [ ] User guide notes any new meeting data sent to a third party
+- [x] README or docs/user-guide.md updated where user-visible behaviour changed — không áp dụng: không gì trong app gọi các hàm mới (nối vào U6/U7), hành vi người dùng thấy không đổi
+- [x] Screenshots of every window a UI change touches — không áp dụng: không đụng UI (`apps/`, `ui/` không đổi)
+- [x] build.bat still builds when dependencies, imports or assets change — không áp dụng: không dependency, import Python hay asset mới (`Cargo.toml`, `requirements*.txt` không đổi)
+- [x] User guide notes any new meeting data sent to a third party — không áp dụng ở C32: chưa có nơi nào gửi nội dung họp mới; U6 nối `mishear::repair` và ghi user guide khi bật
 
 ## Must never break
 
@@ -102,3 +103,39 @@ Constitution III: change này không thêm nơi gửi nội dung cuộc họp. B
 - `summary.PROVIDERS` (bảng tên, biến khoá, model mặc định cho ô chọn của Settings): `llm::PROVIDERS` đã có đủ dữ liệu.
 - Hạn tổng cho lời tóm tắt khi `retry-after` rất dài (ticket S5 của C31), che khoá bị server dội lại trong lời lỗi (ticket S6): giữ như Python.
 - Gọi API thật để so chất lượng bản dịch (cần go-ahead, Quy tắc chung 4).
+
+## Review
+
+**Kích hoạt:** Security (risk high) và Code (có public surface mới, diff lớn, risk high). Coordinator chọn trước security + code thay cho Danh. Có tối đa 2 vòng, reviewer chạy foreground.
+
+**Vòng 1**
+- Security: `sdlc:code-reviewer` (opus), kết luận **PASS** (`.sdlc/.work/findings/2026-12-10-m-ai-helpers/security-r1.md`).
+  - S-1 (medium, chưa xác nhận): `retry_wait` của C31 theo `Retry-After` tới khoảng 49 ngày. Khi C32 sửa câu qua Anthropic, mỗi câu có thể để lại một luồng treo lâu. Ghi ticket, vì code là của C31 và app chưa gọi `repair` cho tới U6.
+  - S-2 (low): test rò rỉ chỉ đặt canary vào biến khoá, chưa đặt vào base URL hay proxy. Ghi ticket.
+- Code: skill `code-review high --max-findings all` có sẵn, tôi chấm mức từng điểm, kết luận **FAIL** vì CR-1 và CR-2 (`code-reviewer-r1.md`).
+  - CR-1 (medium, bug): guard `usage::feature` theo luồng bị giữ qua `.await`. Hai lời gọi chạy chung một luồng thì đếm usage của nhau và để luồng kẹt ở feature sai, khác `ContextVar` của Python; AC-007 sai khi các lời gọi xen nhau. Đã sửa bằng `mishear::counted`, chỉ đặt feature trong lúc lời gọi được poll. Test `interleaved_calls_keep_their_own_feature` đỏ trước khi sửa (`[mishear, listen, line_replay]`).
+  - CR-2 (low, bug): `pick` đọc khoá thô, khác cách `call` đọc. Đã sửa: `first_with_key` đọc qua `llm::api_key`. Test `a_key_that_is_not_unicode_is_passed_over` viết sau khi sửa, chỉ chạy trên Windows.
+  - CR-3: thêm test buộc `summary::MODEL` bằng `summary_model` của anthropic.
+  - CR-4: giữ `SharedEnv` và ghi deviation public-surface.
+  - CR-5: sửa doc comment của các hàm private.
+
+**Vòng 2:** `sdlc:code-reviewer` (opus) xét các bản sửa, kết luận **PASS** (`code-reviewer-r2.md`). Cả năm điểm của vòng 1 đã hết ở mọi chỗ, không bản sửa nào thêm bug.
+- R2-1 (low): test của CR-2 chưa từng thấy đỏ, và chỉ chạy trên Windows. Ghi ticket.
+- R2-2: dòng gate "Stage 2: pass" có hai lần trong file state. Đó là lịch sử thật (Review gửi về Build một lần), nên giữ nguyên.
+
+**Ngoài review, sửa ở Build:** AC-007 đỏ một lần trong verify. Nguyên nhân: lời gọi bị bỏ lại ở 2 s của `mishear_gives_up_after_two_seconds` ghi usage sau khi test đã xoá thư mục tạm, và Windows dùng lại PID nên tiến trình test sau mở đúng file cũ. Đã sửa bằng cách thêm đồng hồ ns vào tên thư mục tạm, và test chờ dòng usage đó rồi mới kết thúc. Chi tiết trong Deviations.
+
+**Tickets**
+- S-1: chặn `Retry-After` ở 60 s như SDK Python, cần xác minh `_calculate_retry_timeout` (C31, `llm/anthropic.rs`).
+- S-2: thêm canary không có scheme vào biến base URL và proxy trong `ai_key_not_logged.rs`.
+- R2-1: thêm bản Unix cho test khoá không phải Unicode.
+- Q8: lời lỗi ghi đĩa của `save` dùng lời `io::Error`, không phải `str(OSError)` (Danh đã duyệt).
+- Kế thừa: S5 và S6 của C31 giữ như Python, nơi hiển thị là U6/U7.
+
+**Drift và deviation:** xem `## Deviations` của file state. Có các thay đổi test (cargo fmt, sửa biên dịch, chờ usage, hai test mới), mỗi thay đổi đều chạy lại `red --at 9878657`; có public-surface `SharedEnv`. Không có dependency mới. `crates/` chỉ thêm, không đổi hành vi: `mt_core::text::casefold`, `fillers::newer` thành `pub(crate)`, `record::write_wav`, `session::record` thành `pub(crate)`.
+
+**Manual AC:** không có. `summary` hết giờ được kiểm bằng unit test `a_timeout_is_worded_as_a_lost_connection`, vì server giả không thử nhanh được.
+
+**Lessons filed:**
+- `knowledge/gotchas/python-rust-text-parity.md`: `casefold` khác `lower`.
+- `docs/sdlc/recurring-defects.md`: guard feature giữ qua `.await`; thư mục tạm của test đặt tên theo PID.

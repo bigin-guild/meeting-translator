@@ -113,6 +113,19 @@ A step that never runs, or a request with no step, is refused: the harness count
 
 `python tests/golden_test.py --write llm <baseline>` regenerates the golden; under the recorded label it may only add cases.
 
+## AI helpers
+
+The summary (`mt/summary.py`), the line read again (`mt/linetrans.py`) and the misheard sentence (`mt/mishear.py`) against `mt_engine::{summary, linetrans, mishear}`. Their pure parts (`ready_text`, `source_text`, `reference`, `terms_in` with `str.casefold`, `pick`, the prompts and constants) are tier 1; each call is checked by what it sends and what it returns, with the HTTPS side already covered above.
+
+| File | What it holds |
+|---|---|
+| `tests/golden/ai_cases.json` | `entries`, `terms`, `casefold`, `pick` (API key variables), and the `summary`, `line` and `mishear` calls with their keys and the provider's reply (`{blocks, stop_reason}` for the summary's stream) |
+| `tests/golden/ai_golden.py` | Runs the modules unchanged with `llm.chat`, `llm.anthropic_chat` and the SDK client replaced in-process by recorders, the key variables set per case |
+| `tests/golden/ai.json` | The outputs, and per call the function, provider, model, key, system and user prompt sent, and the result (`{"ok": text}` or `{"error": [kind, message]}`) |
+| `crates/mt-engine/tests/golden_ai.rs` | Answers the same replies from the fake HTTP server (`tests/llm_fake/mod.rs`) and compares what the port sends and returns |
+
+`crates/mt-engine/tests/ai_python.rs` ports `test_summary_request`, `test_summary_other_providers`, `test_linetrans`, `test_mishear`, `test_mishear_prompt` and `test_mishear_saved_only_when_asked`; `ai_key_not_logged.rs` checks that no key or meeting text reaches a log record. `python tests/golden_test.py --write ai <baseline>` regenerates the golden; under the recorded label it may only add cases.
+
 ## Proxy
 
 The eighth is which proxy each client takes on Windows: urllib's `getproxies()`, `proxy_bypass()` and `ProxyHandler` (environment variables first, else `HKCU\…\Internet Settings`), `websockets` 17's `get_proxy` and `parse_proxy`, and the `anthropic` SDK's `get_environment_proxies` with httpx2's mount choice. The rules are tier 1 (`tests/golden/proxy_cases.json`, `proxy_golden.py`, `proxy.json` against `crates/mt-core/tests/golden_proxy.rs`); the clients are tested against fake proxies on 127.0.0.1 (`crates/mt-engine/tests/llm_proxy.rs`, `ws_proxy.rs`), and the registry reader against `reg.exe query` (`crates/mt-platform/tests/proxy_settings_windows.rs`).

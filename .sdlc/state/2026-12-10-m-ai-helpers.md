@@ -1,5 +1,5 @@
 # 2026-12-10-m-ai-helpers
-Status: active
+Status: done
 Process: 3
 Change: docs/sdlc/changes/2026-12-10-m-ai-helpers.md   (this feature's record for people)
 Track: M   (sized up because: —; footprint: 16 files)
@@ -10,12 +10,13 @@ Started: 2026-12-10
 Base: 9878657
 Owner: danh.nguyen@bigin.vn
 Tool: claude-code
-Current: Stage 1 – Define
+Verified: 83d267e tree 3608f08fc1a8e02ae7789a0f0d9c51dd1ad54946
+Current: Stage 4 – Ship
 
 ## Stages
-- [ ] 1 Define   — the change file, the plan sections below
-- [ ] 2 Build
-- [ ] 3 Review   — the change file's ## Review
+- [x] 1 Define   — the change file, the plan sections below
+- [x] 2 Build
+- [x] 3 Review   — the change file's ## Review
 - [ ] 4 Ship     — PR: (Learn: knowledge, recurring-defects.md)
 
 ## How the build runs
@@ -47,11 +48,26 @@ inline, one part, after the product lead approves the plan
 - export `mt_engine::linetrans::{TIMEOUT, REPLAY_ORDER, SYSTEM, ready_text, source_text, reference, terms_in, pick, translate_line}` — AC-001
 - export `mt_engine::mishear::{TIMEOUT, FAST_ORDER, LANG_EN, SYSTEM, pick, prompt, fix, repair, save}` — AC-008
 
+## Test lock
+- `crates/mt-engine/tests/ai_key_not_logged.rs` sha256:2062a41e9bd8895f8d19fb62ef944b6666bdedea2da6d50fc75ce482f893eab3
+- `crates/mt-engine/tests/ai_python.rs` sha256:be096d2c3330a85ede394ae4ffca1f3971914d9540a4e67fe60edd46e7032d90
+- `crates/mt-engine/tests/golden_ai.rs` sha256:aed117b2ada756c931e67f08e15abbcfcac43aebf9a3ad9177dc2eb3b3d7ebd1
+- `tests/golden_test.py` sha256:935d9244a7b483fd74b02e59908b66cd9e77d1c8a6e394cae9623c9e469eb8ae
+
 ## Gate log
-- (oldest first: each new line goes at the bottom of this list)
+- 2026-12-10 2026-12-10 Danh duyệt plan (Approve plan -> Approve, qua coordinator) và nhận Q1 (lời io::Error, ticket Q8), Q2 (S5, S6 giữ như Python) như đề xuất
+- 2026-12-10 Stage 1: pass — plan approved by Danh 2026-12-10 (Approve plan)
+- 2026-12-10 Stage 2: pass
+- 2026-12-10 Stage 2: pass
+- 2026-12-10 Stage 3: pass
 
 ## Deviations
--
+- 2026-12-10 test-change crates/mt-engine/tests/ai_key_not_logged.rs What: bỏ import thừa ApiKey, thay script.repeat(3) (Value không Copy) bằng concat, cargo fmt Why: test chưa biên dịch được ở lần red; assert không đổi
+- 2026-12-10 test-change crates/mt-engine/tests/ai_python.rs What: chỉ cargo fmt định dạng lại Why: lint cargo fmt --check; không đổi assert
+- 2026-12-10 test-change crates/mt-engine/tests/golden_ai.rs What: chỉ cargo fmt định dạng lại Why: lint cargo fmt --check; không đổi assert
+- 2026-12-10 test-change crates/mt-engine/tests/ai_python.rs What: mishear_gives_up_after_two_seconds chờ (tối đa 5 s) dòng usage của lời gọi bị bỏ lại rồi mới kết thúc, và khẳng định nó được đếm là mishear; thư mục tạm của test (ai_python temp_dir, llm_fake UsageFile) thêm đồng hồ ns vào tên Why: AC-007 đỏ một lần trong verify: lời gọi bị bỏ ở 2 s ghi usage sau khi test xoá thư mục, Windows dùng lại PID nên tiến trình test sau mở đúng file cũ (4 thư mục rác đều chứa đúng dòng đó); chỉ thêm assert, không nới assert nào
+- 2026-12-10 test-change crates/mt-engine/tests/ai_python.rs What: thêm interleaved_calls_keep_their_own_feature (CR-1, đỏ trước khi sửa: [mishear, listen, line_replay]) và a_key_that_is_not_unicode_is_passed_over (CR-2, viết sau khi sửa) Why: review vòng 1; không đổi assert cũ
+- 2026-12-10 public-surface mt_engine::mishear::SharedEnv What: type alias Arc<dyn Fn(&str)->Option<OsString>+Send+Sync>, tham số env của mishear::repair Why: CR-4 vòng 1, plan chưa ghi; là một phần chữ ký của repair (đã có trong Public Surface)
 
 ## Open questions
 -
