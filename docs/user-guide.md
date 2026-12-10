@@ -169,6 +169,7 @@ The file is streamed in real time. In the log, `src` is the recognised source, `
 - The TTS connection is opened in advance and kept alive with `keep_alive` every 25 seconds. Recognition uses `max_endpoint_delay_ms` 1500 (change it with `SONIOX_ENDPOINT_DELAY_MS`).
 - The translated voice only starts after the source sentence has been heard, so a 4-second sentence lags at least about 4 seconds behind the moment the speaker started it.
 - No automatic reconnect when the network drops. Soniox limits a stream to 300 minutes.
+- Proxy: the app uses the Windows proxy (Settings > Network > Proxy, manual setup) or the `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables, which win when set. The Anthropic summary uses the same proxy but ignores the Windows bypass list; it honours only `NO_PROXY`. Soniox and OpenAI realtime need an `http://` proxy: a SOCKS or `https://` proxy stops the session with an error and never connects directly. A proxy script (PAC) or automatic detection is not read.
 - Command line only: the microphone is always open (no hold-to-translate), captions appear in the console, and the translated voice only goes to the virtual mic.
 - Default models: `stt-rt-v6`, `tts-rt-v2`, `gpt-realtime-translate`, `gpt-realtime-whisper` (source transcript). Change them with environment variables; see the top of each engine file.
 

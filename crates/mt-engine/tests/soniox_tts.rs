@@ -235,6 +235,7 @@ fn client(url: String, model: &str, key: &str, language: &str, voice: &str) -> C
         TtsServer {
             url,
             model: model.into(),
+            ..TtsServer::default()
         },
         key,
         language,

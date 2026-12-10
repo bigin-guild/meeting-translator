@@ -3221,10 +3221,71 @@ def test_volume_corpus_covers_the_python_test_and_old_files():
     assert volume.OriginalVolume.SAME == 0.005
 
 
+def test_proxy_golden_matches_python_and_only_adds():
+    from golden import proxy_golden
+    expected = json.loads(proxy_golden.EXPECTED.read_text(encoding="utf-8"))
+    got = proxy_golden.build()
+    problems = proxy_golden.diff(expected, got)
+    assert not problems, "\n".join(problems[:20])
+    corpus = json.loads(proxy_golden.CASES.read_text(encoding="utf-8"))
+    current = proxy_golden.regenerate(None, "b1", corpus)
+    corpus["fnmatch"].append({"id": "added-later", "in": ["a", "?"]})
+    grown = proxy_golden.regenerate(current, "b1", corpus)
+    assert any(c["id"] == "added-later" for c in grown["fnmatch"])
+    changed = json.loads(json.dumps(current))
+    changed["cases"][0]["out"]["getproxies"] = [["http", "moved"]]
+    try:
+        proxy_golden.regenerate(changed, "b1", corpus)
+    except ValueError as e:
+        assert "b1" in str(e), e
+    else:
+        raise AssertionError("a recorded proxy output moved without a new baseline")
+
+
+def test_proxy_corpus_covers_the_cases_and_refuses_bad_ones():
+    from golden import proxy_golden
+    corpus = json.loads(proxy_golden.CASES.read_text(encoding="utf-8"))
+    got = proxy_golden.build(corpus)
+    regs = [c["reg"] for c in corpus["cases"] if c["reg"]]
+    kinds = {v[0] for r in regs for v in r.values() if v}
+    assert {"dword", "qword", "sz", "expand_sz", "multi_sz", "binary"} <= kinds, kinds
+    overrides = " ".join(r["ProxyOverride"][1] for r in regs
+                         if r.get("ProxyOverride") and r["ProxyOverride"][0] == "sz")
+    for needle in ("*", "?", "[", "<local>", " "):
+        assert needle in overrides, needle
+    names = {n for c in corpus["cases"] for n, _ in c["env"]}
+    assert {"REQUEST_METHOD", "NO_PROXY", "HTTPS_PROXY", "http_proxy"} <= names, names
+    outs = [c["out"] for c in got["cases"]]
+    assert any(o["environment"] and o["registry"] for o in outs), "no case where the environment beats the registry"
+    assert any(not o["registry"] for c, o in zip(corpus["cases"], outs) if c["reg"] is None)
+    assert any(e for o in outs for _, r in o["urllib"] if r and "error" in r for e in [r])
+    assert any(r and r.get("parsed", {}).get("error") for o in outs for _, r in o["ws"])
+    assert any(r and "error" in r for o in outs for _, r in o["sdk"])
+    assert any(r and r.get("auth") for o in outs for _, r in o["urllib"] + o["sdk"])
+    for bad in ({"id": "x", "env": [], "reg": None, "extra": 1}, {"id": "x", "env": [["A"]], "reg": None},
+                {"id": "x", "env": [], "reg": {"ProxyEnable": ["word", 1]}},
+                {"id": "x", "env": [], "reg": {"Other": ["sz", "a"]}},
+                {"id": "x", "env": [], "reg": None, "hosts": [1]}):
+        try:
+            proxy_golden.build(dict(corpus, cases=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad case accepted: {bad}")
+    for broken in (dict(corpus, cases=corpus["cases"] + corpus["cases"][:1]), {"cases": [], "parse": []},
+                   dict(corpus, parse=[{"id": "p", "in": 1}]), dict(corpus, fnmatch=[{"id": "f", "in": ["a"]}])):
+        try:
+            proxy_golden.build(broken)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("a broken corpus was accepted")
+
+
 GOLDEN_MODULES = ("text", "fillers", "events", "pace", "stretch", "captions", "transcript", "soniox", "soniox_client",
                   "resample", "levels", "player", "voices", "soniox_tts", "soniox_speak", "soniox_relay", "cli",
                   "echoguard", "pitch", "echo", "devices", "hotkeys", "openai_rt", "display",
-                  "device_list", "settings", "usage", "volume", "llm")
+                  "device_list", "settings", "usage", "volume", "llm", "proxy")
 
 
 def write_golden(args: list[str]) -> Path:

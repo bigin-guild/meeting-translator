@@ -20,6 +20,7 @@ pub use anthropic::{
 };
 
 use crate::ApiKey;
+use crate::proxy::Proxies;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -162,10 +163,11 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-/// Where a call reads its environment (base URLs, the Anthropic key, `MT_USAGE_PATH`) and its clock.
+/// Where a call reads its environment (base URLs, the Anthropic key, `MT_USAGE_PATH`), its clock and its proxy.
 pub struct Ctx<'a> {
     pub env: Env<'a>,
     pub clock: &'a dyn Clock,
+    pub proxies: &'a Proxies,
 }
 
 /// One of the user's translation terms.
@@ -340,7 +342,33 @@ async fn attempt(
     if !url_type_known(&url, overridden)? {
         return Err(offline());
     }
-    let client = client(turn.timeout, turn.timeout).map_err(|_| offline())?;
+    let (req_type, req_host) = mt_core::proxy::urllib_request(&url).unwrap_or_default();
+    let route =
+        mt_core::proxy::urllib_route(&ctx.proxies.urllib_table(), &req_type, &req_host, |h| {
+            ctx.proxies.bypass(h)
+        })
+        .map_err(|e| Fail::Other(unexpected(e.kind, &e.message)))?;
+    // https tunnels through any proxy with CONNECT, as http.client does; plain http is forwarded only to an http
+    // proxy (urllib would open the proxy's own scheme, which this port does not, so it fails rather than go direct).
+    let via = match route {
+        None => None,
+        Some(r) if req_type == "https" || r.proxy_type == "http" => {
+            let default = if req_type == "https" { 443 } else { 80 };
+            let (host, port) =
+                mt_core::proxy::http_client_address(&r.hostport, default).ok_or_else(offline)?;
+            let host = if host.contains(':') {
+                format!("[{host}]")
+            } else {
+                host
+            };
+            Some(Via {
+                url: format!("http://{host}:{port}"),
+                basic: r.basic,
+            })
+        }
+        Some(_) => return Err(offline()),
+    };
+    let client = client(turn.timeout, turn.timeout, via.as_ref()).map_err(|_| offline())?;
     let response = client
         .post(&url)
         .header(CONTENT_TYPE, "application/json")
@@ -364,14 +392,41 @@ async fn attempt(
     Ok((text, counts))
 }
 
+/// The proxy a call goes through: its address and the `Proxy-Authorization` it is sent.
+struct Via {
+    url: String,
+    basic: Option<String>,
+}
+
 // A client that follows no redirect (a 3xx would carry the key to another host) and whose timeout, as Python's
-// socket timeout, limits the connect and each read, not the whole call.
-fn client(connect: Duration, read: Duration) -> reqwest::Result<reqwest::Client> {
-    reqwest::Client::builder()
+// socket timeout, limits the connect and each read, not the whole call. Its proxy is the one given, never reqwest's
+// own pick from the environment.
+fn client(
+    connect: Duration,
+    read: Duration,
+    via: Option<&Via>,
+) -> reqwest::Result<reqwest::Client> {
+    let builder = reqwest::Client::builder()
         .connect_timeout(connect)
         .read_timeout(read)
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
+        .redirect(reqwest::redirect::Policy::none());
+    let builder = match via {
+        None => builder.no_proxy(),
+        Some(via) => {
+            let mut proxy = reqwest::Proxy::all(&via.url)?;
+            if let Some(basic) = via
+                .basic
+                .as_deref()
+                .and_then(|b| HeaderValue::from_str(b).ok())
+            {
+                let mut basic = basic;
+                basic.set_sensitive(true);
+                proxy = proxy.custom_http_auth(basic);
+            }
+            builder.proxy(proxy)
+        }
+    };
+    builder.build()
 }
 
 // A header value holding a key: marked sensitive, and an invalid one refused without echoing it (Python's message

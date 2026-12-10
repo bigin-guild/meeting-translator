@@ -1,6 +1,7 @@
 //! `Server::from_env` against the URL, model and endpoint delay `mt/soniox.py` reads at import. One test in its own
 //! binary, so no other thread reads the environment while it is changed.
 
+use mt_engine::proxy::Proxies;
 use mt_engine::soniox::client::Server;
 
 const VARS: [&str; 3] = [
@@ -33,7 +34,13 @@ fn server_settings_follow_python() {
             1500
         )
     );
-    assert_eq!(with_env(&[]).unwrap(), d);
+    assert_eq!(
+        with_env(&[]).unwrap(),
+        Server {
+            proxies: Proxies::system(),
+            ..d.clone()
+        }
+    );
     let s = with_env(&[
         ("SONIOX_STT_URL", "ws://127.0.0.1:9"),
         ("SONIOX_STT_MODEL", "stt-rt-v7"),

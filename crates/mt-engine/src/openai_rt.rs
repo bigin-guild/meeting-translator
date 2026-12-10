@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 use tokio_tungstenite::tungstenite::error::ProtocolError;
 use tokio_tungstenite::tungstenite::{Error as WsError, Message};
 
+use crate::proxy::Proxies;
 use crate::soniox::client::{
     CLOSE_TIMEOUT, ClientError, Sink, Source, close, close_frame, closed, lost, open, py_str,
 };
@@ -32,11 +33,13 @@ pub const DRAIN: Duration = Duration::from_secs(15);
 const URL_VAR: &str = "OPENAI_RT_URL";
 const MODEL_VAR: &str = "OPENAI_RT_TRANSCRIBE_MODEL";
 
-/// Where the translation model is, and which model writes the source-language transcript.
+/// Where the translation model is, which model writes the source-language transcript, and where the proxy
+/// settings are read.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Server {
     pub url: String,
     pub transcribe_model: String,
+    pub proxies: Proxies,
 }
 
 impl Default for Server {
@@ -44,17 +47,19 @@ impl Default for Server {
         Server {
             url: URL.into(),
             transcribe_model: TRANSCRIBE_MODEL.into(),
+            proxies: Proxies::default(),
         }
     }
 }
 
 impl Server {
-    /// The defaults, overridden by `OPENAI_RT_URL` and `OPENAI_RT_TRANSCRIBE_MODEL`.
+    /// The defaults, overridden by `OPENAI_RT_URL` and `OPENAI_RT_TRANSCRIBE_MODEL`; the machine's proxy.
     pub fn from_env() -> Server {
         let var = |name: &str| std::env::var_os(name).map(|v| v.to_string_lossy().into_owned());
         Server {
             url: var(URL_VAR).unwrap_or_else(|| URL.into()),
             transcribe_model: var(MODEL_VAR).unwrap_or_else(|| TRANSCRIBE_MODEL.into()),
+            proxies: Proxies::system(),
         }
     }
 }
@@ -133,7 +138,7 @@ pub async fn translate<S>(
 where
     S: Stream<Item = Result<Vec<u8>, AudioError>> + Send,
 {
-    let ws = open(&server.url, api_key)
+    let ws = open(&server.url, api_key, &server.proxies)
         .await
         .map_err(|e| Error::Connect(e.to_string()))?;
     let (mut sink, mut source) = ws.split();
