@@ -10,10 +10,10 @@ Started: 2026-12-09
 Base: 5613d38
 Owner: danh.nguyen@bigin.vn
 Tool: claude-code
-Current: Stage 1 – Define
+Current: Stage 2 – Build
 
 ## Stages
-- [ ] 1 Define   — the change file, the plan sections below
+- [x] 1 Define   — the change file, the plan sections below
 - [ ] 2 Build
 - [ ] 3 Review   — the change file's ## Review
 - [ ] 4 Ship     — PR: (Learn: knowledge, recurring-defects.md)
@@ -63,6 +63,7 @@ inline, this session; one part
 
 ## Gate log
 - 2026-12-09 Define done; parked at go-ahead (E7, high-risk M): waiting for Danh's Approve plan; nothing built, no test/lint/build run (U2 building on the main checkout)
+- 2026-12-10 Stage 1: pass — Danh duyệt plan (Approve, 2026-12-10, qua coordinator): Q1–Q4 theo đề xuất; E7 được Danh bỏ, build U4
 
 ## Deviations
 -
