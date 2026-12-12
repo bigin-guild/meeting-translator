@@ -1,0 +1,7 @@
+# Keep target/ small: line tables only for our own crates (backtraces still show
+# file:line), no debug info for dependencies. Release profiles are untouched.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
