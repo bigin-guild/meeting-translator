@@ -23,5 +23,17 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "danh": {
+      "source": {
+        "source": "github",
+        "repo": "danhatbigin/danh-runbook",
+        "ref": "v0.6.0"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "danh-runbook@danh": true
   }
 }
