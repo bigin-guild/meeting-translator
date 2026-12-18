@@ -1,5 +1,5 @@
 {
-  "scaffold_version": "3.27.0",
+  "scaffold_version": "3.31.7",
   "hosts": [
     "claude-code"
   ],
@@ -146,7 +146,8 @@
   },
   "migrations": {
     "applied": [
-      "3.26.0-review-rounds-top"
+      "3.26.0-review-rounds-top",
+      "3.29.0-security-guidance-companion"
     ],
     "skipped": {}
   },
@@ -185,28 +186,34 @@
   "command_runs": {
     "(root)": {
       "install": {
-        "command": "python -m pip install -r requirements.txt -r requirements-dev.txt",
+        "command": "python -m pip install -r requirements.txt -r requirements-dev.txt && npm --prefix ui ci",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-07T07:42:41Z"
+        "at": "2026-12-18T03:29:43Z"
       },
       "lint": {
         "command": "python -m pyflakes app.py main.py mt tests tools && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-07T07:42:45Z"
+        "at": "2026-12-18T03:30:08Z"
+      },
+      "typecheck": {
+        "command": "npm --prefix ui run typecheck",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-18T03:32:45Z"
       },
       "build": {
         "command": "./build.bat",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-07T07:43:02Z"
+        "at": "2026-12-18T03:32:48Z"
       },
       "test": {
-        "command": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && cargo test --workspace",
+        "command": "python tests/mock_test.py && python tests/pace_test.py && python tests/app_test.py && python tests/golden_test.py && node --test \"ui/tests/*.test.mjs\" && npm --prefix ui run build && cargo test --workspace",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-07T07:44:58Z"
+        "at": "2026-12-18T03:34:13Z"
       }
     }
   }
