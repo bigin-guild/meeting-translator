@@ -7,8 +7,10 @@ paths:
   - "mt/tray.py"
   - "mt/captions.py"
   - "assets/**"
+  - "ui/**"
+  - "apps/desktop/**"
 ---
-<!-- Managed by the sdlc plugin v3.27.0; regenerated on upgrade. Change paths via "areas.ui" in .sdlc/config.json. -->
+<!-- Managed by the sdlc plugin v3.31.7; regenerated on upgrade. Change paths via "areas.ui" in .sdlc/config.json. -->
 # UI (sdlc policy)
 
 Design system

@@ -3,7 +3,7 @@ paths:
   - "**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte}"
   - "**/*.{py,go,rs,java,kt,rb,php,cs,swift}"
 ---
-<!-- Managed by the sdlc plugin v3.27.0; regenerated on upgrade. Change paths via "areas.source" in .sdlc/config.json. -->
+<!-- Managed by the sdlc plugin v3.31.7; regenerated on upgrade. Change paths via "areas.source" in .sdlc/config.json. -->
 # Code style (sdlc policy)
 
 Comments
@@ -15,6 +15,6 @@ Comments
 
 Scope
 - Write the smallest change that meets the acceptance criteria; edit existing code before adding new code.
-- No abstraction with a single implementation, no options/params/config the spec didn't ask for, no handling of cases that can't happen.
+- No abstraction with a single implementation, no options/params/config the spec didn't ask for, no handling of cases that can't happen (an unreachable `try/catch`, a check the type or a caller already guarantees).
 - No new files, layers, dependencies or public exports the plan doesn't name. If you think one is needed, say so instead of adding it.
 - Follow the patterns already in the codebase; don't restructure code outside the task.
